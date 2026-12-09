@@ -31,7 +31,22 @@ with sync_playwright() as p:
     pg.screenshot(path=str(OUT/'intro.png'))
     pg.click('#introGo'); pg.wait_for_timeout(300); ok(not pg.is_visible('#intro.on'), 'つづけるで 閉じる')
     ok(pg.evaluate('S.unlocked') == 101 and pg.evaluate('clearedCount()') == 100, '記録は そのまま(101面から)')
-    pg.reload(); pg.wait_for_timeout(700); ok(not pg.is_visible('#intro.on'), '2回目は 出ない'); ctx.close()
+    pg.reload(); pg.wait_for_timeout(700); ok(not pg.is_visible('#intro.on'), '2回目は 出ない')
+    # 旅の画面: 100面 → 日本一周47枚+世界遺産53枚
+    pg.evaluate("show('tabi')"); pg.wait_for_timeout(600)
+    ok(pg.evaluate("document.querySelectorAll('#tabiBody .hg[data-photo^=\"h:\"]').length") == 100, '100面の人は 絵はがき100枚(日本47+世界53)')
+    ok(pg.evaluate("!!document.querySelector('#tabiBody [data-photo=\"goal:0\"]')"), '日本一周 たっせいの絵も もらえている')
+    pg.screenshot(path=str(OUT/'tabi-100.png')); ctx.close()
+    # 前のお知らせを見た人(intro: true)にも、新しい版で もう1回だけ出る
+    st2 = dict(st); st2['intro'] = True
+    ctx, pg = page(st2); ok(pg.is_visible('#intro.on'), '前のお知らせを見た人にも 新しい版で1回出る'); ctx.close()
+    # 46面 → 1面クリアで 沖縄 + 日本一周 たっせい
+    st3 = {'unlocked': 47, 'cleared': {str(i): 3 for i in range(1, 47)}, 'variants': {}, 'keys': {}, 'sound': False, 'rulesSeen': True, 'intro': 2}
+    ctx, pg = page(st3)
+    pg.evaluate("startStage(47); cur.board = cur.solution.split('').map(Number); finish();"); pg.wait_for_timeout(1500)
+    txt = pg.evaluate("document.getElementById('clearGifts').innerText")
+    ok('沖縄' in txt and '日本一周 たっせい' in txt, '47面クリアで 沖縄と 日本一周たっせい')
+    pg.screenshot(path=str(OUT/'clear-47.png')); ctx.close()
     # 3) やりなおし: 確かめ → 問題が新しくなる
     st['album'] = [{'id': 'xmas2026', 'at': '2026-12-20'}]; st['ev'] = {'id': 'xmas2026', 'pts': 9, 'done': {}, 'carried': 0, 'from': ''}
     ctx, pg = page(st)

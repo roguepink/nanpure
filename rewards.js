@@ -1,13 +1,14 @@
 'use strict';
 /* ごほうびの しくみ(2026-12-09 ノブさんの答えから)
-   - 日本一周の絵はがき: 6面クリアごとに 次の県へ。47県で282面、300面で「日本一周」。そのあとは 次の章として ずっと続く
+   - 旅の絵はがき: 1面クリアごとに 1枚(12-09 見直し)。47面で 日本一周、そのあと 世界遺産めぐり 253か所で 300面ゴール。
+     そのあとは 次の章(あとから足せる)。世界遺産の一覧は sekai.js(tools/sekai_list.py から作る)
    - 季節のイベント: 期間中のクリア1回で かざりが1つ。期限までに完成すると「限定」のカード。
      間に合わなかった分は、次のイベントに そのまま 引きつぐ(終わったイベントは 閉じる)
    - なかまの庭: 1面クリアごとに 花や家が1つ ふえて、動物の なかまが 遊びにくる
    古い iPhone でも動くように、var と function だけで書く。 */
 var Rewards = (function () {
   /* ── 日本一周 ── */
-  var STEP = 6, CHAPTER = 300;
+  var STEP = 1, CHAPTER = 300;   // 2026-12-09 ノブさん「1面ごとに1枚」
   var PREFS = [
     ['北海道', 'ラベンダー畑の丘', '💜'], ['青森', 'りんご畑と岩木山', '🍎'], ['岩手', '浄土ヶ浜の白い岩', '🌊'], ['宮城', '松島の島々', '🏝️'],
     ['秋田', '竿燈まつりの灯り', '🏮'], ['山形', '蔵王の樹氷', '❄️'], ['福島', '鶴ヶ城と桜', '🏯'], ['茨城', 'ネモフィラの丘', '💙'],
@@ -22,32 +23,39 @@ var Rewards = (function () {
     ['佐賀', '有田焼の町', '🏺'], ['長崎', '眼鏡橋', '🌉'], ['熊本', '熊本城', '🏯'], ['大分', '別府の湯けむり', '♨️'],
     ['宮崎', '高千穂峡', '🚣'], ['鹿児島', '桜島', '🌋'], ['沖縄', '青い海とシーサー', '🐚']
   ];
-  /* 章(300面ごとの ひと区切り)。次の章の中身は あとから足せる(stops が空なら「じゅんび中」) */
+  /* 旅の章。1面クリアで 1枚。日本一周(47面)→ 世界遺産めぐり(253か所、300面で ゴール)→ つぎの旅(あとから足せる・空なら「じゅんび中」) */
   var CHAPTERS = [
-    { id: 'japan', name: '日本一周', goalName: '日本一周 たっせい!', goalImg: 'img/goal-japan.jpg', goalEmoji: '🗾' },
-    { id: 'next', name: 'つぎの旅', goalName: 'つぎの旅も たっせい!', goalImg: '', goalEmoji: '🌏' }
+    { id: 'japan', name: '日本一周', icon: '🗾', stops: PREFS, dir: 'img/hagaki/', digits: 2, goalName: '日本一周 たっせい!', goalImg: 'img/goal-japan.jpg', goalEmoji: '🗾' },
+    { id: 'world', name: '世界遺産めぐり', icon: '🌏', stops: typeof SEKAI !== 'undefined' ? SEKAI : [], dir: 'img/sekai/', digits: 3, goalName: '世界遺産めぐり たっせい!', goalImg: 'img/goal-world.jpg', goalEmoji: '🌏' },
+    { id: 'next', name: 'つぎの旅', icon: '✨', stops: [], dir: '', digits: 3, goalName: '', goalImg: '', goalEmoji: '✨' }
   ];
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
-  function hagakiImg(i) { return 'img/hagaki/' + pad2(i + 1) + '.jpg'; }
+  function stopImg(ci, i) { var c = CHAPTERS[ci], t = String(i + 1); while (t.length < c.digits) t = '0' + t; return c.dir + t + '.jpg'; }
+  function hagakiImg(i) { return stopImg(0, i); }
   /* n = クリアした面の数 → 旅の ようす */
   function tabi(n) {
-    var ch = Math.floor(n / CHAPTER), inCh = n % CHAPTER;
-    var chap = CHAPTERS[Math.min(ch, CHAPTERS.length - 1)];
-    var got = ch === 0 ? Math.min(PREFS.length, Math.floor(inCh / STEP)) : PREFS.length;
-    var next = null, left = 0;
-    if (ch === 0) {
-      if (got < PREFS.length) { next = PREFS[got]; left = (got + 1) * STEP - inCh; }
-      else { next = [CHAPTERS[0].goalName.replace(' たっせい!', ''), 'ゴール', '🏁']; left = CHAPTER - inCh; }
-    } else { next = null; left = CHAPTER - inCh; }
-    return { chapter: ch, chap: chap, inCh: inCh, got: got, next: next, left: left, total: n };
+    var start = 0, ci = 0;
+    for (; ci < CHAPTERS.length; ci++) {
+      var L = CHAPTERS[ci].stops.length * STEP;
+      if (!L || n < start + L) break;
+      start += L;
+    }
+    if (ci >= CHAPTERS.length) ci = CHAPTERS.length - 1;
+    var chap = CHAPTERS[ci], size = chap.stops.length, inCh = n - start;
+    var got = Math.min(size, Math.floor(inCh / STEP)), next = got < size ? chap.stops[got] : null;
+    return { chapter: ci, chap: chap, start: start, size: size, inCh: inCh, got: got, next: next, left: next ? (got + 1) * STEP - inCh : 0, total: n };
   }
-  /* 1面クリアしたとき: 新しく もらえた絵はがき・ゴール */
+  /* 1面クリアしたとき: 新しく もらえた絵はがき(stop)・終わった章(goal) */
   function tabiGain(before, after) {
-    var a = tabi(before), b = tabi(after), out = { newPref: -1, goal: false, chapter: b.chapter };
-    if (b.chapter === 0 && b.got > a.got) out.newPref = b.got - 1;
-    if (Math.floor(after / CHAPTER) > Math.floor(before / CHAPTER)) out.goal = true;
+    var out = { stop: null, goal: -1 };
+    if (after <= before) return out;
+    var a = tabi(before), b = tabi(after), t = tabi(after - 1);
+    if (t.next && Math.floor((t.inCh + 1) / STEP) > t.got) out.stop = { ci: t.chapter, i: t.got };
+    if (b.chapter > a.chapter) out.goal = a.chapter;
     return out;
   }
+  /* これまでに もらった 絵はがきの 数(ぜんぶの章の合計) */
+  function cardsGot(n) { var c = 0, t = tabi(n); for (var k = 0; k < t.chapter; k++) c += CHAPTERS[k].stops.length; return c + t.got; }
 
   /* ── 季節のイベント(日付は日本時間・終わりの日も ふくむ) ── */
   var EVENTS = [
@@ -131,7 +139,7 @@ var Rewards = (function () {
   }
 
   return {
-    STEP: STEP, CHAPTER: CHAPTER, PREFS: PREFS, CHAPTERS: CHAPTERS, EVENTS: EVENTS, hagakiImg: hagakiImg, tabi: tabi, tabiGain: tabiGain,
+    STEP: STEP, CHAPTER: CHAPTER, PREFS: PREFS, CHAPTERS: CHAPTERS, EVENTS: EVENTS, hagakiImg: hagakiImg, stopImg: stopImg, tabi: tabi, tabiGain: tabiGain, cardsGot: cardsGot,
     today: today, active: active, byId: byId, daysLeft: daysLeft, sync: sync, evGain: evGain, spots: spots,
     gardenItem: gardenItem, gardenSpots: gardenSpots, MAXG: MAXG
   };
