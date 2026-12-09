@@ -241,6 +241,13 @@
     .lead2 { font-size: 16px; }
   }
   .nw { white-space: nowrap; }
+  #intro { z-index: 24; }
+  .intro-list { width: 100%; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+  .intro-row { display: flex; align-items: center; gap: 10px; background: #fff8ea; border-radius: 14px; padding: 10px 12px; font-weight: 800; font-size: 17px; line-height: 1.45; }
+  .intro-row .ie { font-size: 32px; flex: none; }
+  .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; }
+  .thumbs img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; border: 2px solid var(--frame); }
+  .big.warn { background: var(--orange); box-shadow: 0 6px 0 var(--orange-dark); }
   #photo { z-index: 25; }
   #photo .card { width: min(460px, 100%); padding: 14px; gap: 8px; }
   #photo img { width: 100%; border-radius: 14px; border: 3px solid var(--frame); }
@@ -332,6 +339,11 @@
   </div>
 </div>
 
+<!-- 新しい ごほうびの お知らせ(途中まで進めている人に 1回だけ) -->
+<div class="overlay" id="intro" role="dialog" aria-label="お知らせ">
+  <div class="card" id="introCard"></div>
+</div>
+
 <!-- クリア -->
 <div class="overlay" id="clear" role="dialog" aria-label="クリア">
   <div class="card">
@@ -408,7 +420,7 @@ function load() {
   d = d && typeof d === 'object' ? d : {};
   return { unlocked: d.unlocked || 1, cleared: d.cleared || {}, variants: d.variants || {}, keys: d.keys || {},
     sound: d.sound !== false, cur: d.cur || null, rulesSeen: !!d.rulesSeen,
-    ev: d.ev || null, album: d.album || [], niwaSeen: d.niwaSeen || 0 };
+    ev: d.ev || null, album: d.album || [], niwaSeen: d.niwaSeen || 0, round: d.round || 0, intro: !!d.intro };
 }
 function save() {
   S.cur = cur;
@@ -466,7 +478,8 @@ $('stages').addEventListener('click', function (e) {
 /* ── 面を はじめる ── */
 function makePuzzle(stage) {
   // 同じ面が 出ないように: 出たことのある面と ぶつかったら、ちがう問題に 作りなおす
-  var v = S.variants[stage] || 0, g, k;
+  // やりなおし(round)のたびに たねを変える → むずかしさは同じ順で、問題は ぜんぶ新しい
+  var v = S.variants[stage] != null ? S.variants[stage] : (S.round || 0) * 1000, g, k;
   for (var tries = 0; tries < 50; tries++) {
     g = Sudoku.generate(stage, v);
     k = Sudoku.key(g.puzzle);
@@ -991,9 +1004,51 @@ function shareOrDownload(blob, name) {
   setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
 }
 
+
+/* ── 新しい ごほうびの お知らせ(途中まで進めている人に 1回だけ) ── */
+function showIntro() {
+  var n = clearedCount(), t = Rewards.tabi(n), own = friendsOwned(), thumbs = '';
+  for (var i = Math.max(0, t.got - 8); i < t.got; i++) thumbs += '<img src="' + Rewards.hagakiImg(i) + '" alt="' + esc(Rewards.PREFS[i][0]) + '" onerror="this.style.display=\'none\'">';
+  var ev = Rewards.sync(S).ev;
+  $('introCard').innerHTML = '<h3>あたらしい ごほうびが できたよ!</h3>' +
+    '<p>これまでの <b>' + n + '面</b> の クリアで、<br>こんなに あつまって いるよ</p>' +
+    '<div class="intro-list">' +
+    '<div class="intro-row"><span class="ie">🗾</span><span>日本一周の 絵はがき <b>' + t.got + '枚</b>' + (t.chapter === 0 && t.next ? '<br><small style="color:var(--muted)">つぎは「' + esc(t.next[0]) + '」まで あと ' + t.left + '面</small>' : '') + '</span></div>' +
+    (thumbs ? '<div class="thumbs">' + thumbs + '</div>' : '') +
+    '<div class="intro-row"><span class="ie">🌷</span><span>なかまの庭に なかま <b>' + (own + 1) + 'ひき</b>、花や家 <b>' + Math.min(n, Rewards.MAXG) + 'こ</b></span></div>' +
+    (ev ? '<div class="intro-row"><span class="ie">' + ev.icon + '</span><span>' + esc(ev.name) + 'も はじまったよ(' + ev.end.slice(5).replace('-', '月').replace(/^0/, '') + '日まで)</span></div>' : '') +
+    '</div>' +
+    '<button class="big" type="button" id="introGo">▶ このまま つづける<small>ステージ ' + S.unlocked + ' から</small></button>' +
+    '<button class="linkbtn" type="button" id="introRestart">1面から やりなおす</button>';
+  $('intro').classList.add('on');
+  $('introGo').onclick = function () { unlockAudio(); sound('tap'); S.intro = true; save(); $('intro').classList.remove('on'); renderHome(); };
+  $('introRestart').onclick = function () { sound('tap'); showRestartConfirm(); };
+}
+function showRestartConfirm() {
+  var n = clearedCount();
+  $('introCard').innerHTML = '<h3>1面から やりなおしますか?</h3>' +
+    '<p style="text-align:left">・これまでの <b>' + n + '面</b> の記録と ★、絵はがき、なかまの庭は <b>0 から</b>に なります<br>' +
+    '・むずかしさは 同じ順番で、<b>問題は ぜんぶ 新しく</b>作りなおします(前と同じ問題は 出ません)<br>' +
+    '・もらった 限定カードと、いまの イベントの かざりは のこります</p>' +
+    '<p style="font-size:16px;color:var(--bad)">やりなおすと、もとには もどせません</p>' +
+    '<button class="big warn" type="button" id="restartYes">1面から やりなおす</button>' +
+    '<button class="big sub" type="button" id="restartNo">やめる(このまま つづける)</button>';
+  $('restartYes').onclick = function () {
+    sound('tap');
+    S.round = (S.round || 0) + 1; S.cleared = {}; S.unlocked = 1; S.variants = {}; S.cur = null; cur = null; S.niwaSeen = 0; S.intro = true;
+    save(); $('intro').classList.remove('on'); renderHome(); $('homeSay').textContent = 'あたらしい問題で スタート!';
+  };
+  $('restartNo').onclick = function () { sound('tap'); S.intro = true; save(); $('intro').classList.remove('on'); renderHome(); };
+}
+
 /* ── はじめに ── */
 cur = S.cur && S.cur.solution && S.cur.board && S.cur.board.length === 81 ? S.cur : null;
 renderHome();
+// 途中まで進めている人にだけ、新しい ごほうびを 1回 お知らせ。はじめて遊ぶ人には 出さない
+if (!S.intro) {
+  if (clearedCount() === 0) { S.intro = true; save(); }
+  else if (!/play/.test(location.hash)) showIntro();
+}
 // 確認用: アドレスの うしろに #play で すぐ あそぶ画面、#map で ステージ一覧、#clear で クリア画面
 (function () {
   var h = location.hash;
