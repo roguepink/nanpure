@@ -221,6 +221,21 @@
   .scene .gi { position: absolute; transform: translate(-50%, -50%); font-size: clamp(18px, 5.5vw, 28px); line-height: 1; }
   .stamp { position: absolute; right: 10px; top: 10px; background: #e0443e; color: #fff; font-weight: 900; font-size: 15px; padding: 6px 10px;
     border-radius: 12px; transform: rotate(8deg); border: 3px solid #fff; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
+  /* テーマソングの MV(47面で プレゼント) */
+  .mvtile { display: flex; flex-direction: column; gap: 8px; }
+  .mvtile .mvrow { display: flex; gap: 8px; width: 100%; }
+  .mvtile .mvrow button { flex: 1; font-size: 17px; padding: 10px 6px; white-space: nowrap; }
+  .tile.present { background: linear-gradient(135deg, #fff4d6, #ffe3ef); }
+  #mvOv { z-index: 40; background: rgba(20, 22, 45, .92); }
+  #mvOv .mvbox { width: min(92vw, 420px); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  #mvOv video { width: 100%; max-height: 78vh; border-radius: 16px; background: #000; }
+  #mvOv h3 { color: #fff; margin: 0; font-size: 20px; }
+  #musicBar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 35; display: none; align-items: center; gap: 10px;
+    background: #2a2d4f; color: #fff; border-radius: 999px; padding: 8px 10px 8px 18px; font-weight: 800; font-size: 16px; box-shadow: 0 4px 14px rgba(0,0,0,.25); white-space: nowrap; }
+  #musicBar.on { display: flex; }
+  #musicBar.top { bottom: auto; top: calc(8px + env(safe-area-inset-top)); padding: 6px 8px 6px 14px; font-size: 15px; }
+  #musicBar button { font: inherit; font-size: 15px; border: 0; border-radius: 999px; background: #fff; color: #2a2d4f; padding: 6px 12px; font-weight: 900; }
+  .gift.mvgift img { max-height: 26vh; object-fit: cover; object-position: center 30%; }
   /* 花うらない */
   .hana-date { text-align: center; font-weight: 900; font-size: 19px; color: var(--muted); margin: 6px 0 0; }
   .hana-card { background: #fffdf8; border: 3px solid var(--frame); border-radius: 22px; box-shadow: 0 5px 0 var(--frame); padding: 14px 16px 18px; margin: 10px 6px 14px; text-align: center; touch-action: pan-y; }
@@ -352,6 +367,16 @@
   <div class="rscroll" id="niwaBody"></div>
 </section>
 
+<!-- テーマソングの MV -->
+<div class="overlay" id="mvOv" role="dialog" aria-label="テーマソングの MV">
+  <div class="mvbox">
+    <h3>🎬 ナンプレ旅日記</h3>
+    <video id="mvVideo" playsinline controls preload="none" poster="media/mv-poster.jpg"></video>
+    <button class="big" type="button" id="mvClose">とじる</button>
+  </div>
+</div>
+<div id="musicBar" role="status"><span id="musicName">♪ ナンプレ旅日記</span><button type="button" id="musicStop">■ とめる</button></div>
+
 <!-- 花うらない -->
 <section id="hana" class="screen" aria-label="花うらない">
   <div class="bar"><button class="pill" type="button" data-back>← もどる</button><h2>花うらない</h2><span></span></div>
@@ -456,7 +481,7 @@ function load() {
   d = d && typeof d === 'object' ? d : {};
   return { unlocked: d.unlocked || 1, cleared: d.cleared || {}, variants: d.variants || {}, keys: d.keys || {},
     sound: d.sound !== false, cur: d.cur || null, rulesSeen: !!d.rulesSeen,
-    ev: d.ev || null, album: d.album || [], niwaSeen: d.niwaSeen || 0, round: d.round || 0, intro: d.intro === true ? 1 : (d.intro || 0) };
+    ev: d.ev || null, album: d.album || [], niwaSeen: d.niwaSeen || 0, mv: d.mv || 0, round: d.round || 0, intro: d.intro === true ? 1 : (d.intro || 0) };
 }
 function save() {
   S.cur = cur;
@@ -473,6 +498,7 @@ function show(id) {
   if (id === 'event') renderEvent();
   if (id === 'niwa') renderNiwa();
   if (id === 'hana') openHana();
+  musicBarPos();
   if (id === 'map') renderMap();
   if (id === 'play') { layout(); render(); }
 }
@@ -878,6 +904,7 @@ function meter(p) { return '<div class="meter"><i style="width:' + Math.round(Ma
 function renderTiles() {
   var n = clearedCount(), t = Rewards.tabi(n), html = '';
   var s = Rewards.sync(S), ev = s.ev;
+  html += mvTileHtml();
   if (ev) {
     var done = S.ev.done[ev.id], pts = S.ev.pts || 0, dl = Rewards.daysLeft(ev);
     html += '<button class="tile ev" type="button" data-go="event"><span class="ti">' + ev.icon + '</span><span class="tt"><b>' + esc(ev.name) + '</b>' +
@@ -895,19 +922,20 @@ function renderTiles() {
   $('tiles').innerHTML = html;
 }
 document.addEventListener('click', function (e) {
-  var b = e.target.closest ? e.target.closest('[data-go],[data-back],[data-photo]') : null;
+  var b = e.target.closest ? e.target.closest('[data-go],[data-back],[data-photo],[data-mv]') : null;
   if (!b) return;
   unlockAudio(); sound('tap');
   if (b.hasAttribute('data-go')) show(b.getAttribute('data-go'));
   else if (b.hasAttribute('data-back')) show('home');
   else if (b.hasAttribute('data-photo')) openPhoto(b.getAttribute('data-photo'));
+  else if (b.hasAttribute('data-mv')) { if (b.getAttribute('data-mv') === 'song') playSong(); else openMV(); }
 });
 
 /* 日本一周 */
 function renderTabi() {
   var n = clearedCount(), t = Rewards.tabi(n), html = '';
   html += '<div class="lead2">いま ' + n + '面 クリア。' + (t.next ? '<br>つぎの 絵はがきまで あと <b>' + t.left + '面</b>。どこに行くかは、クリアしてのお楽しみ' : '<br><b>世界遺産めぐり たっせい!</b>') + '</div>';
-  html += '<div class="note2" style="margin-top:0">1面 クリアするごとに、絵はがきが 1枚。<br>日本一周(47面)のあとは 世界遺産めぐり。300面で ゴール!</div>';
+  html += '<div class="note2" style="margin-top:0">1面 クリアするごとに、絵はがきが 1枚。<br>日本一周(47面)で テーマソングの MV を プレゼント🎁<br>そのあとは 世界遺産めぐり。300面で ゴール!</div>';
   Rewards.CHAPTERS.forEach(function (c, ci) {
     if (!c.stops.length || ci > t.chapter) return;
     var cur = ci === t.chapter, got = cur ? t.got : c.stops.length;
@@ -989,6 +1017,7 @@ function renderNiwa() {
 /* クリアしたときの ごほうび */
 function collectGifts(before, after) {
   var g = { tabi: Rewards.tabiGain(before, after), ev: Rewards.evGain(S), item: before < Rewards.MAXG ? Rewards.gardenItem(before) : '' };
+  if (!S.mv && after >= MV_AT) { S.mv = 1; g.mv = true; save(); }
   return g;
 }
 function giftsHtml(g) {
@@ -1001,9 +1030,39 @@ function giftsHtml(g) {
     if (g.ev.done) html += '<div class="gift big2" data-photo="ev:' + g.ev.ev.id + '"><b>' + g.ev.ev.icon + ' 完成! 限定カードを もらったよ</b>' + imgTag(g.ev.ev.done, g.ev.ev.name) + '</div>';
     else html += '<div class="gift"><span class="gi2">' + g.ev.ev.icon + '</span><span>' + g.ev.ev.unit + 'が 1つ ふえた!(' + g.ev.pts + ' / ' + g.ev.ev.goal + ')' + meter(g.ev.pts / g.ev.ev.goal) + '</span></div>';
   }
+  if (g.mv) html += '<div class="gift big2 mvgift" data-mv="1"><b>🎁 日本一周の プレゼント!<br>テーマソングの MV が とどいたよ</b><img src="media/mv-poster.jpg" alt="テーマソングの MV"><span>タップで 見られるよ(ホームから いつでも)</span></div>';
   if (g.item) html += '<div class="gift"><span class="gi2">' + g.item + '</span><span>なかまの庭に ふえたよ</span></div>';
   return html;
 }
+
+/* テーマソングの MV: 47面(日本一周)で プレゼント。もらったら ホームから いつでも。音楽だけも 1回 ながせる */
+var MV_AT = 47, songAudio = null;
+function hasMV() { return !!S.mv || clearedCount() >= MV_AT; }
+function mvTileHtml() {
+  var n = clearedCount();
+  if (!hasMV()) return '<div class="tile present" role="note"><span class="ti">🎁</span><span class="tt"><b>47面 クリアで プレゼント!</b>' +
+    '<span>テーマソングの MV(歌の動画)が もらえるよ  ・  あと ' + (MV_AT - n) + '面</span>' + meter(n / MV_AT) + '</span></div>';
+  return '<div class="tile mvtile"><span class="tt"><b>🎬 テーマソング「ナンプレ旅日記」</b></span><span class="mvrow">' +
+    '<button class="pill" type="button" data-mv="1">▶ MV を 見る</button><button class="pill" type="button" data-mv="song">♪ 音楽だけ ながす</button></span></div>';
+}
+function openMV() {
+  stopSong();
+  var v = $('mvVideo');
+  if (!v.getAttribute('src')) v.src = 'media/mv.mp4';
+  $('mvOv').classList.add('on');
+  try { v.currentTime = 0; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+}
+function closeMV() { var v = $('mvVideo'); try { v.pause(); } catch (e) {} $('mvOv').classList.remove('on'); }
+$('mvClose').addEventListener('click', closeMV);
+/* 音楽だけ: 1回 ながれたら おわり。そのまま ゲームを つづけられる */
+function playSong() {
+  if (!songAudio) { songAudio = new Audio('media/song.m4a'); songAudio.addEventListener('ended', stopSong); }
+  try { songAudio.currentTime = 0; var pr = songAudio.play(); if (pr && pr.catch) pr.catch(function () { stopSong(); say('音楽を ながせませんでした。もう一度 おしてね', ''); }); } catch (e) {}
+  $('musicBar').classList.add('on'); musicBarPos();
+}
+function musicBarPos() { var top = $('play').classList.contains('on'); $('musicBar').classList.toggle('top', top); $('musicName').textContent = top ? '♪' : '♪ ナンプレ旅日記'; }
+function stopSong() { if (songAudio) try { songAudio.pause(); } catch (e) {} $('musicBar').classList.remove('on'); }
+$('musicStop').addEventListener('click', function () { sound('tap'); stopSong(); });
 
 /* 花うらない(366日・毎日ちがう花。花言葉と うらないは 明るいものだけ) */
 var hanaAt = -1;
@@ -1187,6 +1246,7 @@ function showIntro() {
     '<div class="intro-list">' +
     '<div class="intro-row"><span class="ie">' + t.chap.icon + '</span><span>旅の 絵はがき <b>' + Rewards.cardsGot(n) + '枚</b><br><small style="color:var(--muted)">1面ごとに 1枚。日本一周(47面)のあとは 世界遺産めぐり(300面まで)' + (t.next ? '。つぎは どこかな?' : '') + '</small></span></div>' +
     (thumbs ? '<div class="thumbs">' + thumbs + '</div>' : '') +
+    '<div class="intro-row"><span class="ie">🎁</span><span>' + (hasMV() ? 'テーマソングの MV を もらったよ!<br><small style="color:var(--muted)">ホームから いつでも 見られます</small>' : '47面 クリアで、テーマソングの <b>MV</b> を プレゼント!') + '</span></div>' +
     '<div class="intro-row"><span class="ie">🌷</span><span>なかまの庭に なかま <b>' + (own + 1) + 'ひき</b>、花や家 <b>' + Math.min(n, Rewards.MAXG) + 'こ</b></span></div>' +
     (ev ? '<div class="intro-row"><span class="ie">' + ev.icon + '</span><span>' + esc(ev.name) + 'も はじまったよ(' + ev.end.slice(5).replace('-', '月').replace(/^0/, '') + '日まで)</span></div>' : '') +
     '</div>' +

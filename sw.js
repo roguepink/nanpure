@@ -20,6 +20,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (new URL(req.url).pathname.indexOf('/media/') >= 0) return;   // MV・音楽は 大きいので 覚えない(そのまま ネットから)
   e.respondWith(
     fetch(req)
       .then((res) => {
