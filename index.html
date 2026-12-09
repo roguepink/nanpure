@@ -1027,15 +1027,14 @@ function showIntro() {
 function showRestartConfirm() {
   var n = clearedCount();
   $('introCard').innerHTML = '<h3>1面から やりなおしますか?</h3>' +
-    '<p style="text-align:left">・これまでの <b>' + n + '面</b> の記録と ★、絵はがき、なかまの庭は <b>0 から</b>に なります<br>' +
-    '・むずかしさは 同じ順番で、<b>問題は ぜんぶ 新しく</b>作りなおします(前と同じ問題は 出ません)<br>' +
-    '・もらった 限定カードと、いまの イベントの かざりは のこります</p>' +
+    '<p style="text-align:left">・これまでの <b>' + n + '面</b> の記録と ★、絵はがき、なかまの庭、ツリーの かざりも <b>ぜんぶ 0 から</b>に なります<br>' +
+    '・むずかしさは 同じ順番で、<b>問題は ぜんぶ 新しく</b>作りなおします(前と同じ問題は 出ません)</p>' +
     '<p style="font-size:16px;color:var(--bad)">やりなおすと、もとには もどせません</p>' +
     '<button class="big warn" type="button" id="restartYes">1面から やりなおす</button>' +
     '<button class="big sub" type="button" id="restartNo">やめる(このまま つづける)</button>';
   $('restartYes').onclick = function () {
     sound('tap');
-    S.round = (S.round || 0) + 1; S.cleared = {}; S.unlocked = 1; S.variants = {}; S.cur = null; cur = null; S.niwaSeen = 0; S.intro = true;
+    S.round = (S.round || 0) + 1; S.cleared = {}; S.unlocked = 1; S.variants = {}; S.cur = null; cur = null; S.niwaSeen = 0; S.ev = null; S.album = []; S.intro = true;
     save(); $('intro').classList.remove('on'); renderHome(); $('homeSay').textContent = 'あたらしい問題で スタート!';
   };
   $('restartNo').onclick = function () { sound('tap'); S.intro = true; save(); $('intro').classList.remove('on'); renderHome(); };

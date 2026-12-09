@@ -33,14 +33,15 @@ with sync_playwright() as p:
     ok(pg.evaluate('S.unlocked') == 101 and pg.evaluate('clearedCount()') == 100, '記録は そのまま(101面から)')
     pg.reload(); pg.wait_for_timeout(700); ok(not pg.is_visible('#intro.on'), '2回目は 出ない'); ctx.close()
     # 3) やりなおし: 確かめ → 問題が新しくなる
-    st['album'] = [{'id': 'xmas2026', 'at': '2026-12-20'}]
+    st['album'] = [{'id': 'xmas2026', 'at': '2026-12-20'}]; st['ev'] = {'id': 'xmas2026', 'pts': 9, 'done': {}, 'carried': 0, 'from': ''}
     ctx, pg = page(st)
     old = [pg.evaluate("Sudoku.generate(%d, 0).puzzle" % k) for k in (1, 2, 50)]
     pg.click('#introRestart'); pg.wait_for_timeout(300); pg.screenshot(path=str(OUT/'intro-restart.png'))
     ok(pg.is_visible('#restartYes'), 'やりなおすの前に 確かめの画面')
     pg.click('#restartYes'); pg.wait_for_timeout(400)
     ok(pg.evaluate('S.unlocked') == 1 and pg.evaluate('clearedCount()') == 0, 'やりなおしで 1面から')
-    ok(len(pg.evaluate('S.album')) == 1, '限定カードは のこる')
+    ok(len(pg.evaluate('S.album')) == 0, '限定カードも 0 に')
+    ok(pg.evaluate('Rewards.sync(S), S.ev.pts') == 0, 'ツリーの かざりも 0 から')
     new = []
     for k in (1, 2, 50):
         new.append(pg.evaluate("makePuzzle(%d).puzzle" % k))
