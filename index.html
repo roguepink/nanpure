@@ -221,6 +221,24 @@
   .scene .gi { position: absolute; transform: translate(-50%, -50%); font-size: clamp(18px, 5.5vw, 28px); line-height: 1; }
   .stamp { position: absolute; right: 10px; top: 10px; background: #e0443e; color: #fff; font-weight: 900; font-size: 15px; padding: 6px 10px;
     border-radius: 12px; transform: rotate(8deg); border: 3px solid #fff; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
+  /* 花うらない */
+  .hana-date { text-align: center; font-weight: 900; font-size: 19px; color: var(--muted); margin: 6px 0 0; }
+  .hana-card { background: #fffdf8; border: 3px solid var(--frame); border-radius: 22px; box-shadow: 0 5px 0 var(--frame); padding: 14px 16px 18px; margin: 10px 6px 14px; text-align: center; touch-action: pan-y; }
+  .hana-fl { width: 132px; height: 132px; display: block; margin: 0 auto 2px; }
+  .hana-name { font-size: 30px; font-weight: 900; line-height: 1.25; margin: 2px 0 6px; }
+  .hana-kotoba { display: inline-block; font-size: 21px; font-weight: 900; color: #b2416a; background: #fff0f5; border-radius: 999px; padding: 4px 16px; margin: 2px 0 8px; }
+  .hana-text { font-size: 17px; font-weight: 700; line-height: 1.75; color: var(--ink); margin: 4px 0 0; }
+  .hana-box { background: #fffaf0; border: 3px solid var(--frame); border-radius: 18px; padding: 12px 16px; margin: 0 6px 12px; text-align: left; }
+  .hana-box h3 { margin: 0 0 6px; font-size: 19px; }
+  .hana-text, .hana-box p { word-break: normal; line-break: strict; }
+  .hana-box p { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.85; }
+  .hana-mini { display: flex; gap: 8px; margin: 0 6px 12px; }
+  .hana-mini div { flex: 1; background: #f4f8ff; border-radius: 14px; padding: 8px 10px; font-size: 15px; font-weight: 800; line-height: 1.5; text-align: center; }
+  .hana-mini b { display: block; font-size: 17px; color: var(--ink); }
+  .hana-nav { display: flex; gap: 8px; margin: 0 6px 10px; }
+  .hana-nav button { flex: 1; }
+  .hana-bd { display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; margin: 4px 6px 14px; font-weight: 800; font-size: 17px; }
+  .hana-bd select { font: inherit; font-size: 18px; padding: 6px 8px; border: 3px solid var(--frame); border-radius: 12px; background: #fff; color: var(--ink); }
   .note2 { text-align: center; font-size: 16px; font-weight: 800; color: var(--muted); line-height: 1.6; margin: 10px 6px; }
   .album { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
   .gifts { width: 100%; display: flex; flex-direction: column; gap: 6px; }
@@ -334,6 +352,12 @@
   <div class="rscroll" id="niwaBody"></div>
 </section>
 
+<!-- 花うらない -->
+<section id="hana" class="screen" aria-label="花うらない">
+  <div class="bar"><button class="pill" type="button" data-back>← もどる</button><h2>花うらない</h2><span></span></div>
+  <div class="rscroll" id="hanaBody"></div>
+</section>
+
 <!-- 大きな絵 -->
 <div class="overlay" id="photo" role="dialog" aria-label="絵">
   <div class="card">
@@ -443,11 +467,12 @@ function friendsOwned() { return Math.min(FRIENDS.length, Math.floor(clearedCoun
 
 /* ── 画面の切りかえ ── */
 function show(id) {
-  ['home', 'map', 'play', 'tabi', 'event', 'niwa'].forEach(function (s) { $(s).classList.toggle('on', s === id); });
+  ['home', 'map', 'play', 'tabi', 'event', 'niwa', 'hana'].forEach(function (s) { $(s).classList.toggle('on', s === id); });
   if (id === 'home') renderHome();
   if (id === 'tabi') renderTabi();
   if (id === 'event') renderEvent();
   if (id === 'niwa') renderNiwa();
+  if (id === 'hana') openHana();
   if (id === 'map') renderMap();
   if (id === 'play') { layout(); render(); }
 }
@@ -864,6 +889,9 @@ function renderTiles() {
   var own = friendsOwned(), items = Math.min(n, Rewards.MAXG);
   html += '<button class="tile" type="button" data-go="niwa"><span class="ti">🌷</span><span class="tt"><b>なかまの庭</b>' +
     '<span>なかま ' + (own + 1) + 'ひき  ・  花や家 ' + items + 'こ</span><span>🐱' + FRIENDS.slice(Math.max(0, own - 7), own).join('') + '</span></span><span class="arrow">›</span></button>';
+  var td = new Date();
+  html += '<button class="tile" type="button" data-go="hana"><span class="ti">🌸</span><span class="tt"><b>きょうの 花うらない</b>' +
+    '<span>' + (td.getMonth() + 1) + '月' + td.getDate() + '日の 花と 花言葉。ひらいてみよう</span></span><span class="arrow">›</span></button>';
   $('tiles').innerHTML = html;
 }
 document.addEventListener('click', function (e) {
@@ -975,6 +1003,96 @@ function giftsHtml(g) {
   }
   if (g.item) html += '<div class="gift"><span class="gi2">' + g.item + '</span><span>なかまの庭に ふえたよ</span></div>';
   return html;
+}
+
+/* 花うらない(366日・毎日ちがう花。花言葉と うらないは 明るいものだけ) */
+var hanaAt = -1;
+function hanaToday() { var d = new Date(); return hanaIndex(d.getMonth() + 1, d.getDate()); }
+function hanaIndex(m, d) { if (!window.HANA) return 0; for (var i = 0; i < HANA.length; i++) if (HANA[i][0] === m && HANA[i][1] === d) return i; return 0; }
+function openHana() {
+  if (window.HANA) { hanaAt = hanaToday(); renderHana(); return; }
+  $('hanaBody').innerHTML = '<div class="lead2">花を よんでいます…</div>';
+  var sc = document.createElement('script'); sc.src = 'hana.js';
+  sc.onload = function () { hanaAt = hanaToday(); renderHana(); };
+  sc.onerror = function () { $('hanaBody').innerHTML = '<div class="lead2">花が よみこめませんでした。<br>電波の よい所で もう一度 ひらいてね</div>'; };
+  document.head.appendChild(sc);
+}
+var HANA_COLORS = [['ピンク', '#f590b4'], ['桃', '#f590b4'], ['赤', '#e9465f'], ['オレンジ', '#ff9b45'], ['黄', '#ffcf3f'], ['金', '#e7b52c'], ['紫', '#a87ad8'], ['青', '#5b8fe3'], ['水色', '#7cc3ee'], ['みどり', '#7cc576'], ['緑', '#7cc576'], ['クリーム', '#fff0c2'], ['白', '#ffffff']];
+function hanaColor(r) { var t = (r[7] || '') + ' ' + r[2]; for (var i = 0; i < HANA_COLORS.length; i++) if (t.indexOf(HANA_COLORS[i][0]) >= 0) return HANA_COLORS[i][1]; return '#f590b4'; }
+function hanaSvg(col) {
+  var p = '';
+  for (var k = 0; k < 5; k++) p += '<ellipse cx="60" cy="33" rx="19" ry="27" fill="' + col + '" stroke="#2a2d4f" stroke-width="3" transform="rotate(' + (k * 72) + ' 60 60)"/>';
+  return '<svg class="hana-fl" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 92 Q58 108 52 118" stroke="#4a9b5a" stroke-width="5" fill="none" stroke-linecap="round"/>' + p + '<circle cx="60" cy="60" r="14" fill="#ffd15c" stroke="#2a2d4f" stroke-width="3"/></svg>';
+}
+var WEEK = '日月火水木金土';
+function renderHana() {
+  var r = HANA[hanaAt], now = new Date(), isToday = hanaAt === hanaToday();
+  var wd = '';
+  if (isToday) wd = '(' + WEEK.charAt(now.getDay()) + ')';
+  var html = '<div class="hana-date">' + (isToday ? 'きょう ' : '') + r[0] + '月' + r[1] + '日' + wd + 'の 花</div>';
+  html += '<div class="hana-card" id="hanaCard">' + hanaSvg(hanaColor(r)) + '<div class="hana-name">' + esc(r[2]) + '</div>' +
+    '<div class="hana-kotoba">花言葉「' + esc(r[3]) + '」</div>' + (r[4] ? '<p class="hana-text">' + esc(r[4]) + '</p>' : '') + '</div>';
+  if (r[5]) html += '<div class="hana-box"><h3>🔮 ' + (isToday ? 'きょうの' : 'この日の') + ' うらない</h3><p>' + esc(r[5]) + '</p></div>';
+  if (r[6] || r[7]) html += '<div class="hana-mini">' + (r[6] ? '<div>🍀 しあわせのヒント<b>' + esc(r[6]) + '</b></div>' : '') + (r[7] ? '<div>🎨 ラッキーカラー<b>' + esc(r[7]) + '</b></div>' : '') + '</div>';
+  html += '<div class="hana-nav"><button class="pill" type="button" id="hanaPrev">‹ 前の日</button><button class="pill" type="button" id="hanaNext">次の日 ›</button></div>';
+  if (!isToday) html += '<div class="hana-nav"><button class="pill" type="button" id="hanaBack">🌸 きょうの花に もどる</button></div>';
+  html += '<button class="big" type="button" id="hanaShare" style="margin:0 auto 14px;display:block">📤 LINE で 送る・ほぞん</button>';
+  var mo = '', da = '';
+  for (var m = 1; m <= 12; m++) mo += '<option value="' + m + '"' + (m === r[0] ? ' selected' : '') + '>' + m + '月</option>';
+  for (var d = 1; d <= 31; d++) da += '<option value="' + d + '"' + (d === r[1] ? ' selected' : '') + '>' + d + '日</option>';
+  html += '<div class="note2" style="margin-bottom:4px">たんじょう日や 記念日の 花も 見られます</div><div class="hana-bd"><select id="hanaM" aria-label="月">' + mo + '</select><select id="hanaD" aria-label="日">' + da + '</select><button class="pill" type="button" id="hanaGo">見る</button></div>';
+  html += '<div class="note2" style="font-size:13px">花言葉は いくつもある中から、明るいものを えらんでいます(諸説あり)。<br>うらないは、前向きな 一日のための ちょっとした ヒントです。</div>';
+  $('hanaBody').innerHTML = html; $('hanaBody').scrollTop = 0;
+  $('hanaPrev').onclick = function () { hanaStep(-1); };
+  $('hanaNext').onclick = function () { hanaStep(1); };
+  if ($('hanaBack')) $('hanaBack').onclick = function () { hanaAt = hanaToday(); renderHana(); sound('tap'); };
+  $('hanaGo').onclick = function () { var m = +$('hanaM').value, d = +$('hanaD').value, i = hanaIndex(m, d);
+    if (HANA[i][0] !== m || HANA[i][1] !== d) { say('その日は ないみたい。もう一度 えらんでね', ''); return; } hanaAt = i; renderHana(); sound('tap'); };
+  $('hanaShare').onclick = hanaShare;
+  var card = $('hanaCard'), x0 = null, y0 = 0;
+  card.addEventListener('touchstart', function (e) { if (e.touches.length !== 1) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  card.addEventListener('touchend', function (e) { if (x0 === null) return; var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) hanaStep(dx < 0 ? 1 : -1); }, { passive: true });
+}
+function hanaStep(d) { hanaAt = (hanaAt + d + HANA.length) % HANA.length; renderHana(); sound('tap'); }
+/* 送る絵: よこ 1080・高さは 文の長さで決める・JPEG(だいたい 150KB)。花・花言葉・うらない・ヒントを 1枚に */
+function hanaShare() {
+  var r = HANA[hanaAt], W = 1080, F = '"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif', TW = W - 220;
+  var m = document.createElement('canvas').getContext('2d');
+  m.font = '700 38px ' + F; var L1 = hanaLines(m, r[4] || '', TW);
+  m.font = '700 36px ' + F; var L2 = hanaLines(m, r[5] || '', TW);
+  m.font = '800 34px ' + F; var L3 = r[6] ? hanaLines(m, '🍀 ' + r[6], TW) : [];
+  var H = 650 + L1.length * 58 + 90 + L2.length * 56 + (L3.length ? 40 + L3.length * 52 : 0) + 150;
+  var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  var c = cv.getContext('2d');
+  c.fillStyle = '#fff6ea'; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#fffdf8'; c.strokeStyle = '#2a2d4f'; c.lineWidth = 8;
+  if (c.roundRect) { c.beginPath(); c.roundRect(40, 40, W - 80, H - 80, 48); c.fill(); c.stroke(); } else { c.fillRect(40, 40, W - 80, H - 80); c.strokeRect(40, 40, W - 80, H - 80); }
+  var im = new Image();
+  im.onload = function () {
+    c.drawImage(im, W / 2 - 130, 90, 260, 260);
+    c.textAlign = 'center'; c.fillStyle = '#6b6f8f'; c.font = '800 40px ' + F; c.fillText(r[0] + '月' + r[1] + '日の 花', W / 2, 400);
+    c.fillStyle = '#2a2d4f'; c.font = '900 76px ' + F; c.fillText(r[2], W / 2, 490);
+    c.fillStyle = '#b2416a'; c.font = '900 48px ' + F; c.fillText('花言葉「' + r[3] + '」', W / 2, 570);
+    c.textAlign = 'left'; var y = 650, k;
+    c.fillStyle = '#2a2d4f'; c.font = '700 38px ' + F; for (k = 0; k < L1.length; k++) { c.fillText(L1[k], 110, y); y += 58; }
+    y += 30; c.fillStyle = '#6b6f8f'; c.font = '800 36px ' + F; c.fillText('🔮 うらない', 110, y); y += 60;
+    c.fillStyle = '#2a2d4f'; c.font = '700 36px ' + F; for (k = 0; k < L2.length; k++) { c.fillText(L2[k], 110, y); y += 56; }
+    if (L3.length) { y += 40; c.fillStyle = '#3d7d4b'; c.font = '800 34px ' + F; for (k = 0; k < L3.length; k++) { c.fillText(L3[k], 110, y); y += 52; } }
+    c.textAlign = 'right'; c.fillStyle = '#6b6f8f'; c.font = '800 30px ' + F; c.fillText('やさしいナンプレ  花うらない', W - 90, H - 80);
+    cv.toBlob(function (b) { if (b) shareOrDownload(b, 'hana-' + r[0] + '-' + r[1] + '.jpg'); }, 'image/jpeg', 0.85);
+  };
+  im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(hanaSvg(hanaColor(r)).replace('class="hana-fl"', 'xmlns="http://www.w3.org/2000/svg" width="260" height="260"'));
+}
+/* 行に分ける。「、」「。」などは 行の頭に来ないよう 前の行に ぶら下げる */
+function hanaLines(c, text, maxW) {
+  var lines = [], line = '', NO_HEAD = '、。，．・」』）)！？!?ーぁぃぅぇぉっゃゅょゎァィゥェォッャュョ…';
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i), t = line + ch;
+    if (c.measureText(t).width > maxW && line && NO_HEAD.indexOf(ch) < 0) { lines.push(line); line = ch; } else line = t;
+  }
+  if (line) lines.push(line);
+  return lines;
 }
 
 /* 大きな絵と、スマホに ほぞん */
