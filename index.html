@@ -77,6 +77,7 @@
   .bar > :first-child { justify-self: start; } .bar > :last-child { justify-self: end; }
   .pill { min-width: 56px; height: 48px; padding: 0 14px; border-radius: 16px; background: #fff; border: 3px solid var(--frame);
     font-weight: 900; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; box-shadow: 0 3px 0 var(--frame); }
+  .pill { white-space: nowrap; }
   .pill:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--frame); }
   .bar h2 { margin: 0; font-size: 23px; font-weight: 900; text-align: center; line-height: 1.15; }
   .bar h2 small { display: block; font-size: 14px; color: var(--muted); font-weight: 800; }
@@ -179,6 +180,73 @@
   #rules .card h3 { text-align: center; }
   #rules ol { margin: 0; padding-left: 1.4em; font-size: 18px; font-weight: 700; line-height: 1.6; }
   #rules li { margin-bottom: 6px; }
+
+  /* ── ごほうび(2026-12-09) ── */
+  #home { justify-content: flex-start; }
+  #home > :first-child { margin-top: auto; } #home > :last-child { margin-bottom: auto; }
+  .tiles { width: min(360px, 92vw); display: grid; gap: 10px; }
+  .tile { display: flex; align-items: center; gap: 12px; width: 100%; background: #fff; border: 3px solid var(--frame); border-radius: 20px;
+    box-shadow: 0 4px 0 var(--frame); padding: 10px 12px; text-align: left; }
+  .tile:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--frame); }
+  .tile .ti { font-size: 40px; line-height: 1; flex: none; width: 52px; text-align: center; }
+  .tile .tt { flex: 1; min-width: 0; }
+  .tile b { display: block; font-size: 19px; font-weight: 900; }
+  .tile span { display: block; font-size: 15px; color: var(--muted); font-weight: 800; line-height: 1.4; }
+  .tile .meter { height: 10px; border-radius: 9px; background: #eee9dc; margin-top: 5px; overflow: hidden; }
+  .tile .meter i { display: block; height: 100%; border-radius: 9px; background: var(--green); }
+  .tile.ev { border-color: #1f6b45; }
+  .tile .arrow { font-size: 24px; color: var(--muted); font-weight: 900; }
+  .rscroll { flex: 1; width: 100%; max-width: 560px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px 4px 24px; }
+  .lead2 { text-align: center; font-weight: 800; font-size: 17px; line-height: 1.6; margin: 4px 0 10px; }
+  .lead2 b { color: var(--green-dark); }
+  .bigmeter { height: 16px; border-radius: 10px; background: #eee9dc; overflow: hidden; margin: 6px 4px 12px; border: 2px solid var(--frame); }
+  .bigmeter i { display: block; height: 100%; background: linear-gradient(90deg, #ffbf1f, var(--green)); }
+  .hgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .hg { position: relative; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; border: 3px solid var(--frame); background: #fff8ea;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; }
+  .hg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hg .he { font-size: 34px; line-height: 1.1; }
+  .hg .hn { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(42,45,79,.78); color: #fff; font-size: 15px; padding: 3px 4px; text-align: center; }
+  .hg.lock { background: #eceaf3; color: #a9a8bd; border-color: #c9c7d8; }
+  .hg.lock .hn { background: transparent; color: #8f8da6; }
+  .hg.next { outline: 4px solid var(--sel); }
+  .chap { margin: 18px 0 8px; text-align: center; font-weight: 900; font-size: 20px; }
+  .scene { position: relative; width: min(420px, 100%); margin: 0 auto; aspect-ratio: 3 / 4; border-radius: 22px; overflow: hidden;
+    border: 4px solid var(--frame); background: #fff; box-shadow: 0 6px 0 rgba(0,0,0,.12); }
+  .scene > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .scene .fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 210px; line-height: 1; }
+  .scene .orn { position: absolute; transform: translate(-50%, -50%); font-size: clamp(22px, 7vw, 34px); line-height: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+  .scene .orn.new { animation: pop .7s cubic-bezier(.2,1.6,.4,1) both; }
+  .scene .walk { position: absolute; transform: translate(-50%, -50%); font-size: clamp(26px, 8vw, 38px); animation: bob 2.4s ease-in-out infinite; }
+  .scene .gi { position: absolute; transform: translate(-50%, -50%); font-size: clamp(18px, 5.5vw, 28px); line-height: 1; }
+  .stamp { position: absolute; right: 10px; top: 10px; background: #e0443e; color: #fff; font-weight: 900; font-size: 15px; padding: 6px 10px;
+    border-radius: 12px; transform: rotate(8deg); border: 3px solid #fff; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
+  .note2 { text-align: center; font-size: 16px; font-weight: 800; color: var(--muted); line-height: 1.6; margin: 10px 6px; }
+  .album { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
+  .gifts { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+  .gift { display: flex; align-items: center; gap: 10px; background: #f4f8ff; border-radius: 14px; padding: 8px 10px; text-align: left; font-weight: 800; font-size: 16px; line-height: 1.45; }
+  .gift .gi2 { font-size: 30px; flex: none; }
+  .gift.big2 { background: #fff4d6; flex-direction: column; text-align: center; }
+  .gift.big2 img { width: 100%; border-radius: 12px; border: 3px solid var(--frame); }
+  .tile span.tt { color: var(--ink); }
+  .overlay.on { align-items: flex-start; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .overlay .card { margin: auto 0; flex: none; }
+  .gift.big2 img { max-height: 30vh; object-fit: cover; }
+  #clear .card { gap: 8px; }
+  #clear .card .stars { font-size: 42px; }
+  @media (max-width: 359px) {
+    .bar h2 { font-size: 18px; }
+    .pill { padding: 0 10px; font-size: 16px; }
+    .logo { font-size: 33px; }
+    .lead2 { font-size: 16px; }
+  }
+  .nw { white-space: nowrap; }
+  #photo { z-index: 25; }
+  #photo .card { width: min(460px, 100%); padding: 14px; gap: 8px; }
+  #photo img { width: 100%; border-radius: 14px; border: 3px solid var(--frame); }
+  #photo h3 { font-size: 22px; }
+  #photo p { font-size: 16px; }
+  .imgwrap { position: relative; width: 100%; }
   #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
 </style>
 </head>
@@ -194,7 +262,7 @@
   <p class="rule">たて・よこ・太い線の四角 に、<br>1〜9 の 数字を 1つずつ いれよう</p>
   <button class="big" id="btnGo" type="button"><span id="goMain">はじめる</span><small id="goSub">ステージ 1</small></button>
   <button class="big sub" id="btnMap" type="button">ステージを えらぶ</button>
-  <div class="friends" id="friends"></div>
+  <div class="tiles" id="tiles"></div>
   <div class="free">広告なし ・ 登録なし ・ ずっと無料</div>
 </section>
 
@@ -234,6 +302,36 @@
   </div>
 </section>
 
+
+<!-- 日本一周 -->
+<section id="tabi" class="screen" aria-label="日本一周">
+  <div class="bar"><button class="pill" type="button" data-back>← もどる</button><h2 id="tabiTitle">日本一周</h2><span></span></div>
+  <div class="rscroll" id="tabiBody"></div>
+</section>
+
+<!-- 季節のイベント -->
+<section id="event" class="screen" aria-label="季節のイベント">
+  <div class="bar"><button class="pill" type="button" data-back>← もどる</button><h2 id="evTitle">イベント</h2><span></span></div>
+  <div class="rscroll" id="evBody"></div>
+</section>
+
+<!-- なかまの庭 -->
+<section id="niwa" class="screen" aria-label="なかまの庭">
+  <div class="bar"><button class="pill" type="button" data-back>← もどる</button><h2>なかまの庭</h2><span></span></div>
+  <div class="rscroll" id="niwaBody"></div>
+</section>
+
+<!-- 大きな絵 -->
+<div class="overlay" id="photo" role="dialog" aria-label="絵">
+  <div class="card">
+    <h3 id="photoTitle"></h3>
+    <div class="imgwrap" id="photoImg"></div>
+    <p id="photoCap"></p>
+    <button class="big" id="photoSave" type="button">📲 スマホに ほぞん</button>
+    <button class="linkbtn" id="photoClose" type="button">とじる</button>
+  </div>
+</div>
+
 <!-- クリア -->
 <div class="overlay" id="clear" role="dialog" aria-label="クリア">
   <div class="card">
@@ -241,6 +339,7 @@
     <div class="stars" id="clearStars"><span>★</span><span>★</span><span>★</span></div>
     <p id="clearInfo"></p>
     <div class="newf" id="clearFriend" hidden></div>
+    <div class="gifts" id="clearGifts"></div>
     <button class="big" id="btnNext" type="button">つぎの ステージへ</button>
     <button class="linkbtn" id="btnHome" type="button">はじめの画面へ</button>
   </div>
@@ -277,12 +376,13 @@
     badges: ['無料', '広告なし', '登録なし'],
     shots: ['shots/1.jpg', 'shots/2.jpg', 'shots/3.jpg', 'shots/4.jpg'],
     desc: 'たて・よこ・太い線の四角に、1〜9の数字を1つずつ入れていく、定番のナンプレ(数独)です。スマホに慣れていない方でも、説明なしで すぐ遊べます。',
-    points: ['まちがえても 赤く出て すぐ消えるだけ。こまったら ヒントが 理由つきで1マス教えてくれる', 'ステージ1は とても簡単。少しずつ難しくなり、同じ問題は 二度と出ない', 'ねこが応援。3面クリアするごとに 動物の「なかま」がふえる'],
+    points: ['まちがえても 赤く出て すぐ消えるだけ。こまったら ヒントが 理由つきで1マス教えてくれる', '6面ごとに 日本一周の絵はがき。300面で 日本一周、そのあとも ずっと続く', 'クリスマスなど 季節の かざりつけと、なかまが あつまる 庭'],
     playLabel: '▶ このまま遊ぶ'
   };
 </script>
 <script src="install.js"></script>
 <script src="engine.js"></script>
+<script src="rewards.js"></script>
 <script>
 'use strict';
 /* やさしいナンプレ(画面と操作)。問題づくりは engine.js。
@@ -307,7 +407,8 @@ function load() {
   try { d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) {}
   d = d && typeof d === 'object' ? d : {};
   return { unlocked: d.unlocked || 1, cleared: d.cleared || {}, variants: d.variants || {}, keys: d.keys || {},
-    sound: d.sound !== false, cur: d.cur || null, rulesSeen: !!d.rulesSeen };
+    sound: d.sound !== false, cur: d.cur || null, rulesSeen: !!d.rulesSeen,
+    ev: d.ev || null, album: d.album || [], niwaSeen: d.niwaSeen || 0 };
 }
 function save() {
   S.cur = cur;
@@ -318,8 +419,11 @@ function friendsOwned() { return Math.min(FRIENDS.length, Math.floor(clearedCoun
 
 /* ── 画面の切りかえ ── */
 function show(id) {
-  ['home', 'map', 'play'].forEach(function (s) { $(s).classList.toggle('on', s === id); });
+  ['home', 'map', 'play', 'tabi', 'event', 'niwa'].forEach(function (s) { $(s).classList.toggle('on', s === id); });
   if (id === 'home') renderHome();
+  if (id === 'tabi') renderTabi();
+  if (id === 'event') renderEvent();
+  if (id === 'niwa') renderNiwa();
   if (id === 'map') renderMap();
   if (id === 'play') { layout(); render(); }
 }
@@ -329,10 +433,7 @@ function renderHome() {
   var n = resume ? cur.stage : S.unlocked;
   $('goMain').textContent = (S.unlocked === 1 && !resume) ? 'はじめる' : 'つづける';
   $('goSub').textContent = 'ステージ ' + n;
-  var own = friendsOwned(), list = '🐱' + FRIENDS.slice(0, own).join('');
-  var left = FRIEND_EVERY - (clearedCount() % FRIEND_EVERY);
-  $('friends').innerHTML = '<b>なかま ' + (own + 1) + 'ひき</b><div class="row">' + list + '</div>' +
-    (own < FRIENDS.length ? '<div class="next">あと ' + left + '面 クリアで、なかまが ふえるよ</div>' : '<div class="next">みんな あつまったよ!</div>');
+  renderTiles();
   var says = ['いっしょに あそぼう!', 'きょうも がんばろう!', 'まってたよ!', 'ゆっくりで いいよ'];
   $('homeSay').textContent = S.unlocked === 1 ? 'いっしょに あそぼう!' : says[Math.floor(Math.random() * says.length)];
 }
@@ -347,6 +448,7 @@ function renderMap() {
     var st = S.cleared[s], cls = 'st', inner = String(s);
     if (s > S.unlocked) { cls += ' lock'; inner = '🔒<small style="color:#a9a8bd">' + s + '</small>'; }
     else if (st) inner = s + '<small>' + '★★★'.slice(0, st) + '<span style="color:#ddd">' + '★★★'.slice(st) + '</span></small>';
+    if (s > 100 && s % 10 === 0 && s <= S.unlocked) inner = '<span style="font-size:15px">💪</span>' + inner;
     else cls += ' now';
     html += '<button type="button" class="' + cls + '" data-s="' + s + '"' + (s > S.unlocked ? ' disabled aria-label="まだ あそべません"' : ' aria-label="ステージ ' + s + '"') + '>' + inner + '</button>';
   }
@@ -598,10 +700,11 @@ function resetIdle() {
 function finish() {
   cur.done = true;
   var miss = cur.mistakes + cur.hints, stars = miss === 0 ? 3 : miss <= 3 ? 2 : 1;
-  var before = friendsOwned();
+  var before = friendsOwned(), nBefore = clearedCount(), firstClear = !S.cleared[cur.stage];
   S.cleared[cur.stage] = Math.max(S.cleared[cur.stage] || 0, stars);
   S.unlocked = Math.max(S.unlocked, cur.stage + 1);
-  var after = friendsOwned();
+  var after = friendsOwned(), nAfter = clearedCount();
+  var gifts = firstClear ? collectGifts(nBefore, nAfter) : null;
   save();
   sel = -1; render();
   wave(Array.from({ length: 81 }, function (_, k) { return k; }), 40);
@@ -618,6 +721,7 @@ function finish() {
     var nf = $('clearFriend');
     if (after > before) { nf.hidden = false; nf.innerHTML = '<span class="e">' + FRIENDS[after - 1] + '</span>あたらしい なかまが きたよ!'; }
     else nf.hidden = true;
+    $('clearGifts').innerHTML = gifts ? giftsHtml(gifts) : '';
     $('clear').classList.add('on');
     confetti();
   }, 900);
@@ -715,6 +819,178 @@ function confetti() {
   })(t0);
 }
 
+
+/* ── ごほうび(rewards.js)の画面 ── */
+function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function imgTag(src, alt) { return src ? '<img src="' + src + '" alt="' + esc(alt || '') + '" loading="lazy" onerror="this.style.display=\'none\'">' : ''; }
+function meter(p) { return '<div class="meter"><i style="width:' + Math.round(Math.max(0, Math.min(1, p)) * 100) + '%"></i></div>'; }
+
+function renderTiles() {
+  var n = clearedCount(), t = Rewards.tabi(n), html = '';
+  var s = Rewards.sync(S), ev = s.ev;
+  if (ev) {
+    var done = S.ev.done[ev.id], pts = S.ev.pts || 0, dl = Rewards.daysLeft(ev);
+    html += '<button class="tile ev" type="button" data-go="event"><span class="ti">' + ev.icon + '</span><span class="tt"><b>' + esc(ev.name) + '</b>' +
+      '<span>' + (done ? '完成! 限定カードを もらったよ' : ev.unit + ' ' + pts + ' / ' + ev.goal + '  ・  あと ' + dl + '日') + '</span>' + meter(done ? 1 : pts / ev.goal) + '</span><span class="arrow">›</span></button>';
+  }
+  var tabiSub = t.chapter === 0 && t.next ? 'つぎの「' + t.next[0] + '」まで あと ' + t.left + '面' : t.chapter === 0 ? '' : '第' + (t.chapter + 1) + '章  ・  あと ' + t.left + '面で ひと区切り';
+  html += '<button class="tile" type="button" data-go="tabi"><span class="ti">🗾</span><span class="tt"><b>' + (t.chapter === 0 ? '日本一周の旅' : esc(t.chap.name)) + '</b>' +
+    '<span>絵はがき ' + t.got + ' / ' + Rewards.PREFS.length + '  ・  ' + tabiSub + '</span>' + meter(t.inCh / Rewards.CHAPTER) + '</span><span class="arrow">›</span></button>';
+  var own = friendsOwned(), items = Math.min(n, Rewards.MAXG);
+  html += '<button class="tile" type="button" data-go="niwa"><span class="ti">🌷</span><span class="tt"><b>なかまの庭</b>' +
+    '<span>なかま ' + (own + 1) + 'ひき  ・  花や家 ' + items + 'こ</span><span>🐱' + FRIENDS.slice(Math.max(0, own - 7), own).join('') + '</span></span><span class="arrow">›</span></button>';
+  $('tiles').innerHTML = html;
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest ? e.target.closest('[data-go],[data-back],[data-photo]') : null;
+  if (!b) return;
+  unlockAudio(); sound('tap');
+  if (b.hasAttribute('data-go')) show(b.getAttribute('data-go'));
+  else if (b.hasAttribute('data-back')) show('home');
+  else if (b.hasAttribute('data-photo')) openPhoto(b.getAttribute('data-photo'));
+});
+
+/* 日本一周 */
+function renderTabi() {
+  var n = clearedCount(), t = Rewards.tabi(n), html = '';
+  html += '<div class="lead2">' + (t.chapter === 0 ? (t.next ? 'いま ' + n + '面 クリア。<br>つぎの <b>' + esc(t.next[0]) + '</b> まで あと <b>' + t.left + '面</b>' : '') :
+    '<b>日本一周 たっせい!</b><br>第' + (t.chapter + 1) + '章「' + esc(t.chap.name) + '」 あと ' + t.left + '面で ひと区切り') + '</div>';
+  html += '<div class="bigmeter"><i style="width:' + Math.round(t.inCh / Rewards.CHAPTER * 100) + '%"></i></div>';
+  html += '<div class="note2" style="margin-top:0">' + Rewards.STEP + '面 クリアするごとに、つぎの県へ。着くと 絵はがきが もらえるよ。300面で 日本一周!</div>';
+  html += '<div class="hgrid">';
+  Rewards.PREFS.forEach(function (p, i) {
+    var got = t.chapter > 0 || i < t.got, isNext = t.chapter === 0 && i === t.got;
+    if (got) html += '<button type="button" class="hg" data-photo="h' + i + '"><span class="he">' + p[2] + '</span>' + imgTag(Rewards.hagakiImg(i), p[0]) + '<span class="hn">' + esc(p[0]) + '</span></button>';
+    else html += '<div class="hg lock' + (isNext ? ' next' : '') + '"><span class="he">' + (isNext ? '🚶' : '🔒') + '</span><span class="hn">' + esc(p[0]) + (isNext ? ' あと' + t.left + '面' : '') + '</span></div>';
+  });
+  var goalGot = n >= Rewards.CHAPTER;
+  html += goalGot ? '<button type="button" class="hg" data-photo="goal"><span class="he">🗾</span>' + imgTag(Rewards.CHAPTERS[0].goalImg, '日本一周') + '<span class="hn">🏁 日本一周</span></button>'
+    : '<div class="hg lock"><span class="he">🏁</span><span class="hn">300面で 日本一周</span></div>';
+  html += '</div>';
+  if (t.chapter > 0) html += '<div class="chap">🌏 つぎの旅は じゅんび中</div><div class="note2">このまま クリアを つづけてね。つぎの章の絵が できたら、ここに ならびます。</div>';
+  $('tabiBody').innerHTML = html;
+  var nx = $('tabiBody').querySelector('.next');
+  if (nx) setTimeout(function () { nx.scrollIntoView({ block: 'center' }); }, 0);
+}
+
+/* 季節のイベント */
+function sceneHtml(ev, pts, done, fresh) {
+  var html = '<div class="scene" style="background:' + ev.bg + '">';
+  if (done && ev.done) html += '<div class="fallback">' + ev.icon + '</div>' + imgTag(ev.done, ev.name) + '<div class="stamp">限定 ' + esc(ev.short) + '</div>';
+  else {
+    html += '<div class="fallback">' + (ev.scene || ev.icon) + '</div>' + imgTag(ev.base, ev.name);
+    var sp = Rewards.spots(ev), show = done ? ev.goal : pts;
+    for (var i = 0; i < show; i++) {
+      var it = i === ev.goal - 1 ? ev.topItem : ev.items[i % ev.items.length];
+      html += '<span class="orn' + (fresh && i === show - 1 ? ' new' : '') + '" style="left:' + sp[i][0].toFixed(1) + '%;top:' + sp[i][1].toFixed(1) + '%">' + it + '</span>';
+    }
+    if (done) html += '<div class="stamp">限定 ' + esc(ev.short) + '</div>';
+  }
+  return html + '</div>';
+}
+function renderEvent() {
+  var s = Rewards.sync(S), ev = s.ev, html = '';
+  if (!ev) {
+    $('evTitle').textContent = 'イベント';
+    html = '<div class="note2">いまは イベントの お休み中です。<br>進んだ分は、つぎの イベントに そのまま 引きつぐよ。</div>';
+  } else {
+    var done = S.ev.done[ev.id], pts = S.ev.pts || 0, dl = Rewards.daysLeft(ev);
+    $('evTitle').textContent = ev.short;
+    html += '<div class="lead2">' + (done ? '<b>完成!</b> 限定カードを もらったよ' : '1面 クリアするごとに ' + ev.unit + 'が1つ。<br><span class="nw"><b>' + pts + ' / ' + ev.goal + '</b>  ・  のこり <b>' + dl + '日</b></span><br><span class="nw">(' + ev.end.slice(5).replace('-', '月').replace(/^0/, '') + '日まで)</span>') + '</div>';
+    if (S.ev.carried && S.ev.from && !done) html += '<div class="note2" style="margin-top:0">' + esc(S.ev.from) + 'の つづき ' + S.ev.carried + 'こ分を 引きついだよ</div>';
+    html += sceneHtml(ev, pts, done, false);
+    if (done) html += '<button class="big" type="button" data-photo="ev:' + ev.id + '" style="margin:14px auto 0">🖼️ 限定カードを 見る</button>';
+    html += '<div class="note2">期限までに 完成すると「限定」の しるしつき。<br>まにあわなくても、進んだ分は つぎの イベントに 引きつぐから だいじょうぶ。</div>';
+  }
+  if (S.album && S.album.length) {
+    html += '<div class="chap">🏅 もらった 限定カード</div><div class="album">';
+    S.album.forEach(function (a) { var e = Rewards.byId(a.id); if (!e) return; html += '<button type="button" class="hg" data-photo="ev:' + e.id + '"><span class="he">' + e.icon + '</span>' + imgTag(e.done, e.name) + '<span class="hn">' + esc(e.short) + ' ' + a.at.slice(0, 4) + '</span></button>'; });
+    html += '</div>';
+  }
+  $('evBody').innerHTML = html;
+}
+
+/* なかまの庭 */
+function renderNiwa() {
+  var n = clearedCount(), own = friendsOwned(), sp = Rewards.gardenSpots(n), html = '';
+  html += '<div class="lead2">1面 クリアするごとに、花や家が1つ。<br>' + FRIEND_EVERY + '面ごとに なかまが 遊びにくるよ</div>';
+  html += '<div class="scene" style="background:#bfe6a8"><div class="fallback" style="font-size:0"></div>' + imgTag('img/niwa.jpg', 'なかまの庭');
+  for (var i = 0; i < sp.length; i++) html += '<span class="gi' + (i >= S.niwaSeen ? ' orn new' : '') + '" style="left:' + sp[i][0].toFixed(1) + '%;top:' + sp[i][1].toFixed(1) + '%">' + Rewards.gardenItem(i) + '</span>';
+  var r = Sudoku.rng(Sudoku.hash32('walk' + Math.floor(Date.now() / 60000)));
+  var animals = ['🐱'].concat(FRIENDS.slice(0, own));
+  animals.slice(-24).forEach(function (a, k) {
+    html += '<span class="walk" style="left:' + (8 + r() * 84).toFixed(1) + '%;top:' + (34 + r() * 58).toFixed(1) + '%;animation-delay:' + (-r() * 2.4).toFixed(2) + 's">' + a + '</span>';
+  });
+  html += '</div>';
+  var left = FRIEND_EVERY - (n % FRIEND_EVERY);
+  html += '<div class="note2">なかま ' + (own + 1) + 'ひき ・ 花や家 ' + Math.min(n, Rewards.MAXG) + 'こ<br>' +
+    (own < FRIENDS.length ? 'あと ' + left + '面で、あたらしい なかまが くるよ' : 'なかまは みんな あつまったよ!') + '</div>';
+  $('niwaBody').innerHTML = html;
+  S.niwaSeen = sp.length; save();
+}
+
+/* クリアしたときの ごほうび */
+function collectGifts(before, after) {
+  var g = { tabi: Rewards.tabiGain(before, after), ev: Rewards.evGain(S), item: before < Rewards.MAXG ? Rewards.gardenItem(before) : '' };
+  return g;
+}
+function giftsHtml(g) {
+  var html = '', t = Rewards.tabi(clearedCount());
+  if (g.tabi.goal && g.tabi.chapter === 1) html += '<div class="gift big2" data-photo="goal"><span class="gi2">🏁</span><b>300面 クリア! 日本一周 たっせい!</b>' + imgTag(Rewards.CHAPTERS[0].goalImg, '日本一周') + '<span>このあとも 旅は つづくよ</span></div>';
+  else if (g.tabi.newPref >= 0) { var p = Rewards.PREFS[g.tabi.newPref]; html += '<div class="gift big2" data-photo="h' + g.tabi.newPref + '"><b>' + p[2] + ' ' + esc(p[0]) + 'に ついた! 絵はがきを もらったよ</b>' + imgTag(Rewards.hagakiImg(g.tabi.newPref), p[0]) + '<span style="font-size:15px;color:var(--muted)">' + esc(p[1]) + '(タップで 大きく)</span></div>'; }
+  else if (t.chapter === 0 && t.next) html += '<div class="gift"><span class="gi2">🗾</span><span>つぎの「' + esc(t.next[0]) + '」まで あと ' + t.left + '面</span></div>';
+  if (g.ev && g.ev.added) {
+    if (g.ev.done) html += '<div class="gift big2" data-photo="ev:' + g.ev.ev.id + '"><b>' + g.ev.ev.icon + ' 完成! 限定カードを もらったよ</b>' + imgTag(g.ev.ev.done, g.ev.ev.name) + '</div>';
+    else html += '<div class="gift"><span class="gi2">' + g.ev.ev.icon + '</span><span>' + g.ev.ev.unit + 'が 1つ ふえた!(' + g.ev.pts + ' / ' + g.ev.ev.goal + ')' + meter(g.ev.pts / g.ev.ev.goal) + '</span></div>';
+  }
+  if (g.item) html += '<div class="gift"><span class="gi2">' + g.item + '</span><span>なかまの庭に ふえたよ</span></div>';
+  return html;
+}
+
+/* 大きな絵と、スマホに ほぞん */
+var photoNow = null;
+function photoInfo(key) {
+  if (key === 'goal') return { src: Rewards.CHAPTERS[0].goalImg, title: '🏁 日本一周 たっせい!', cap: '300面 クリア、おめでとう!', name: 'nanpure-nihon-isshu', stamp: '日本一周 たっせい' };
+  if (key.indexOf('ev:') === 0) { var e = Rewards.byId(key.slice(3)); var at = ''; (S.album || []).forEach(function (a) { if (a.id === e.id) at = a.at; });
+    return { src: e.done, title: e.icon + ' ' + e.name, cap: '期限までに 完成した 限定カード(' + at.replace(/-/g, '/') + ')', name: 'nanpure-' + e.id, stamp: '限定 ' + e.short + ' ' + at.slice(0, 4), emoji: e.icon }; }
+  var i = +key.slice(1), p = Rewards.PREFS[i];
+  return { src: Rewards.hagakiImg(i), title: p[2] + ' ' + p[0], cap: p[1], name: 'nanpure-' + (i + 1), stamp: p[0] + '  ' + p[1], emoji: p[2] };
+}
+function openPhoto(key) {
+  var info = photoInfo(key); photoNow = info;
+  $('photoTitle').textContent = info.title;
+  $('photoImg').innerHTML = '<img src="' + info.src + '" alt="" onerror="this.outerHTML=\'<div style=&quot;font-size:120px;line-height:1.4&quot;>' + (info.emoji || '🖼️') + '</div>\'">' + (key.indexOf('ev:') === 0 ? '<div class="stamp">限定</div>' : '');
+  $('photoCap').textContent = info.cap;
+  $('photo').classList.add('on');
+}
+$('photoClose').addEventListener('click', function () { $('photo').classList.remove('on'); sound('tap'); });
+$('photo').addEventListener('click', function (e) { if (e.target === $('photo')) $('photo').classList.remove('on'); });
+$('photoSave').addEventListener('click', function () {
+  var info = photoNow; if (!info) return;
+  var im = new Image();
+  im.onload = function () {
+    var w = im.naturalWidth, h = im.naturalHeight, band = Math.round(w * 0.09), cv = document.createElement('canvas');
+    cv.width = w; cv.height = h + band;
+    var c = cv.getContext('2d');
+    c.fillStyle = '#fffaf0'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(im, 0, 0, w, h);
+    c.fillStyle = '#2a2d4f'; c.font = '800 ' + Math.round(band * 0.38) + 'px "Hiragino Maru Gothic ProN", sans-serif'; c.textBaseline = 'middle';
+    c.fillText(info.stamp, band * 0.3, h + band / 2);
+    c.textAlign = 'right'; c.fillStyle = '#6b6f8f'; c.font = '700 ' + Math.round(band * 0.28) + 'px sans-serif';
+    c.fillText('やさしいナンプレ', w - band * 0.3, h + band / 2);
+    cv.toBlob(function (blob) { if (blob) shareOrDownload(blob, info.name + '.jpg'); }, 'image/jpeg', 0.9);
+  };
+  im.onerror = function () { say('まだ 絵が よみこめないみたい。少しまってね', ''); };
+  im.src = info.src;
+});
+function shareOrDownload(blob, name) {
+  try {
+    var f = new File([blob], name, { type: 'image/jpeg' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function () {}); return; }
+  } catch (e) {}
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+}
+
 /* ── はじめに ── */
 cur = S.cur && S.cur.solution && S.cur.board && S.cur.board.length === 81 ? S.cur : null;
 renderHome();
@@ -723,6 +999,7 @@ renderHome();
   var h = location.hash;
   if (h === '#play') startStage(cur && !cur.done ? cur.stage : S.unlocked);
   else if (h === '#map') show('map');
+  else { var m = h.match(/(tabi|event|niwa)/); if (m) show(m[1]); }
 })();
 
 // LINE の中で開いたときだけ、1回だけ案内する(LINE の中は画面が小さく、ホーム画面にも入れられない)

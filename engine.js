@@ -190,10 +190,14 @@ var Sudoku = (function () {
     else if (s <= 20) blanks = 32 + Math.round((s - 5) * 0.9);   // 〜45
     else if (s <= 50) blanks = 45 + Math.floor((s - 20) / 4);    // 〜52
     else if (s <= 80) blanks = 52 + Math.floor((s - 50) / 10);   // 〜55
-    else { blanks = 54 + (s % 3); level = 2; }
-    if (s > 60) level = 2;
-    var label = s <= 5 ? 'とても やさしい' : s <= 20 ? 'やさしい' : s <= 50 ? 'ふつう' : 'ちょっと むずかしい';
-    return { blanks: blanks, level: level, minBox: minBox, label: label };
+    else if (s <= 100) { blanks = 54 + (s % 3); level = 2; }
+    // 101面から(2026-12-09 ノブさん): むずかしさを上げない。ふだんは 61〜80面くらい、10面ごとに「がんばり面」(81〜100面と同じ)
+    else if (s % 10 === 0) { blanks = 54 + (s % 3); level = 2; }
+    else { blanks = 52 + (s % 3); level = 1; }
+    if (s > 60 && s <= 100) level = 2;
+    var gambari = s > 100 && s % 10 === 0;
+    var label = s <= 5 ? 'とても やさしい' : s <= 20 ? 'やさしい' : s <= 50 ? 'ふつう' : s <= 100 ? 'ちょっと むずかしい' : gambari ? '💪 がんばり面' : 'ふつう';
+    return { blanks: blanks, level: level, minBox: minBox, label: label, gambari: gambari };
   }
 
   function tryMake(rand, p) {
