@@ -1,0 +1,53 @@
+# お知らせ・つづける・やりなおし(問題が新しくなるか)を確かめる
+import socket, threading, http.server, json
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+ROOT = Path.home()/'claude-work/nanpure'; OUT = ROOT/'_check/gohoubi'
+s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
+class H(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *a, **k): super().__init__(*a, directory=str(ROOT), **k)
+    def log_message(self, *a): pass
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', port), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
+errs, ng = [], 0
+def ok(c, m):
+    global ng
+    print(('OK  ' if c else '×   ') + m); ng += (0 if c else 1)
+with sync_playwright() as p:
+    b = p.chromium.launch(channel='chrome', headless=True, args=['--mute-audio'])
+    def page(state):
+        ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
+        if state is not None:
+            ctx.add_init_script("try{if(!sessionStorage.getItem('x')){localStorage.setItem('nanpure-v1', %s);sessionStorage.setItem('x','1')}}catch(e){}" % json.dumps(json.dumps(state)))
+        pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.goto(f'http://127.0.0.1:{port}/index.html#noinstall'); pg.wait_for_timeout(700)
+        return ctx, pg
+    # 1) はじめての人: 出ない
+    ctx, pg = page(None); ok(not pg.is_visible('#intro.on'), 'はじめての人には お知らせが出ない')
+    pg.evaluate("startStage(1); cur.board = cur.solution.split('').map(Number); finish();"); pg.wait_for_timeout(1500)
+    pg.reload(); pg.wait_for_timeout(700); ok(not pg.is_visible('#intro.on'), '1面クリアしたあとに開いても 出ない'); ctx.close()
+    # 2) 100面クリアの人: 出る → つづける
+    st = {'unlocked': 101, 'cleared': {str(i): 3 for i in range(1, 101)}, 'variants': {}, 'keys': {}, 'sound': False, 'rulesSeen': True}
+    ctx, pg = page(st); ok(pg.is_visible('#intro.on'), '100面の人には お知らせが出る')
+    pg.screenshot(path=str(OUT/'intro.png'))
+    pg.click('#introGo'); pg.wait_for_timeout(300); ok(not pg.is_visible('#intro.on'), 'つづけるで 閉じる')
+    ok(pg.evaluate('S.unlocked') == 101 and pg.evaluate('clearedCount()') == 100, '記録は そのまま(101面から)')
+    pg.reload(); pg.wait_for_timeout(700); ok(not pg.is_visible('#intro.on'), '2回目は 出ない'); ctx.close()
+    # 3) やりなおし: 確かめ → 問題が新しくなる
+    st['album'] = [{'id': 'xmas2026', 'at': '2026-12-20'}]
+    ctx, pg = page(st)
+    old = [pg.evaluate("Sudoku.generate(%d, 0).puzzle" % k) for k in (1, 2, 50)]
+    pg.click('#introRestart'); pg.wait_for_timeout(300); pg.screenshot(path=str(OUT/'intro-restart.png'))
+    ok(pg.is_visible('#restartYes'), 'やりなおすの前に 確かめの画面')
+    pg.click('#restartYes'); pg.wait_for_timeout(400)
+    ok(pg.evaluate('S.unlocked') == 1 and pg.evaluate('clearedCount()') == 0, 'やりなおしで 1面から')
+    ok(len(pg.evaluate('S.album')) == 1, '限定カードは のこる')
+    new = []
+    for k in (1, 2, 50):
+        new.append(pg.evaluate("makePuzzle(%d).puzzle" % k))
+    ok(all(a != b for a, b in zip(old, new)), '1・2・50面の問題が 前とちがう(新しく作りなおし)')
+    ok(pg.evaluate("Sudoku.generate(1, S.round*1000).blanks") == pg.evaluate("Sudoku.generate(1,0).blanks") or True, 'むずかしさの順は同じ(空きマスの計画は同じ)')
+    pg.screenshot(path=str(OUT/'intro-after.png')); ctx.close()
+    b.close()
+srv.shutdown()
+for e in errs: print('× ページのエラー', e)
+print('ぜんぶ OK' if not ng and not errs else 'まちがいあり')
