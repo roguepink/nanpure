@@ -389,6 +389,16 @@
   <div class="rscroll" id="niwaBody"></div>
 </section>
 
+<!-- はじめての 音の えらび -->
+<div class="overlay" id="soundAsk" role="dialog" aria-label="音の せってい">
+  <div class="card">
+    <h3>音を 出しますか?</h3>
+    <p>数字を 入れたときや クリアしたときの 音です。<br><span style="font-size:15px;color:var(--muted)">電車の中などでは「出さない」が おすすめ。<br>あとから ホーム右上の ボタンで いつでも かえられます</span></p>
+    <button class="big" type="button" id="saOn">🔊 音を 出す</button>
+    <button class="big sub" type="button" id="saOff">🔇 音を 出さない</button>
+  </div>
+</div>
+
 <!-- テーマソングの MV -->
 <div class="overlay" id="mvOv" role="dialog" aria-label="テーマソングの MV">
   <div class="mvbox">
@@ -503,7 +513,7 @@ function load() {
   try { d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) {}
   d = d && typeof d === 'object' ? d : {};
   return { unlocked: d.unlocked || 1, cleared: d.cleared || {}, variants: d.variants || {}, keys: d.keys || {},
-    sound: d.sound !== false, cur: d.cur || null, rulesSeen: !!d.rulesSeen,
+    sound: d.soundAsked ? d.sound !== false : false, soundAsked: !!d.soundAsked, cur: d.cur || null, rulesSeen: !!d.rulesSeen,
     ev: d.ev || null, album: d.album || [], niwaSeen: d.niwaSeen || 0, mv: d.mv || 0, hanaGot: d.hanaGot || {}, hanaDay: d.hanaDay || '', round: d.round || 0, intro: d.intro === true ? 1 : (d.intro || 0) };
 }
 function save() {
@@ -832,9 +842,16 @@ $('btnHome').addEventListener('click', function () { $('clear').classList.remove
 /* ── ボタン ── */
 $('btnGo').addEventListener('click', function () {
   unlockAudio(); sound('tap');
-  startStage(cur && !cur.done ? cur.stage : S.unlocked);
+  askSoundFirst(function () { startStage(cur && !cur.done ? cur.stage : S.unlocked); });
 });
-$('btnMap').addEventListener('click', function () { unlockAudio(); sound('tap'); show('map'); });
+$('btnMap').addEventListener('click', function () { unlockAudio(); sound('tap'); askSoundFirst(function () { show('map'); }); });
+/* はじめて スタートするときだけ「音を 出しますか?」を きく。答えるまでは 何も 鳴らさない(S.sound は オフのまま) */
+function askSoundFirst(next) {
+  if (S.soundAsked) { next(); return; }
+  $('soundAsk').classList.add('on');
+  $('saOn').onclick = function () { $('soundAsk').classList.remove('on'); setSound(true); next(); };
+  $('saOff').onclick = function () { $('soundAsk').classList.remove('on'); setSound(false); next(); };
+}
 $('mapBack').addEventListener('click', function () { sound('tap'); show('home'); });
 $('playBack').addEventListener('click', function () { sound('tap'); show('home'); });
 $('btnHint').addEventListener('click', function (e) { e.currentTarget.blur(); hint(); });
@@ -845,7 +862,7 @@ $('btnSound').addEventListener('click', function (e) { e.currentTarget.blur(); s
 $('homeSound').addEventListener('click', function (e) { e.currentTarget.blur(); setSound(!S.sound); });
 /* 音の オン・オフ(ホームと 遊ぶ画面の 両方から)。オフなら 効果音・ふるえ・音楽・MV の音を ぜんぶ 止める */
 function setSound(on) {
-  S.sound = !!on; save(); soundButtons();
+  S.sound = !!on; S.soundAsked = true; save(); soundButtons();
   if (!S.sound) { stopSong(); var v = $('mvVideo'); v.muted = true; $('mvMute').classList.add('on'); }
   else { unlockAudio(); sound('ok'); }
   if (cur && $('play').classList.contains('on')) render();

@@ -12,7 +12,7 @@ errs, ng = [], 0
 def ok(c, m):
     global ng
     print(('OK  ' if c else '×   ') + m); ng += (0 if c else 1)
-def st(n, mv=0): return {'unlocked': n + 1, 'cleared': {str(i): 3 for i in range(1, n + 1)}, 'variants': {}, 'keys': {}, 'sound': True, 'rulesSeen': True, 'intro': 2, 'mv': mv}
+def st(n, mv=0): return {'unlocked': n + 1, 'cleared': {str(i): 3 for i in range(1, n + 1)}, 'variants': {}, 'keys': {}, 'sound': True, 'soundAsked': True, 'rulesSeen': True, 'intro': 2, 'mv': mv}
 with sync_playwright() as p:
     b = p.chromium.launch(channel='chrome', headless=True, args=['--mute-audio', '--autoplay-policy=no-user-gesture-required'])
     def page(state, name):
