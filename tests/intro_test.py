@@ -41,6 +41,20 @@ with sync_playwright() as p:
     body = pg.evaluate("document.body.innerText")
     ok(nxt not in body and later not in body, 'まだ行っていない地名(つぎ・その先)は 出ない: ' + nxt + '・' + later)
     ok('？？？' in pg.evaluate("document.getElementById('tabiBody').innerText"), 'まだの所は ？？？')
+    # 大きな絵: ‹ › で となりへ・送る絵の大きさ
+    pg.click('#tabiBody [data-photo="h:0:46"]'); pg.wait_for_timeout(300)
+    ok(pg.is_visible('#photo.on') and '沖縄' in pg.inner_text('#photoTitle'), '沖縄の絵はがきを押すと 大きく開く')
+    ok(pg.inner_text('#photoCount').startswith('47 / 101'), 'まい数が出る(47 / 101・ゴールの絵も入る): ' + pg.inner_text('#photoCount'))
+    pg.click('#photoNext'); pg.wait_for_timeout(200); ok('日本一周' in pg.inner_text('#photoTitle'), '› で つぎ(日本一周 たっせいの絵)')
+    pg.click('#photoNext'); pg.wait_for_timeout(200); ok(pg.evaluate("SEKAI[0][0]") in pg.inner_text('#photoTitle'), '› で 世界遺産の1まいめ')
+    pg.click('#photoPrev'); pg.click('#photoPrev'); pg.wait_for_timeout(200); ok('沖縄' in pg.inner_text('#photoTitle'), '‹ で もどる')
+    pg.evaluate("""(function(){var n=document.getElementById('photoNav');function T(x){return new Touch({identifier:1,target:n,clientX:x,clientY:300});}
+      n.dispatchEvent(new TouchEvent('touchstart',{touches:[T(300)],changedTouches:[T(300)]}));
+      n.dispatchEvent(new TouchEvent('touchend',{touches:[],changedTouches:[T(150)]}));})()""")
+    pg.wait_for_timeout(200); ok('日本一周' in pg.inner_text('#photoTitle'), '指で左にすべらせると つぎの絵')
+    pg.screenshot(path=str(OUT/'photo-nav.png'))
+    size = pg.evaluate("""new Promise(function(res){ window.shareOrDownload = function(b, name){ res([b.size, name]); }; document.getElementById('photoPrev').click(); setTimeout(function(){ document.getElementById('photoSave').click(); }, 300); })""")
+    ok(20000 < size[0] < 600000, '送る絵の大きさ ' + str(size[0] // 1024) + 'KB(LINE で軽い)・' + size[1])
     ctx.close()
     # 前のお知らせを見た人(intro: true)にも、新しい版で もう1回だけ出る
     st2 = dict(st); st2['intro'] = True

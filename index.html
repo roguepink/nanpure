@@ -253,6 +253,12 @@
   #photo img { width: 100%; border-radius: 14px; border: 3px solid var(--frame); }
   #photo h3 { font-size: 22px; }
   #photo p { font-size: 16px; }
+  #photo .pnav { position: relative; width: 100%; touch-action: pan-y; }
+  #photo .pbtn { position: absolute; top: 50%; transform: translateY(-50%); width: 46px; height: 64px; border-radius: 14px; border: 3px solid var(--frame); background: rgba(255,250,240,.92); font-size: 30px; font-weight: 900; color: var(--frame); display: flex; align-items: center; justify-content: center; padding: 0; }
+  #photo .pbtn.l { left: -6px; } #photo .pbtn.r { right: -6px; }
+  #photo .pbtn[hidden] { display: none; }
+  #photo .big { font-size: 20px; white-space: nowrap; }
+  #photoCount { font-size: 15px; color: var(--muted); font-weight: 800; min-height: 1.2em; }
   .imgwrap { position: relative; width: 100%; }
   #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
 </style>
@@ -332,9 +338,14 @@
 <div class="overlay" id="photo" role="dialog" aria-label="絵">
   <div class="card">
     <h3 id="photoTitle"></h3>
-    <div class="imgwrap" id="photoImg"></div>
+    <div class="pnav" id="photoNav">
+      <div class="imgwrap" id="photoImg"></div>
+      <button class="pbtn l" id="photoPrev" type="button" aria-label="前の絵">‹</button>
+      <button class="pbtn r" id="photoNext" type="button" aria-label="次の絵">›</button>
+    </div>
+    <div id="photoCount"></div>
     <p id="photoCap"></p>
-    <button class="big" id="photoSave" type="button">📲 スマホに ほぞん</button>
+    <button class="big" id="photoSave" type="button">📤 LINE で 送る・ほぞん</button>
     <button class="linkbtn" id="photoClose" type="button">とじる</button>
   </div>
 </div>
@@ -976,20 +987,56 @@ function photoInfo(key) {
   var k = key.split(':'), ci = +k[1], i = +k[2], p = Rewards.CHAPTERS[ci].stops[i];
   return { src: Rewards.stopImg(ci, i), title: p[2] + ' ' + p[0], cap: (p[3] ? p[3] + '  ・  ' : '') + p[1], name: 'nanpure-' + Rewards.CHAPTERS[ci].id + '-' + (i + 1), stamp: p[0] + '  ' + p[1], emoji: p[2] };
 }
+/* となりの絵へ(‹ › ボタン・指で横にすべらせる)。もらった絵はがき・ゴールの絵を 旅の順に。限定カードは 限定カードどうし */
+var photoList = [], photoAt = -1;
+function photoKeys(key) {
+  var out = [];
+  if (key.indexOf('ev:') === 0) { (S.album || []).forEach(function (a) { if (Rewards.byId(a.id)) out.push('ev:' + a.id); }); return out; }
+  var t = Rewards.tabi(clearedCount());
+  for (var ci = 0; ci <= t.chapter && ci < Rewards.CHAPTERS.length; ci++) {
+    var c = Rewards.CHAPTERS[ci], got = ci < t.chapter ? c.stops.length : t.got;
+    for (var i = 0; i < got; i++) out.push('h:' + ci + ':' + i);
+    if (ci < t.chapter && c.goalName) out.push('goal:' + ci);
+  }
+  return out;
+}
+function photoStep(d) {
+  if (photoList.length < 2) return;
+  photoAt = (photoAt + d + photoList.length) % photoList.length;
+  showPhoto(photoList[photoAt]); sound('tap');
+}
 function openPhoto(key) {
+  photoList = photoKeys(key); photoAt = photoList.indexOf(key);
+  if (photoAt < 0) { photoList = [key]; photoAt = 0; }
+  showPhoto(key);
+}
+function showPhoto(key) {
   var info = photoInfo(key); photoNow = info;
+  var many = photoList.length > 1;
+  $('photoPrev').hidden = !many; $('photoNext').hidden = !many;
+  $('photoCount').textContent = many ? (photoAt + 1) + ' / ' + photoList.length + '  ・  よこに すべらせて つぎへ' : '';
   $('photoTitle').textContent = info.title;
   $('photoImg').innerHTML = '<img src="' + info.src + '" alt="" onerror="this.outerHTML=\'<div style=&quot;font-size:120px;line-height:1.4&quot;>' + (info.emoji || '🖼️') + '</div>\'">' + (key.indexOf('ev:') === 0 ? '<div class="stamp">限定</div>' : '');
   $('photoCap').textContent = info.cap;
   $('photo').classList.add('on');
 }
 $('photoClose').addEventListener('click', function () { $('photo').classList.remove('on'); sound('tap'); });
+$('photoPrev').addEventListener('click', function () { photoStep(-1); });
+$('photoNext').addEventListener('click', function () { photoStep(1); });
+(function () { var x0 = null, y0 = 0, nav = $('photoNav');
+  nav.addEventListener('touchstart', function (e) { if (e.touches.length !== 1) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  nav.addEventListener('touchend', function (e) { if (x0 === null) return; var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) photoStep(dx < 0 ? 1 : -1); }, { passive: true });
+})();
+document.addEventListener('keydown', function (e) { if (!$('photo').classList.contains('on')) return; if (e.key === 'ArrowLeft') photoStep(-1); else if (e.key === 'ArrowRight') photoStep(1); });
 $('photo').addEventListener('click', function (e) { if (e.target === $('photo')) $('photo').classList.remove('on'); });
 $('photoSave').addEventListener('click', function () {
   var info = photoNow; if (!info) return;
   var im = new Image();
   im.onload = function () {
-    var w = im.naturalWidth, h = im.naturalHeight, band = Math.round(w * 0.09), cv = document.createElement('canvas');
+    // LINE で送っても重くない大きさ(長い辺 1280 まで・1枚 だいたい 100〜300KB)
+    var sc = Math.min(1, 1280 / Math.max(im.naturalWidth, im.naturalHeight));
+    var w = Math.round(im.naturalWidth * sc), h = Math.round(im.naturalHeight * sc), band = Math.round(w * 0.09), cv = document.createElement('canvas');
     cv.width = w; cv.height = h + band;
     var c = cv.getContext('2d');
     c.fillStyle = '#fffaf0'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(im, 0, 0, w, h);
@@ -997,7 +1044,7 @@ $('photoSave').addEventListener('click', function () {
     c.fillText(info.stamp, band * 0.3, h + band / 2);
     c.textAlign = 'right'; c.fillStyle = '#6b6f8f'; c.font = '700 ' + Math.round(band * 0.28) + 'px sans-serif';
     c.fillText('やさしいナンプレ', w - band * 0.3, h + band / 2);
-    cv.toBlob(function (blob) { if (blob) shareOrDownload(blob, info.name + '.jpg'); }, 'image/jpeg', 0.9);
+    cv.toBlob(function (blob) { if (blob) shareOrDownload(blob, info.name + '.jpg'); }, 'image/jpeg', 0.85);
   };
   im.onerror = function () { say('まだ 絵が よみこめないみたい。少しまってね', ''); };
   im.src = info.src;
