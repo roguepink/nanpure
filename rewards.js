@@ -54,11 +54,11 @@ var Rewards = (function () {
     { id: 'xmas2026', name: 'クリスマスツリーを かざろう', short: 'クリスマス', icon: '🎄', start: '2026-12-09', end: '2026-12-25', goal: 25,
       base: 'img/event/xmas-base.jpg', done: 'img/event/xmas-done.jpg', unit: 'かざり', bg: '#1f6b45',
       items: ['🔴', '🔔', '🎁', '🟡', '🍭', '❄️', '🧦', '🎀', '🔵', '🕯️', '🍪', '🧸'], topItem: '⭐',
-      area: { x0: 30, x1: 70, y0: 26, y1: 74, top: [50, 18] } },
+      area: { x0: 15, x1: 85, y0: 15, y1: 80, top: [50, 4] } },
     { id: 'shogatsu2027', name: 'お正月の かざりつけ', short: 'お正月', icon: '🎍', start: '2026-12-26', end: '2027-01-15', goal: 20,
       base: 'img/event/shogatsu-base.jpg', done: 'img/event/shogatsu-done.jpg', unit: 'おかざり', bg: '#b3322b',
       items: ['🍊', '🎍', '🌸', '🧧', '🪁', '🎴', '🍡', '🐟', '🎋', '🐑'], topItem: '🌅',
-      area: { x0: 18, x1: 82, y0: 40, y1: 88, top: [50, 22] } },
+      area: { x0: 20, x1: 80, y0: 60, y1: 88, top: [50, 66] } },
     { id: 'setsubun2027', name: '節分の 豆まき', short: '節分', icon: '👹', start: '2027-01-16', end: '2027-02-03', goal: 15,
       base: '', done: '', unit: '豆', bg: '#7a4b1e', items: ['🫘', '🫘', '🫘', '🌰', '🍀'], topItem: '😊',
       area: { x0: 15, x1: 85, y0: 45, y1: 90, top: [50, 30] }, scene: '👹' },
@@ -108,7 +108,7 @@ var Rewards = (function () {
     while (out.length < ev.goal - 1 && tries < 2000) {
       tries++;
       var y = a.y0 + r() * (a.y1 - a.y0), t = (y - a.y0) / (a.y1 - a.y0);
-      var half = (a.x1 - a.x0) / 2 * (ev.id.indexOf('xmas') === 0 ? 0.35 + 0.65 * t : 1);   // ツリーは 三角の中に
+      var half = (a.x1 - a.x0) / 2 * (ev.id.indexOf('xmas') === 0 ? 0.15 + 0.85 * t : 1);   // ツリーは 三角の中に
       var x = 50 + (r() * 2 - 1) * half;
       var ok = true;
       for (var k = 0; k < out.length; k++) { var dx = out[k][0] - x, dy = (out[k][1] - y) * 0.8; if (dx * dx + dy * dy < 70) { ok = false; break; } }

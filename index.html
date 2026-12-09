@@ -234,6 +234,13 @@
   .gift.big2 img { max-height: 30vh; object-fit: cover; }
   #clear .card { gap: 8px; }
   #clear .card .stars { font-size: 42px; }
+  @media (max-width: 359px) {
+    .bar h2 { font-size: 18px; }
+    .pill { padding: 0 10px; font-size: 16px; }
+    .logo { font-size: 33px; }
+    .lead2 { font-size: 16px; }
+  }
+  .nw { white-space: nowrap; }
   #photo { z-index: 25; }
   #photo .card { width: min(460px, 100%); padding: 14px; gap: 8px; }
   #photo img { width: 100%; border-radius: 14px; border: 3px solid var(--frame); }
@@ -369,7 +376,7 @@
     badges: ['無料', '広告なし', '登録なし'],
     shots: ['shots/1.jpg', 'shots/2.jpg', 'shots/3.jpg', 'shots/4.jpg'],
     desc: 'たて・よこ・太い線の四角に、1〜9の数字を1つずつ入れていく、定番のナンプレ(数独)です。スマホに慣れていない方でも、説明なしで すぐ遊べます。',
-    points: ['まちがえても 赤く出て すぐ消えるだけ。こまったら ヒントが 理由つきで1マス教えてくれる', 'ステージ1は とても簡単。少しずつ難しくなり、同じ問題は 二度と出ない', 'ねこが応援。3面クリアするごとに 動物の「なかま」がふえる'],
+    points: ['まちがえても 赤く出て すぐ消えるだけ。こまったら ヒントが 理由つきで1マス教えてくれる', '6面ごとに 日本一周の絵はがき。300面で 日本一周、そのあとも ずっと続く', 'クリスマスなど 季節の かざりつけと、なかまが あつまる 庭'],
     playLabel: '▶ このまま遊ぶ'
   };
 </script>
@@ -888,8 +895,8 @@ function renderEvent() {
     html = '<div class="note2">いまは イベントの お休み中です。<br>進んだ分は、つぎの イベントに そのまま 引きつぐよ。</div>';
   } else {
     var done = S.ev.done[ev.id], pts = S.ev.pts || 0, dl = Rewards.daysLeft(ev);
-    $('evTitle').textContent = ev.icon + ' ' + ev.short;
-    html += '<div class="lead2">' + (done ? '<b>完成!</b> 限定カードを もらったよ' : '1面 クリアするごとに ' + ev.unit + 'が1つ。<br><b>' + pts + ' / ' + ev.goal + '</b>  ・  のこり <b>' + dl + '日</b>(' + ev.end.slice(5).replace('-', '月') + '日まで)') + '</div>';
+    $('evTitle').textContent = ev.short;
+    html += '<div class="lead2">' + (done ? '<b>完成!</b> 限定カードを もらったよ' : '1面 クリアするごとに ' + ev.unit + 'が1つ。<br><span class="nw"><b>' + pts + ' / ' + ev.goal + '</b>  ・  のこり <b>' + dl + '日</b></span><br><span class="nw">(' + ev.end.slice(5).replace('-', '月').replace(/^0/, '') + '日まで)</span>') + '</div>';
     if (S.ev.carried && S.ev.from && !done) html += '<div class="note2" style="margin-top:0">' + esc(S.ev.from) + 'の つづき ' + S.ev.carried + 'こ分を 引きついだよ</div>';
     html += sceneHtml(ev, pts, done, false);
     if (done) html += '<button class="big" type="button" data-photo="ev:' + ev.id + '" style="margin:14px auto 0">🖼️ 限定カードを 見る</button>';
@@ -992,7 +999,7 @@ renderHome();
   var h = location.hash;
   if (h === '#play') startStage(cur && !cur.done ? cur.stage : S.unlocked);
   else if (h === '#map') show('map');
-  else if (h === '#tabi' || h === '#event' || h === '#niwa') show(h.slice(1));
+  else { var m = h.match(/(tabi|event|niwa)/); if (m) show(m[1]); }
 })();
 
 // LINE の中で開いたときだけ、1回だけ案内する(LINE の中は画面が小さく、ホーム画面にも入れられない)
