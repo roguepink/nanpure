@@ -12,7 +12,7 @@ errs, ng = [], 0
 def ok(c, m):
     global ng
     print(('OK  ' if c else '×   ') + m); ng += (0 if c else 1)
-def st(n, mv=0): return {'unlocked': n + 1, 'cleared': {str(i): 3 for i in range(1, n + 1)}, 'variants': {}, 'keys': {}, 'sound': False, 'rulesSeen': True, 'intro': 2, 'mv': mv}
+def st(n, mv=0): return {'unlocked': n + 1, 'cleared': {str(i): 3 for i in range(1, n + 1)}, 'variants': {}, 'keys': {}, 'sound': True, 'rulesSeen': True, 'intro': 2, 'mv': mv}
 with sync_playwright() as p:
     b = p.chromium.launch(channel='chrome', headless=True, args=['--mute-audio', '--autoplay-policy=no-user-gesture-required'])
     def page(state, name):
@@ -56,3 +56,30 @@ with sync_playwright() as p:
 srv.shutdown()
 for e in errs: print('× ページのエラー', e)
 print('ぜんぶ OK' if not ng and not errs else 'まちがいあり')
+
+# 音の オン・オフ(ホーム)
+import socket as _s
+with sync_playwright() as p:
+    b = p.chromium.launch(channel='chrome', headless=True, args=['--mute-audio', '--autoplay-policy=no-user-gesture-required'])
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
+    stt = dict(st(47, 1)); stt['sound'] = True
+    ctx.add_init_script("try{if(!sessionStorage.getItem('x')){localStorage.setItem('nanpure-v1', %s);sessionStorage.setItem('x',1)}}catch(e){}" % json.dumps(json.dumps(stt)))
+    srv2 = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H); port2 = srv2.server_address[1]; threading.Thread(target=srv2.serve_forever, daemon=True).start()
+    pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append('音: ' + str(e)))
+    pg.goto(f'http://127.0.0.1:{port2}/index.html#noinstall'); pg.wait_for_timeout(700)
+    ok('音 オン' in pg.inner_text('#homeSound'), 'ホーム右上に「音 オン」')
+    pg.click('[data-mv="song"]'); pg.wait_for_timeout(800); ok(pg.evaluate("!songAudio.paused"), 'オンなら 音楽が ながれる')
+    pg.click('#homeSound'); pg.wait_for_timeout(300)
+    ok('音 オフ' in pg.inner_text('#homeSound') and pg.evaluate("songAudio.paused") and not pg.is_visible('#musicBar'), 'オフにすると 音楽も すぐ 止まる')
+    pg.screenshot(path=str(OUT/'home-off.png'))
+    pg.click('[data-mv="song"]'); pg.wait_for_timeout(500); ok(pg.evaluate("songAudio.paused") and 'オフ' in pg.inner_text('#homeSay'), 'オフのまま 音楽を押しても ながれない(お知らせだけ)')
+    pg.click('[data-mv="1"]'); pg.wait_for_timeout(1200)
+    ok(pg.evaluate("$('mvVideo').muted") and pg.is_visible('#mvMute'), 'オフのまま MV: 音なしで 再生・お知らせ')
+    pg.evaluate("$('mvVideo').muted=false"); pg.wait_for_timeout(200); ok(pg.evaluate("$('mvVideo').muted"), '動画の音量を さわっても 音は 出ない')
+    pg.screenshot(path=str(OUT/'mv-off.png'))
+    pg.click('#mvClose'); pg.reload(); pg.wait_for_timeout(700)
+    ok('音 オフ' in pg.inner_text('#homeSound'), '開きなおしても オフのまま')
+    pg.click('#btnGo'); pg.wait_for_timeout(400); ok(pg.inner_text('#btnSound').strip() == '🔇', '遊ぶ画面の ボタンも 🔇')
+    b.close(); srv2.shutdown()
+for e in errs: print('× ページのエラー', e)
+print('音: ぜんぶ OK' if not ng and not errs else '音: まちがいあり')

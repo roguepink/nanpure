@@ -74,6 +74,10 @@
   /* ── 上の帯 ── */
   .bar { width: 100%; max-width: 760px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; min-height: 52px; }
   #btnSound { font-size: 24px; }
+  #homeSound { align-self: flex-end; margin: 0 4px -6px 0; font-size: 17px; padding: 8px 14px; white-space: nowrap; flex: none; }
+  #homeSound.off { background: #ffe9e9; }
+  #mvMute { display: none; color: #fff; font-weight: 800; font-size: 16px; text-align: center; line-height: 1.5; }
+  #mvMute.on { display: block; }
   .bar > :first-child { justify-self: start; } .bar > :last-child { justify-self: end; }
   .pill { min-width: 56px; height: 48px; padding: 0 14px; border-radius: 16px; background: #fff; border: 3px solid var(--frame);
     font-weight: 900; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; box-shadow: 0 3px 0 var(--frame); }
@@ -300,6 +304,7 @@
 
 <!-- はじめの画面 -->
 <section id="home" class="screen on" aria-label="はじめの画面">
+  <button class="pill" id="homeSound" type="button" aria-label="音の オン・オフ">🔊 音 オン</button>
   <div class="hero">
     <div class="say" id="homeSay">いっしょに あそぼう!</div>
     <div class="mascot" aria-hidden="true">🐱</div>
@@ -371,6 +376,7 @@
 <div class="overlay" id="mvOv" role="dialog" aria-label="テーマソングの MV">
   <div class="mvbox">
     <h3>🎬 ナンプレ旅日記</h3>
+    <div id="mvMute">🔇 いまは 音が オフです(音なしで 再生します)<br><small>音を出すときは ホーム右上の ボタンで オンに</small></div>
     <video id="mvVideo" playsinline controls preload="none" poster="media/mv-poster.jpg"></video>
     <button class="big" type="button" id="mvClose">とじる</button>
   </div>
@@ -508,7 +514,7 @@ function renderHome() {
   var n = resume ? cur.stage : S.unlocked;
   $('goMain').textContent = (S.unlocked === 1 && !resume) ? 'はじめる' : 'つづける';
   $('goSub').textContent = 'ステージ ' + n;
-  renderTiles();
+  renderTiles(); soundButtons();
   var says = ['いっしょに あそぼう!', 'きょうも がんばろう!', 'まってたよ!', 'ゆっくりで いいよ'];
   $('homeSay').textContent = S.unlocked === 1 ? 'いっしょに あそぼう!' : says[Math.floor(Math.random() * says.length)];
 }
@@ -685,7 +691,7 @@ function input(d) {
     clearTimeout(badTimer);
     badTimer = setTimeout(function () { badCell = -1; render(); }, 1100);
     sound('bad');
-    if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
+    if (S.sound && navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
     say(OOPS[Math.floor(Math.random() * OOPS.length)], 'bad');
     save(); render();
   }
@@ -817,7 +823,19 @@ $('btnHint').addEventListener('click', function (e) { e.currentTarget.blur(); hi
 $('btnMemo').addEventListener('click', function (e) { e.currentTarget.blur(); toggleMemo(); });
 $('btnRules').addEventListener('click', function (e) { e.currentTarget.blur(); sound('tap'); openRules(); });
 $('rulesOk').addEventListener('click', function () { $('rules').classList.remove('on'); S.rulesSeen = true; save(); sound('tap'); });
-$('btnSound').addEventListener('click', function (e) { e.currentTarget.blur(); S.sound = !S.sound; save(); render(); if (S.sound) { unlockAudio(); sound('ok'); } });
+$('btnSound').addEventListener('click', function (e) { e.currentTarget.blur(); setSound(!S.sound); });
+$('homeSound').addEventListener('click', function (e) { e.currentTarget.blur(); setSound(!S.sound); });
+/* 音の オン・オフ(ホームと 遊ぶ画面の 両方から)。オフなら 効果音・ふるえ・音楽・MV の音を ぜんぶ 止める */
+function setSound(on) {
+  S.sound = !!on; save(); soundButtons();
+  if (!S.sound) { stopSong(); var v = $('mvVideo'); v.muted = true; $('mvMute').classList.add('on'); }
+  else { unlockAudio(); sound('ok'); }
+  if (cur && $('play').classList.contains('on')) render();
+}
+function soundButtons() {
+  $('btnSound').textContent = S.sound ? '🔊' : '🔇';
+  var h = $('homeSound'); h.textContent = S.sound ? '🔊 音 オン' : '🔇 音 オフ'; h.classList.toggle('off', !S.sound);
+}
 function openRules() { $('rules').classList.add('on'); }
 
 addEventListener('keydown', function (e) {
@@ -1049,13 +1067,17 @@ function openMV() {
   stopSong();
   var v = $('mvVideo');
   if (!v.getAttribute('src')) v.src = 'media/mv.mp4';
+  v.muted = !S.sound; $('mvMute').classList.toggle('on', !S.sound);
   $('mvOv').classList.add('on');
   try { v.currentTime = 0; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
 }
 function closeMV() { var v = $('mvVideo'); try { v.pause(); } catch (e) {} $('mvOv').classList.remove('on'); }
 $('mvClose').addEventListener('click', closeMV);
+/* 音が オフのときは、動画の 音量ボタンを うっかり さわっても 音を出さない */
+$('mvVideo').addEventListener('volumechange', function () { var v = $('mvVideo'); if (!S.sound && !v.muted) v.muted = true; });
 /* 音楽だけ: 1回 ながれたら おわり。そのまま ゲームを つづけられる */
 function playSong() {
+  if (!S.sound) { $('homeSay').textContent = 'いまは 音が オフだよ。右上の ボタンで オンに してね'; sound('tap'); return; }
   if (!songAudio) { songAudio = new Audio('media/song.m4a'); songAudio.addEventListener('ended', stopSong); }
   try { songAudio.currentTime = 0; var pr = songAudio.play(); if (pr && pr.catch) pr.catch(function () { stopSong(); say('音楽を ながせませんでした。もう一度 おしてね', ''); }); } catch (e) {}
   $('musicBar').classList.add('on'); musicBarPos();
