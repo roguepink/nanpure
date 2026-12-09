@@ -36,13 +36,22 @@ with sync_playwright() as p:
     pg.evaluate("show('tabi')"); pg.wait_for_timeout(600)
     ok(pg.evaluate("document.querySelectorAll('#tabiBody .hg[data-photo^=\"h:\"]').length") == 100, '100面の人は 絵はがき100枚(日本47+世界53)')
     ok(pg.evaluate("!!document.querySelector('#tabiBody [data-photo=\"goal:0\"]')"), '日本一周 たっせいの絵も もらえている')
-    pg.screenshot(path=str(OUT/'tabi-100.png')); ctx.close()
+    pg.screenshot(path=str(OUT/'tabi-100.png'))
+    nxt = pg.evaluate("SEKAI[53][0]"); later = pg.evaluate("SEKAI[120][0]")
+    body = pg.evaluate("document.body.innerText")
+    ok(nxt not in body and later not in body, 'まだ行っていない地名(つぎ・その先)は 出ない: ' + nxt + '・' + later)
+    ok('？？？' in pg.evaluate("document.getElementById('tabiBody').innerText"), 'まだの所は ？？？')
+    ctx.close()
     # 前のお知らせを見た人(intro: true)にも、新しい版で もう1回だけ出る
     st2 = dict(st); st2['intro'] = True
     ctx, pg = page(st2); ok(pg.is_visible('#intro.on'), '前のお知らせを見た人にも 新しい版で1回出る'); ctx.close()
     # 46面 → 1面クリアで 沖縄 + 日本一周 たっせい
     st3 = {'unlocked': 47, 'cleared': {str(i): 3 for i in range(1, 47)}, 'variants': {}, 'keys': {}, 'sound': False, 'rulesSeen': True, 'intro': 2}
     ctx, pg = page(st3)
+    ok('沖縄' not in pg.evaluate("document.body.innerText"), '46面の人の はじめの画面に 沖縄は出ない')
+    pg.evaluate("show('tabi')"); pg.wait_for_timeout(500)
+    ok('沖縄' not in pg.evaluate("document.body.innerText"), '46面の人の 旅の画面に 沖縄は出ない(クリアまで ひみつ)')
+    pg.screenshot(path=str(OUT/'tabi-46.png'))
     pg.evaluate("startStage(47); cur.board = cur.solution.split('').map(Number); finish();"); pg.wait_for_timeout(1500)
     txt = pg.evaluate("document.getElementById('clearGifts').innerText")
     ok('沖縄' in txt and '日本一周 たっせい' in txt, '47面クリアで 沖縄と 日本一周たっせい')

@@ -847,7 +847,7 @@ function renderTiles() {
     html += '<button class="tile ev" type="button" data-go="event"><span class="ti">' + ev.icon + '</span><span class="tt"><b>' + esc(ev.name) + '</b>' +
       '<span>' + (done ? '完成! 限定カードを もらったよ' : ev.unit + ' ' + pts + ' / ' + ev.goal + '  ・  あと ' + dl + '日') + '</span>' + meter(done ? 1 : pts / ev.goal) + '</span><span class="arrow">›</span></button>';
   }
-  var tabiSub = t.next ? '絵はがき ' + t.got + ' / ' + t.size + '  ・  つぎは「' + t.next[0] + '」' : '世界遺産めぐり たっせい!  ・  つぎの旅は じゅんび中';
+  var tabiSub = t.next ? '絵はがき ' + t.got + ' / ' + t.size + '  ・  つぎは どこかな?' : '世界遺産めぐり たっせい!  ・  つぎの旅は じゅんび中';
   html += '<button class="tile" type="button" data-go="tabi"><span class="ti">' + t.chap.icon + '</span><span class="tt"><b>' + esc(t.chap.name) + 'の旅</b>' +
     '<span>' + esc(tabiSub) + '</span>' + meter(t.size ? t.got / t.size : 1) + '</span><span class="arrow">›</span></button>';
   var own = friendsOwned(), items = Math.min(n, Rewards.MAXG);
@@ -867,7 +867,7 @@ document.addEventListener('click', function (e) {
 /* 日本一周 */
 function renderTabi() {
   var n = clearedCount(), t = Rewards.tabi(n), html = '';
-  html += '<div class="lead2">いま ' + n + '面 クリア。' + (t.next ? '<br>つぎの <b>' + esc(t.next[0]) + '</b> まで あと <b>' + t.left + '面</b>' : '<br><b>世界遺産めぐり たっせい!</b>') + '</div>';
+  html += '<div class="lead2">いま ' + n + '面 クリア。' + (t.next ? '<br>つぎの 絵はがきまで あと <b>' + t.left + '面</b>。どこに行くかは、クリアしてのお楽しみ' : '<br><b>世界遺産めぐり たっせい!</b>') + '</div>';
   html += '<div class="note2" style="margin-top:0">1面 クリアするごとに、絵はがきが 1枚。<br>日本一周(47面)のあとは 世界遺産めぐり。300面で ゴール!</div>';
   Rewards.CHAPTERS.forEach(function (c, ci) {
     if (!c.stops.length || ci > t.chapter) return;
@@ -878,7 +878,7 @@ function renderTabi() {
     c.stops.forEach(function (p, i) {
       var isNext = cur && i === got;
       if (i < got) html += '<button type="button" class="hg" data-photo="h:' + ci + ':' + i + '"><span class="he">' + p[2] + '</span>' + imgTag(Rewards.stopImg(ci, i), p[0]) + '<span class="hn">' + esc(p[0]) + '</span></button>';
-      else html += '<div class="hg lock' + (isNext ? ' next' : '') + '"><span class="he">' + (isNext ? '🚶' : '🔒') + '</span><span class="hn">' + esc(p[0]) + (isNext ? ' あと' + t.left + '面' : '') + '</span></div>';
+      else html += '<div class="hg lock' + (isNext ? ' next' : '') + '"><span class="he">' + (isNext ? '🚶' : '🔒') + '</span><span class="hn">' + (isNext ? '？？？ あと' + t.left + '面' : '？？？') + '</span></div>';
     });
     var end = c.stops.length;
     html += !cur ? '<button type="button" class="hg" data-photo="goal:' + ci + '"><span class="he">' + c.goalEmoji + '</span>' + imgTag(c.goalImg, c.name) + '<span class="hn">🏁 ' + esc(c.name) + '</span></button>'
@@ -1020,7 +1020,7 @@ function showIntro() {
   $('introCard').innerHTML = '<h3>あたらしい ごほうびが できたよ!</h3>' +
     '<p>これまでの <b>' + n + '面</b> の クリアで、<br>こんなに あつまって いるよ</p>' +
     '<div class="intro-list">' +
-    '<div class="intro-row"><span class="ie">' + t.chap.icon + '</span><span>旅の 絵はがき <b>' + Rewards.cardsGot(n) + '枚</b><br><small style="color:var(--muted)">1面ごとに 1枚。日本一周(47面)のあとは 世界遺産めぐり(300面まで)' + (t.next ? '。つぎは「' + esc(t.next[0]) + '」' : '') + '</small></span></div>' +
+    '<div class="intro-row"><span class="ie">' + t.chap.icon + '</span><span>旅の 絵はがき <b>' + Rewards.cardsGot(n) + '枚</b><br><small style="color:var(--muted)">1面ごとに 1枚。日本一周(47面)のあとは 世界遺産めぐり(300面まで)' + (t.next ? '。つぎは どこかな?' : '') + '</small></span></div>' +
     (thumbs ? '<div class="thumbs">' + thumbs + '</div>' : '') +
     '<div class="intro-row"><span class="ie">🌷</span><span>なかまの庭に なかま <b>' + (own + 1) + 'ひき</b>、花や家 <b>' + Math.min(n, Rewards.MAXG) + 'こ</b></span></div>' +
     (ev ? '<div class="intro-row"><span class="ie">' + ev.icon + '</span><span>' + esc(ev.name) + 'も はじまったよ(' + ev.end.slice(5).replace('-', '月').replace(/^0/, '') + '日まで)</span></div>' : '') +
