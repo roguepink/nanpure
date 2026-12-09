@@ -258,6 +258,23 @@
   .hana-nav button { flex: 1; }
   .hana-bd { display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; margin: 4px 6px 14px; font-weight: 800; font-size: 17px; }
   .hana-bd select { font: inherit; font-size: 18px; padding: 6px 8px; border: 3px solid var(--frame); border-radius: 12px; background: #fff; color: var(--ink); }
+  .gift.big2.hanagift { background: #fff0f5; }
+  #hanaShare { font-size: 20px; white-space: nowrap; }
+  .gift.hanagift .hk { color: #b2416a; }
+  .gift.hanagift .hu { font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.6; }
+  .hana-got { display: inline-block; font-size: 15px; font-weight: 900; color: #fff; background: #e86a98; border-radius: 999px; padding: 2px 12px; margin-bottom: 4px; }
+  .hana-cal { background: #fff; border: 3px solid var(--frame); border-radius: 18px; padding: 10px 10px 12px; margin: 0 6px 12px; }
+  .hana-cal h3 { margin: 0 0 4px; font-size: 19px; text-align: center; }
+  .hana-cal .cnt { text-align: center; font-size: 15px; font-weight: 800; color: var(--muted); margin-bottom: 8px; }
+  .hana-cal .mnav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .hana-cal .mnav b { font-size: 20px; }
+  .hana-cal .mnav button { font-size: 16px; padding: 6px 12px; }
+  .hana-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .hana-grid button { font: inherit; aspect-ratio: 1; border: 2px solid #e6dccb; border-radius: 10px; background: #fffaf2; color: var(--ink); font-weight: 800; font-size: 15px; line-height: 1.05; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .hana-grid button i { font-style: normal; font-size: 15px; height: 17px; }
+  .hana-grid button.got { background: #ffe6ef; border-color: #f2a5c0; }
+  .hana-grid button.today { border-color: #2766d6; border-width: 3px; }
+  .hana-grid button.cur { background: #2a2d4f; color: #fff; border-color: #2a2d4f; }
   .note2 { text-align: center; font-size: 16px; font-weight: 800; color: var(--muted); line-height: 1.6; margin: 10px 6px; }
   .album { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
   .gifts { width: 100%; display: flex; flex-direction: column; gap: 6px; }
@@ -487,7 +504,7 @@ function load() {
   d = d && typeof d === 'object' ? d : {};
   return { unlocked: d.unlocked || 1, cleared: d.cleared || {}, variants: d.variants || {}, keys: d.keys || {},
     sound: d.sound !== false, cur: d.cur || null, rulesSeen: !!d.rulesSeen,
-    ev: d.ev || null, album: d.album || [], niwaSeen: d.niwaSeen || 0, mv: d.mv || 0, round: d.round || 0, intro: d.intro === true ? 1 : (d.intro || 0) };
+    ev: d.ev || null, album: d.album || [], niwaSeen: d.niwaSeen || 0, mv: d.mv || 0, hanaGot: d.hanaGot || {}, hanaDay: d.hanaDay || '', round: d.round || 0, intro: d.intro === true ? 1 : (d.intro || 0) };
 }
 function save() {
   S.cur = cur;
@@ -787,6 +804,7 @@ function finish() {
   S.unlocked = Math.max(S.unlocked, cur.stage + 1);
   var after = friendsOwned(), nAfter = clearedCount();
   var gifts = firstClear ? collectGifts(nBefore, nAfter) : null;
+  var hanaGift = hanaDaily();
   save();
   sel = -1; render();
   wave(Array.from({ length: 81 }, function (_, k) { return k; }), 40);
@@ -803,7 +821,7 @@ function finish() {
     var nf = $('clearFriend');
     if (after > before) { nf.hidden = false; nf.innerHTML = '<span class="e">' + FRIENDS[after - 1] + '</span>あたらしい なかまが きたよ!'; }
     else nf.hidden = true;
-    $('clearGifts').innerHTML = gifts ? giftsHtml(gifts) : '';
+    $('clearGifts').innerHTML = (gifts ? giftsHtml(gifts) : '') + hanaGiftHtml(hanaGift);
     $('clear').classList.add('on');
     confetti();
   }, 900);
@@ -940,12 +958,13 @@ function renderTiles() {
   $('tiles').innerHTML = html;
 }
 document.addEventListener('click', function (e) {
-  var b = e.target.closest ? e.target.closest('[data-go],[data-back],[data-photo],[data-mv]') : null;
+  var b = e.target.closest ? e.target.closest('[data-go],[data-back],[data-photo],[data-mv],[data-hana]') : null;
   if (!b) return;
   unlockAudio(); sound('tap');
   if (b.hasAttribute('data-go')) show(b.getAttribute('data-go'));
   else if (b.hasAttribute('data-back')) show('home');
   else if (b.hasAttribute('data-photo')) openPhoto(b.getAttribute('data-photo'));
+  else if (b.hasAttribute('data-hana')) { $('clear').classList.remove('on'); hanaWant = +b.getAttribute('data-hana'); show('hana'); }
   else if (b.hasAttribute('data-mv')) { if (b.getAttribute('data-mv') === 'song') playSong(); else openMV(); }
 });
 
@@ -1090,13 +1109,38 @@ $('musicStop').addEventListener('click', function () { sound('tap'); stopSong();
 var hanaAt = -1;
 function hanaToday() { var d = new Date(); return hanaIndex(d.getMonth() + 1, d.getDate()); }
 function hanaIndex(m, d) { if (!window.HANA) return 0; for (var i = 0; i < HANA.length; i++) if (HANA[i][0] === m && HANA[i][1] === d) return i; return 0; }
-function openHana() {
-  if (window.HANA) { hanaAt = hanaToday(); renderHana(); return; }
-  $('hanaBody').innerHTML = '<div class="lead2">花を よんでいます…</div>';
+var hanaWant = -1, hanaWaits = null;
+function ensureHana(cb, fail) {
+  if (window.HANA) { cb(); return; }
+  if (hanaWaits) { hanaWaits.push([cb, fail]); return; }
+  hanaWaits = [[cb, fail]];
   var sc = document.createElement('script'); sc.src = 'hana.js';
-  sc.onload = function () { hanaAt = hanaToday(); renderHana(); };
-  sc.onerror = function () { $('hanaBody').innerHTML = '<div class="lead2">花が よみこめませんでした。<br>電波の よい所で もう一度 ひらいてね</div>'; };
+  sc.onload = function () { var w = hanaWaits; hanaWaits = null; w.forEach(function (x) { x[0](); }); };
+  sc.onerror = function () { var w = hanaWaits; hanaWaits = null; sc.remove(); w.forEach(function (x) { if (x[1]) x[1](); }); };
   document.head.appendChild(sc);
+}
+setTimeout(function () { ensureHana(function () {}); }, 4000);   // クリアの画面で すぐ出せるよう、少しあとで 読んでおく
+function openHana() {
+  if (!window.HANA) $('hanaBody').innerHTML = '<div class="lead2">花を よんでいます…</div>';
+  ensureHana(function () { hanaAt = hanaWant >= 0 ? hanaWant : hanaToday(); hanaWant = -1; renderHana(); },
+    function () { $('hanaBody').innerHTML = '<div class="lead2">花が よみこめませんでした。<br>電波の よい所で もう一度 ひらいてね</div>'; });
+}
+function hanaKey(m, d) { return m + '-' + d; }
+function todayStr() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+/* その日 はじめての クリアで、きょうの花を うけとる(1日1回) */
+function hanaDaily() {
+  if (S.hanaDay === todayStr()) return null;
+  var d = new Date(); S.hanaDay = todayStr(); S.hanaGot[hanaKey(d.getMonth() + 1, d.getDate())] = 1;
+  return { m: d.getMonth() + 1, d: d.getDate() };
+}
+function hanaGotCount() { var n = 0; for (var k in S.hanaGot) if (S.hanaGot[k]) n++; return n; }
+function hanaGiftHtml(g) {
+  if (!g) return '';
+  var i = window.HANA ? hanaIndex(g.m, g.d) : -1, r = i >= 0 ? HANA[i] : null;
+  var first = r && r[5] ? r[5].split('。')[0] + '。' : '';
+  return '<div class="gift big2 hanagift" data-hana="' + (i >= 0 ? i : hanaToday()) + '"><b>🌸 きょうの花が とどいたよ</b>' +
+    (r ? '<b style="font-size:24px">' + esc(r[2]) + '</b><b class="hk">花言葉「' + esc(r[3]) + '」</b>' + (first ? '<span class="hu">🔮 ' + esc(first) + '</span>' : '') : '') +
+    '<span style="font-size:15px;color:var(--muted)">タップで うらないを ぜんぶ 読めるよ</span></div>';
 }
 var HANA_COLORS = [['ピンク', '#f590b4'], ['桃', '#f590b4'], ['赤', '#e9465f'], ['オレンジ', '#ff9b45'], ['黄', '#ffcf3f'], ['金', '#e7b52c'], ['紫', '#a87ad8'], ['青', '#5b8fe3'], ['水色', '#7cc3ee'], ['みどり', '#7cc576'], ['緑', '#7cc576'], ['クリーム', '#fff0c2'], ['白', '#ffffff']];
 function hanaColor(r) { var t = (r[7] || '') + ' ' + r[2]; for (var i = 0; i < HANA_COLORS.length; i++) if (t.indexOf(HANA_COLORS[i][0]) >= 0) return HANA_COLORS[i][1]; return '#f590b4'; }
@@ -1111,7 +1155,8 @@ function renderHana() {
   var wd = '';
   if (isToday) wd = '(' + WEEK.charAt(now.getDay()) + ')';
   var html = '<div class="hana-date">' + (isToday ? 'きょう ' : '') + r[0] + '月' + r[1] + '日' + wd + 'の 花</div>';
-  html += '<div class="hana-card" id="hanaCard">' + hanaSvg(hanaColor(r)) + '<div class="hana-name">' + esc(r[2]) + '</div>' +
+  var got = !!S.hanaGot[hanaKey(r[0], r[1])];
+  html += '<div class="hana-card" id="hanaCard">' + (got ? '<span class="hana-got">🌸 うけとった花</span>' : '') + hanaSvg(hanaColor(r)) + '<div class="hana-name">' + esc(r[2]) + '</div>' +
     '<div class="hana-kotoba">花言葉「' + esc(r[3]) + '」</div>' + (r[4] ? '<p class="hana-text">' + esc(r[4]) + '</p>' : '') + '</div>';
   if (r[5]) html += '<div class="hana-box"><h3>🔮 ' + (isToday ? 'きょうの' : 'この日の') + ' うらない</h3><p>' + esc(r[5]) + '</p></div>';
   if (r[6] || r[7]) html += '<div class="hana-mini">' + (r[6] ? '<div>🍀 しあわせのヒント<b>' + esc(r[6]) + '</b></div>' : '') + (r[7] ? '<div>🎨 ラッキーカラー<b>' + esc(r[7]) + '</b></div>' : '') + '</div>';
@@ -1121,6 +1166,7 @@ function renderHana() {
   var mo = '', da = '';
   for (var m = 1; m <= 12; m++) mo += '<option value="' + m + '"' + (m === r[0] ? ' selected' : '') + '>' + m + '月</option>';
   for (var d = 1; d <= 31; d++) da += '<option value="' + d + '"' + (d === r[1] ? ' selected' : '') + '>' + d + '日</option>';
+  html += hanaCalHtml(r[0]);
   html += '<div class="note2" style="margin-bottom:4px">たんじょう日や 記念日の 花も 見られます</div><div class="hana-bd"><select id="hanaM" aria-label="月">' + mo + '</select><select id="hanaD" aria-label="日">' + da + '</select><button class="pill" type="button" id="hanaGo">見る</button></div>';
   html += '<div class="note2" style="font-size:13px">花言葉は いくつもある中から、明るいものを えらんでいます(諸説あり)。<br>うらないは、前向きな 一日のための ちょっとした ヒントです。</div>';
   $('hanaBody').innerHTML = html; $('hanaBody').scrollTop = 0;
@@ -1130,10 +1176,33 @@ function renderHana() {
   $('hanaGo').onclick = function () { var m = +$('hanaM').value, d = +$('hanaD').value, i = hanaIndex(m, d);
     if (HANA[i][0] !== m || HANA[i][1] !== d) { say('その日は ないみたい。もう一度 えらんでね', ''); return; } hanaAt = i; renderHana(); sound('tap'); };
   $('hanaShare').onclick = hanaShare;
+  $('hanaCal').onclick = hanaCalClick;
   var card = $('hanaCard'), x0 = null, y0 = 0;
   card.addEventListener('touchstart', function (e) { if (e.touches.length !== 1) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
   card.addEventListener('touchend', function (e) { if (x0 === null) return; var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
     if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) hanaStep(dx < 0 ? 1 : -1); }, { passive: true });
+}
+function hanaCalClick(e) {
+  var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
+  if (t.hasAttribute('data-hd')) { hanaAt = +t.getAttribute('data-hd'); renderHana(); sound('tap'); return; }
+  if (t.hasAttribute('data-hm')) { $('hanaCal').outerHTML = hanaCalHtml(+t.getAttribute('data-hm')); hanaCalM = +t.getAttribute('data-hm'); $('hanaCal').onclick = hanaCalClick; sound('tap'); }
+}
+/* 花ごよみ: 月ごとの 日にち。うけとった日に 🌸。どの日も タップで 見られる */
+var hanaCalM = 0;
+function hanaCalHtml(m, keep) {
+  if (!keep) hanaCalM = m; m = hanaCalM;
+  var now = new Date(), tm = now.getMonth() + 1, td = now.getDate(), cur = HANA[hanaAt], cells = '', gotM = 0;
+  var first = new Date(2024, m - 1, 1).getDay();   // 2024年は うるう年。曜日の ならびは 見やすさの ため
+  for (var k = 0; k < first; k++) cells += '<span></span>';
+  for (var i = 0; i < HANA.length; i++) {
+    var h = HANA[i]; if (h[0] !== m) continue;
+    var g = !!S.hanaGot[hanaKey(m, h[1])]; if (g) gotM++;
+    var cls = (g ? 'got' : '') + (m === tm && h[1] === td ? ' today' : '') + (h === cur ? ' cur' : '');
+    cells += '<button type="button" class="' + cls + '" data-hd="' + i + '" aria-label="' + m + '月' + h[1] + '日 ' + esc(h[2]) + (g ? '(うけとった)' : '') + '">' + h[1] + '<i>' + (g ? '🌸' : '') + '</i></button>';
+  }
+  return '<div class="hana-cal" id="hanaCal"><h3>🌸 花ごよみ</h3><div class="cnt">うけとった花 ' + hanaGotCount() + ' / 366(その日 はじめて クリアすると とどくよ)</div>' +
+    '<div class="mnav"><button class="pill" type="button" data-hm="' + (m === 1 ? 12 : m - 1) + '">‹ ' + (m === 1 ? 12 : m - 1) + '月</button><b>' + m + '月  <small style="font-size:15px">' + gotM + 'こ</small></b>' +
+    '<button class="pill" type="button" data-hm="' + (m === 12 ? 1 : m + 1) + '">' + (m === 12 ? 1 : m + 1) + '月 ›</button></div><div class="hana-grid">' + cells + '</div></div>';
 }
 function hanaStep(d) { hanaAt = (hanaAt + d + HANA.length) % HANA.length; renderHana(); sound('tap'); }
 /* 送る絵: よこ 1080・高さは 文の長さで決める・JPEG(だいたい 150KB)。花・花言葉・うらない・ヒントを 1枚に */
