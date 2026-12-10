@@ -50,14 +50,21 @@ var EvCard = (function () {
     glow(.5, .55, 300, kind === 'warm' ? 'rgba(255,200,110,A)' : 'rgba(200,150,255,A)', .28);   // ツリーの まわりの 光
     // ツリーに まきつけた 電球(ななめの ひも 7本)
     var cols = kind === 'warm' ? ['rgba(255,236,170,A)', 'rgba(255,214,120,A)', 'rgba(255,250,220,A)'] : ['rgba(255,80,90,A)', 'rgba(90,255,120,A)', 'rgba(90,170,255,A)', 'rgba(255,230,80,A)', 'rgba(255,120,240,A)'];
-    var n = 0;
+    // ゆるく たれる ひもを 7本。右上がり・左上がりを 交互にし、電球は 同じ 間かくで 置く(上が つまらない)
+    var n = 0, gap = kind === 'warm' ? 22 : 24;
     for (var row = 0; row < 7; row++) {
-      var y0 = .13 + row * .1, y1 = y0 + .07;
-      for (var t = 0; t <= 1.0001; t += kind === 'warm' ? .07 : .075) {
-        var yy = y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * .025, tt = (yy - .05) / .8, half = .03 + .37 * Math.max(0, tt);
-        var xx = .5 - half + 2 * half * t + (r() - .5) * .01;
-        var col = cols[n++ % cols.length];
-        glow(xx, yy, kind === 'warm' ? 11 : 14, col, .85); glow(xx, yy, 3.5, 'rgba(255,255,255,A)', 1);
+      var y0 = .15 + row * .095, dir = row % 2 ? 1 : -1, pts = [];
+      for (var t = 0; t <= 1.0001; t += .01) {
+        var yy = y0 + dir * (t - .5) * .05 + Math.sin(t * Math.PI) * .03, tt = (yy - .05) / .8, half = .035 + .33 * Math.max(0, tt);
+        pts.push(P(.5 - half * .92 + 2 * half * .92 * t, yy));
+      }
+      var acc = gap / 2;
+      for (var i = 1; i < pts.length; i++) {
+        var dx = pts[i][0] - pts[i - 1][0], dy = pts[i][1] - pts[i - 1][1]; acc += Math.sqrt(dx * dx + dy * dy);
+        if (acc < gap) continue; acc = 0;
+        var X = pts[i], q = [(X[0] - WIN.x) / WIN.w * CROP.w + CROP.x, (X[1] - WIN.y) / WIN.h * CROP.h + CROP.y];
+        var col = cols[(n++ + row) % cols.length];
+        glow(q[0], q[1] + (r() - .5) * .004, kind === 'warm' ? 11 : 14, col, .85); glow(q[0], q[1], 3.5, 'rgba(255,255,255,A)', 1);
       }
     }
     // ひかりの つぶ(ふわっと)
