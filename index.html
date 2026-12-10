@@ -230,6 +230,7 @@
   .hg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .hg .he { font-size: 34px; line-height: 1.1; }
   .hg .hn { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(42,45,79,.78); color: #fff; font-size: 15px; padding: 3px 4px; text-align: center; }
+  .hg .hn small { display: block; font-size: 12px; font-weight: 700; color: #ffe08a; line-height: 1.3; }
   .hg.lock { background: #eceaf3; color: #a9a8bd; border-color: #c9c7d8; }
   .hg.lock .hn { background: transparent; color: #8f8da6; }
   .hg.next { outline: 4px solid var(--sel); }
@@ -1074,7 +1075,7 @@ function renderTabi() {
     html += '<div class="hgrid">';
     c.stops.forEach(function (p, i) {
       var isNext = cur && i === got;
-      if (i < got) html += '<button type="button" class="hg" data-photo="h:' + ci + ':' + i + '"><span class="he">' + p[2] + '</span>' + imgTag(Rewards.stopImg(ci, i), p[0]) + '<span class="hn">' + esc(p[0]) + '</span></button>';
+      if (i < got) html += '<button type="button" class="hg" data-photo="h:' + ci + ':' + i + '"><span class="he">' + p[2] + '</span>' + imgTag(Rewards.stopImg(ci, i), p[0]) + '<span class="hn">' + esc(p[0]) + (p[3] ? '<small>' + esc(p[3]) + '</small>' : '') + '</span></button>';
       else html += '<div class="hg lock' + (isNext ? ' next' : '') + '"><span class="he">' + (isNext ? '🚶' : '🔒') + '</span><span class="hn">' + (isNext ? '？？？ あと' + t.left + '面' : '？？？') + '</span></div>';
     });
     var end = c.stops.length;
@@ -1495,7 +1496,7 @@ function photoInfo(key) {
     if (hasCard(e) && a.card != null) return { card: [e.id, a.card, at], src: '', title: e.icon + ' ' + e.name, cap: EvCard.dateText(at) + 'に 完成  ・  カードを タップで うらがえし', name: 'nanpure-' + e.id, emoji: e.icon };
     return { src: e.done, title: e.icon + ' ' + e.name, cap: '期限までに 完成した 記念カード(' + at.replace(/-/g, '/') + ')', name: 'nanpure-' + e.id, stamp: e.short + ' 完成 ' + at.slice(0, 4), emoji: e.icon }; }
   var k = key.split(':'), ci = +k[1], i = +k[2], p = Rewards.CHAPTERS[ci].stops[i];
-  return { src: Rewards.stopImg(ci, i), title: p[2] + ' ' + p[0], cap: (p[3] ? p[3] + '  ・  ' : '') + p[1], name: 'nanpure-' + Rewards.CHAPTERS[ci].id + '-' + (i + 1), stamp: p[0] + '  ' + p[1], emoji: p[2] };
+  return { src: Rewards.stopImg(ci, i), title: p[2] + ' ' + p[0] + (p[3] ? '(' + p[3] + ')' : ''), cap: p[1], name: 'nanpure-' + Rewards.CHAPTERS[ci].id + '-' + (i + 1), stamp: p[0] + (p[3] ? '(' + p[3] + ')' : '') + '  ' + p[1], emoji: p[2] };
 }
 /* となりの絵へ(‹ › ボタン・指で横にすべらせる)。もらった絵はがき・ゴールの絵を 旅の順に。記念カードは 記念カードどうし */
 var photoList = [], photoAt = -1;
@@ -1569,7 +1570,7 @@ $('photoSave').addEventListener('click', function () {
     var c = cv.getContext('2d');
     c.fillStyle = '#fffaf0'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(im, 0, 0, w, h);
     c.fillStyle = '#2a2d4f'; c.font = '800 ' + Math.round(band * 0.38) + 'px "Hiragino Maru Gothic ProN", sans-serif'; c.textBaseline = 'middle';
-    c.fillText(info.stamp, band * 0.3, h + band / 2);
+    c.fillText(info.stamp, band * 0.3, h + band / 2, w * 0.66);
     c.textAlign = 'right'; c.fillStyle = '#6b6f8f'; c.font = '700 ' + Math.round(band * 0.28) + 'px sans-serif';
     c.fillText('やさしいナンプレ', w - band * 0.3, h + band / 2);
     cv.toBlob(function (blob) { if (blob) shareOrDownload(blob, info.name + '.jpg'); }, 'image/jpeg', 0.85);
