@@ -298,6 +298,7 @@
   }
   .nw { white-space: nowrap; }
   #intro { z-index: 24; }
+  #soundAsk { z-index: 30; }
   .intro-list { width: 100%; display: flex; flex-direction: column; gap: 8px; text-align: left; }
   .intro-row { display: flex; align-items: center; gap: 10px; background: #fff8ea; border-radius: 14px; padding: 10px 12px; font-weight: 800; font-size: 17px; line-height: 1.45; }
   .intro-row .ie { font-size: 32px; flex: none; }
@@ -984,7 +985,7 @@ document.addEventListener('click', function (e) {
   else if (b.hasAttribute('data-back')) show('home');
   else if (b.hasAttribute('data-photo')) openPhoto(b.getAttribute('data-photo'));
   else if (b.hasAttribute('data-hana')) { $('clear').classList.remove('on'); hanaWant = +b.getAttribute('data-hana'); show('hana'); }
-  else if (b.hasAttribute('data-mv')) { if (b.getAttribute('data-mv') === 'song') playSong(); else openMV(); }
+  else if (b.hasAttribute('data-mv')) { var mvk = b.getAttribute('data-mv'); askSoundFirst(function () { if (mvk === 'song') playSong(); else openMV(); }); }
 });
 
 /* 日本一周 */
@@ -1364,11 +1365,12 @@ function showIntro() {
   $('introCard').innerHTML = '<h3>あたらしい ごほうびが できたよ!</h3>' +
     '<p>これまでの <b>' + n + '面</b> の クリアで、<br>こんなに あつまって いるよ</p>' +
     '<div class="intro-list">' +
-    '<div class="intro-row"><span class="ie">' + t.chap.icon + '</span><span>旅の 絵はがき <b>' + Rewards.cardsGot(n) + '枚</b><br><small style="color:var(--muted)">1面ごとに 1枚。日本一周(47面)のあとは 世界遺産めぐり(300面まで)' + (t.next ? '。つぎは どこかな?' : '') + '</small></span></div>' +
+    '<div class="intro-row"><span class="ie">' + t.chap.icon + '</span><span>旅の 絵はがき <b>' + Rewards.cardsGot(n) + '枚</b>' + (n >= 47 ? '<br><b style="color:var(--green-dark)">🏁 日本一周 たっせい!</b> いまは 世界遺産めぐり' : '') + '<br><small style="color:var(--muted)">1面ごとに 1枚に なったよ。日本一周(47面)のあとは 世界遺産めぐり(300面まで)' + (t.next ? '。つぎは どこかな?' : '') + '</small></span></div>' +
     (thumbs ? '<div class="thumbs">' + thumbs + '</div>' : '') +
-    '<div class="intro-row"><span class="ie">🎁</span><span>' + (hasMV() ? 'テーマソングの MV を もらったよ!<br><small style="color:var(--muted)">ホームから いつでも 見られます</small>' : '47面 クリアで、テーマソングの <b>MV</b> を プレゼント!') + '</span></div>' +
+    '<div class="intro-row"><span class="ie">🎁</span><span>' + (hasMV() ? 'テーマソングの MV を もらったよ!<br><small style="color:var(--muted)">ホームから いつでも 見られます</small><br><button class="pill" type="button" data-mv="1" style="margin-top:6px">▶ さっそく 見る</button>' : '47面 クリアで、テーマソングの <b>MV</b> を プレゼント!') + '</span></div>' +
     '<div class="intro-row"><span class="ie">🌷</span><span>なかまの庭に なかま <b>' + (own + 1) + 'ひき</b>、花や家 <b>' + Math.min(n, Rewards.MAXG) + 'こ</b></span></div>' +
-    (ev ? '<div class="intro-row"><span class="ie">' + ev.icon + '</span><span>' + esc(ev.name) + 'も はじまったよ(' + ev.end.slice(5).replace('-', '月').replace(/^0/, '') + '日まで)</span></div>' : '') +
+    '<div class="intro-row"><span class="ie">🌸</span><span>きょうの <b>花うらない</b> も はじまったよ<br><small style="color:var(--muted)">366日 毎日ちがう花と 花言葉。その日 はじめて クリアすると とどくよ</small></span></div>' +
+    (ev ? '<div class="intro-row"><span class="ie">' + ev.icon + '</span><span>' + esc(ev.name) + (S.ev && S.ev.pts ? 'は そのまま つづくよ(' + S.ev.pts + ' / ' + ev.goal + ')' : 'も はじまったよ') + '<br><small style="color:var(--muted)">' + ev.end.slice(5).replace('-', '月').replace(/^0/, '') + '日まで</small></span></div>' : '') +
     '</div>' +
     '<button class="big" type="button" id="introGo">▶ このまま つづける<small>ステージ ' + S.unlocked + ' から</small></button>' +
     '<button class="linkbtn" type="button" id="introRestart">1面から やりなおす</button>';
