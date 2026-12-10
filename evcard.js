@@ -10,9 +10,9 @@ var EvCard = (function () {
   var WIN = { x: 105, y: 110, w: 510, h: 680 };     // ツリーの 窓(3:4)。下の絵は まわりを 少し 切って ツリーを 大きく
   var CROP = { x: .06, y: .015, w: .88, h: .88 };
   var STYLES = [
-    { id: 'kin', shape: 'arch', name: 'きんの キラキラ', bg: ['#fff6c8', '#f3c33a', '#b8860b'], frame: ['#fff7d1', '#e6b422', '#fff3b0', '#b8860b', '#ffe680'],
+    { id: 'kin', shape: 'arch', night: 'warm', name: 'きんの キラキラ', bg: ['#fff6c8', '#f3c33a', '#b8860b'], frame: ['#fff7d1', '#e6b422', '#fff3b0', '#b8860b', '#ffe680'],
       dot: ['#ffffff', '#fff3a0', '#ffd23f'], mark: '✦', date: '#7a4d00', ribbon: '#fff8dc', cat: 'img/event/xmas-neko1.png' },
-    { id: 'yozora', shape: 'round', name: 'よぞらの 星', bg: ['#2b3f86', '#15214f', '#070c26'], frame: ['#e9f1ff', '#9fb7e8', '#ffffff', '#7a8fc4', '#dfe8ff'],
+    { id: 'yozora', shape: 'round', night: 'color', name: 'よぞらの 星', bg: ['#2b3f86', '#15214f', '#070c26'], frame: ['#e9f1ff', '#9fb7e8', '#ffffff', '#7a8fc4', '#dfe8ff'],
       dot: ['#ffffff', '#cfe0ff', '#fff6b0'], mark: '★', date: '#ffffff', ribbon: '#1b2a60', cat: 'img/event/xmas-neko2.png', aurora: true },
     { id: 'yuki', shape: 'wave', name: 'ゆきの けっしょう', bg: ['#ffffff', '#d8efff', '#9fd2f5'], frame: ['#ffd6f0', '#c8f0ff', '#fff4b8', '#d4c8ff', '#c8ffe0'],
       dot: ['#ffffff', '#e6f6ff', '#ffe9fb'], mark: '❄', date: '#2a5d8a', ribbon: '#ffffff', cat: 'img/event/xmas-neko3.png' }
@@ -36,6 +36,33 @@ var EvCard = (function () {
       for (i = 12; i > 0; i--) c.quadraticCurveTo(x - a, y + h * (i - .5) / 12, x, y + h * (i - 1) / 12);
       c.closePath(); return; }
     rr(c, x, y, w, h, 30);
+  }
+  /* 夜の へやと イルミネーション(下の絵は そのまま。暗くして 光を 足す)。x, y は 下の絵の 0〜1 */
+  function nightRoom(g, kind, P, seed) {
+    var r = rng(seed), x = WIN.x, y = WIN.y, w = WIN.w, h = WIN.h;
+    g.globalCompositeOperation = 'multiply';
+    g.fillStyle = kind === 'warm' ? 'rgb(104,92,135)' : 'rgb(78,88,150)'; g.fillRect(x, y, w, h);
+    g.globalCompositeOperation = 'lighter';
+    function glow(px, py, rad, col, a) { var X = P(px, py), gr = g.createRadialGradient(X[0], X[1], 0, X[0], X[1], rad);
+      gr.addColorStop(0, col.replace('A', a)); gr.addColorStop(1, col.replace('A', 0)); g.fillStyle = gr; g.beginPath(); g.arc(X[0], X[1], rad, 0, 7); g.fill(); }
+    glow(.07, .66, 260, 'rgba(255,130,40,A)', .7); glow(.07, .7, 90, 'rgba(255,190,90,A)', .6);                 // だんろの 火
+    glow(.82, .40, 170, kind === 'warm' ? 'rgba(120,150,255,A)' : 'rgba(150,190,255,A)', .35);   // まどの 月あかり
+    glow(.5, .55, 300, kind === 'warm' ? 'rgba(255,200,110,A)' : 'rgba(200,150,255,A)', .28);   // ツリーの まわりの 光
+    // ツリーに まきつけた 電球(ななめの ひも 7本)
+    var cols = kind === 'warm' ? ['rgba(255,236,170,A)', 'rgba(255,214,120,A)', 'rgba(255,250,220,A)'] : ['rgba(255,80,90,A)', 'rgba(90,255,120,A)', 'rgba(90,170,255,A)', 'rgba(255,230,80,A)', 'rgba(255,120,240,A)'];
+    var n = 0;
+    for (var row = 0; row < 7; row++) {
+      var y0 = .13 + row * .1, y1 = y0 + .07;
+      for (var t = 0; t <= 1.0001; t += kind === 'warm' ? .07 : .075) {
+        var yy = y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * .025, tt = (yy - .05) / .8, half = .03 + .37 * Math.max(0, tt);
+        var xx = .5 - half + 2 * half * t + (r() - .5) * .01;
+        var col = cols[n++ % cols.length];
+        glow(xx, yy, kind === 'warm' ? 11 : 14, col, .85); glow(xx, yy, 3.5, 'rgba(255,255,255,A)', 1);
+      }
+    }
+    // ひかりの つぶ(ふわっと)
+    for (var i = 0; i < 40; i++) glow(.15 + r() * .7, .05 + r() * .85, 2 + r() * 3, 'rgba(255,255,255,A)', .5 + r() * .4);
+    g.globalCompositeOperation = 'source-over';
   }
   function dateText(at) { var p = (at || '').split('-'); return p.length === 3 ? (+p[0]) + '年' + (+p[1]) + '月' + (+p[2]) + '日' : ''; }
   function rng(seed) { var s = seed >>> 0 || 1; return function () { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 100000) / 100000; }; }
@@ -72,6 +99,8 @@ var EvCard = (function () {
       g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 18; g.shadowOffsetY = 6; winPath(g, st.shape, WIN.x, WIN.y, WIN.w, WIN.h); g.fillStyle = '#fff'; g.fill(); g.restore();
       g.save(); winPath(g, st.shape, WIN.x, WIN.y, WIN.w, WIN.h); g.clip();
       if (base) g.drawImage(base, base.width * CROP.x, base.height * CROP.y, base.width * CROP.w, base.height * CROP.h, WIN.x, WIN.y, WIN.w, WIN.h); else { g.fillStyle = '#1f6b45'; g.fillRect(WIN.x, WIN.y, WIN.w, WIN.h); }
+      var P = function (px, py) { return [WIN.x + WIN.w * (px - CROP.x) / CROP.w, WIN.y + WIN.h * (py - CROP.y) / CROP.h]; };
+      if (st.night) nightRoom(g, st.night, P, 3 + k);
       var sp = Rewards.spots(ev), fs = Math.round(WIN.w * 0.08);
       for (i = 0; i < ev.goal; i++) {
         var it = i === ev.goal - 1 ? ev.topItem : ev.items[i % ev.items.length], s = i === ev.goal - 1 ? fs * 1.5 : fs;
