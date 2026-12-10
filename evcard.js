@@ -185,6 +185,72 @@ var EvCard = (function () {
       cb(c);
     }); });
   }
+
+  /* カードの 裏(トランプの 裏の ように 上下 左右 おなじ 形)。まん中に ROGUE PINK の ロゴ、まわりは クリスマスの 色 */
+  function drawBack(cb) {
+    var c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
+    loadImg('img/event/rp-logo.png', function (logo) {
+      var RED = '#b3122e', DRED = '#5e0716', GRN = '#0f5a34', DGRN = '#062c1a', GOLD = '#e8c25a', LGOLD = '#fff1b8';
+      g.save(); rr(g, 0, 0, W, H, 38); g.clip();
+      // 地: こい みどりの グラデーション
+      var bg = g.createRadialGradient(W / 2, H / 2, 60, W / 2, H / 2, H * .7); bg.addColorStop(0, '#13724a'); bg.addColorStop(1, DGRN);
+      g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      // 外の ふち: 赤の 帯と 金の 線
+      g.lineWidth = 34; g.strokeStyle = RED; rr(g, 17, 17, W - 34, H - 34, 30); g.stroke();
+      g.lineWidth = 3; g.strokeStyle = GOLD; rr(g, 36, 36, W - 72, H - 72, 22); g.stroke();
+      g.lineWidth = 1.5; rr(g, 6, 6, W - 12, H - 12, 34); g.stroke();
+      // 赤い 帯の 中の 小さな 金の つぶ
+      g.fillStyle = LGOLD;
+      for (var x = 60; x < W - 40; x += 30) { g.beginPath(); g.arc(x, 17, 2.4, 0, 7); g.fill(); g.beginPath(); g.arc(x, H - 17, 2.4, 0, 7); g.fill(); }
+      for (var y = 60; y < H - 40; y += 30) { g.beginPath(); g.arc(17, y, 2.4, 0, 7); g.fill(); g.beginPath(); g.arc(W - 17, y, 2.4, 0, 7); g.fill(); }
+      // 内側: ひし形の 格子(赤と みどり)
+      var ix = 56, iy = 56, iw = W - 112, ih = H - 112;
+      g.save(); rr(g, ix, iy, iw, ih, 16); g.clip();
+      var d = 44;
+      for (var yy = -1; yy * d / 2 < ih + d; yy++) for (var xx = -1; xx * d < iw + d; xx++) {
+        var cx = ix + xx * d + (yy % 2 ? d / 2 : 0), cy = iy + yy * d / 2 * 1.0;
+        g.beginPath(); g.moveTo(cx, cy - d / 2); g.lineTo(cx + d / 2, cy); g.lineTo(cx, cy + d / 2); g.lineTo(cx - d / 2, cy); g.closePath();
+        g.fillStyle = (xx + yy) % 2 ? 'rgba(179,18,46,.55)' : 'rgba(10,70,40,.55)'; g.fill();
+        g.lineWidth = 1; g.strokeStyle = 'rgba(232,194,90,.45)'; g.stroke();
+        g.fillStyle = 'rgba(255,241,184,.8)'; g.beginPath(); g.arc(cx, cy - d / 2, 1.6, 0, 7); g.fill();
+      }
+      g.restore();
+      g.lineWidth = 2; g.strokeStyle = GOLD; rr(g, ix, iy, iw, ih, 16); g.stroke();
+      // まん中: 金の ふちの 白い 丸の メダル
+      var mx = W / 2, my = H / 2, R1 = 232;
+      var halo = g.createRadialGradient(mx, my, R1 * .6, mx, my, R1 * 1.35); halo.addColorStop(0, 'rgba(255,230,150,.45)'); halo.addColorStop(1, 'rgba(255,230,150,0)');
+      g.fillStyle = halo; g.beginPath(); g.arc(mx, my, R1 * 1.35, 0, 7); g.fill();
+      g.fillStyle = DRED; g.beginPath(); g.arc(mx, my, R1 + 16, 0, 7); g.fill();
+      // 金の 星の 輪(12こ)
+      for (var i = 0; i < 24; i++) { var a = i / 24 * Math.PI * 2; star(g, mx + Math.cos(a) * (R1 + 1), my + Math.sin(a) * (R1 + 1), i % 2 ? 4 : 7, i % 2 ? LGOLD : GOLD); }
+      var gd = g.createLinearGradient(mx - R1, my - R1, mx + R1, my + R1); gd.addColorStop(0, '#fff7d6'); gd.addColorStop(.5, '#d9a93a'); gd.addColorStop(1, '#fff1b0');
+      g.lineWidth = 8; g.strokeStyle = gd; g.beginPath(); g.arc(mx, my, R1 - 14, 0, 7); g.stroke();
+      var inner = g.createRadialGradient(mx, my - 40, 20, mx, my, R1); inner.addColorStop(0, '#26202e'); inner.addColorStop(1, '#0d0f16');
+      g.fillStyle = inner; g.beginPath(); g.arc(mx, my, R1 - 19, 0, 7); g.fill();
+      g.lineWidth = 2; g.strokeStyle = 'rgba(232,194,90,.7)'; g.beginPath(); g.arc(mx, my, R1 - 30, 0, 7); g.stroke();
+      g.strokeStyle = 'rgba(255,46,136,.6)'; g.beginPath(); g.arc(mx, my, R1 - 36, 0, 7); g.stroke();
+      if (logo) { var lw = 300, lh = logo.height / logo.width * lw; g.drawImage(logo, mx - lw / 2, my - lh / 2 + 4, lw, lh); }
+      else { g.fillStyle = '#ff2e88'; g.font = '900 54px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ROGUE PINK', mx, my); }
+      // 上と 下の 小さな メダル(トランプの 裏の ように 上下 おなじ)
+      [[mx, 150], [mx, H - 150]].forEach(function (q) {
+        g.fillStyle = DRED; g.beginPath(); g.arc(q[0], q[1], 40, 0, 7); g.fill();
+        g.lineWidth = 3; g.strokeStyle = GOLD; g.beginPath(); g.arc(q[0], q[1], 34, 0, 7); g.stroke();
+        star(g, q[0], q[1], 20, LGOLD);
+      });
+      // 四すみの 金の 星
+      [[92, 92], [W - 92, 92], [92, H - 92], [W - 92, H - 92]].forEach(function (q) { star(g, q[0], q[1], 14, GOLD); });
+      // うすい 光の すじ
+      var lg = g.createLinearGradient(0, 0, W, H); lg.addColorStop(.3, 'rgba(255,255,255,0)'); lg.addColorStop(.45, 'rgba(255,255,255,.12)'); lg.addColorStop(.6, 'rgba(255,255,255,0)');
+      g.fillStyle = lg; g.fillRect(0, 0, W, H);
+      g.restore();
+      cb(c);
+    });
+  }
+  function star(g, x, y, r, col) {
+    g.fillStyle = col; g.beginPath();
+    for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r * .45 : r; g.lineTo(x + Math.cos(a) * rad, y + Math.sin(a) * rad); }
+    g.closePath(); g.fill();
+  }
   function has(ev) { return !!ev && /^xmas/.test(ev.id); }   // カードが あるのは クリスマスだけ(お正月は まだ)
-  return { MODE: MODE, STYLES: STYLES, has: has, draw: draw, dateText: dateText, W: W, H: H };
+  return { MODE: MODE, STYLES: STYLES, has: has, draw: draw, drawBack: drawBack, dateText: dateText, W: W, H: H };
 })();
