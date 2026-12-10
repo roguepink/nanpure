@@ -18,12 +18,14 @@ var EvCard = (function () {
       dot: ['#ffffff', '#e6f6ff', '#ffe9fb'], mark: '❄', date: '#2a5d8a', ribbon: '#ffffff', cat: 'img/event/xmas-neko3.png', day: 'pink' }
   ];
   var imgs = {};
-  function loadImg(src, cb) {
+  function loadImg(src, cb) {   // 同じ絵を 何回 たのまれても、読みこみ おわりを みんなに 知らせる
     if (!src) return cb(null);
-    if (imgs[src] !== undefined) return imgs[src] && imgs[src].complete ? cb(imgs[src].ok ? imgs[src] : null) : imgs[src].addEventListener('load', function () { cb(imgs[src]); });
-    var im = new Image(); imgs[src] = im;
-    im.onload = function () { im.ok = true; cb(im); }; im.onerror = function () { im.ok = false; cb(null); };
-    im.src = src;
+    var o = imgs[src];
+    if (o) { if (o.state) cb(o.state === 1 ? o.im : null); else o.wait.push(cb); return; }
+    o = imgs[src] = { im: new Image(), state: 0, wait: [cb] };
+    function fin(okk) { o.state = okk ? 1 : 2; var w = o.wait; o.wait = []; w.forEach(function (f) { f(okk ? o.im : null); }); }
+    o.im.onload = function () { fin(true); }; o.im.onerror = function () { fin(false); };
+    o.im.src = src;
   }
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   /* 窓の 形: arch = 上が 丸い 門 / round = 角丸 / wave = ふちが 波(雪の ふち) */
@@ -114,7 +116,7 @@ var EvCard = (function () {
   function rng(seed) { var s = seed >>> 0 || 1; return function () { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 100000) / 100000; }; }
 
   /* ev = イベント, k = 柄(0〜2), at = 完成した日('2026-12-20'), cb(canvas) */
-  var MODE = { flow: true };   // flow: Flow で 描いた 夜の絵を つかう / false: 昼の絵を 暗くして 光を 描く
+  var MODE = { flow: false };   // flow: Flow で 描いた 夜の絵を つかう / false: 昼の絵を 暗くして 光を 描く
   function draw(ev, k, at, cb) {
     var st = STYLES[k] || STYLES[0], c = document.createElement('canvas'); c.width = W; c.height = H;
     var g = c.getContext('2d'), r = rng(7 + k * 101);
@@ -155,7 +157,7 @@ var EvCard = (function () {
       for (i = 0; i < ev.goal; i++) {
         var it = i === ev.goal - 1 ? ev.topItem : ev.items[i % ev.items.length], s = i === ev.goal - 1 ? fs * 1.5 : fs;
         g.font = s + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
-        g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 4; g.shadowOffsetY = 2;
+        g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 4; g.shadowOffsetY = 2; g.fillStyle = '#000'; g.globalAlpha = 1;   // Safari は 色つき絵文字にも fillStyle の すけ具合が かかる
         g.fillText(it, WIN.x + WIN.w * (sp[i][0] / 100 - CROP.x) / CROP.w, WIN.y + WIN.h * (sp[i][1] / 100 - CROP.y) / CROP.h);
       }
       g.shadowColor = 'transparent';
@@ -183,5 +185,6 @@ var EvCard = (function () {
       cb(c);
     }); });
   }
-  return { MODE: MODE, STYLES: STYLES, draw: draw, dateText: dateText, W: W, H: H };
+  function has(ev) { return !!ev && /^xmas/.test(ev.id); }   // カードが あるのは クリスマスだけ(お正月は まだ)
+  return { MODE: MODE, STYLES: STYLES, has: has, draw: draw, dateText: dateText, W: W, H: H };
 })();

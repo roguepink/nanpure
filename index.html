@@ -167,6 +167,20 @@
   /* ── クリア ── */
   .overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(42,45,79,.45); z-index: 20; padding: 16px; }
   .overlay.on { display: flex; }
+  /* 完成カード(クリスマス) */
+  .evc { position: relative; display: block; overflow: hidden; border-radius: 14px; line-height: 0; max-width: 360px; margin: 0 auto; }
+  .evc img, .evbig { width: 100%; display: block; border-radius: 22px; min-height: 120px; background: #f1ecdf; }
+  .evc.shine::after { content: ''; position: absolute; top: 0; bottom: 0; left: -70%; width: 45%; pointer-events: none;
+    background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.8), rgba(255,255,255,0)); transform: skewX(-15deg); animation: evshine 1.3s ease-out .3s 2 both; }
+  @keyframes evshine { from { left: -70%; } to { left: 125%; } }
+  .evpick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 6px; }
+  .evp { border: 3px solid transparent; border-radius: 12px; padding: 3px; background: #fff; font: inherit; font-size: 13px; font-weight: 800; color: var(--ink); line-height: 1.3; }
+  .evp img { width: 100%; display: block; border-radius: 8px; min-height: 60px; background: #f1ecdf; margin-bottom: 4px; }
+  .evp.sel { border-color: #e0443e; }
+  .evmini { display: flex; gap: 6px; justify-content: center; margin: 6px 0; }
+  .gift.big2 .evmini img, .evmini img { object-fit: contain; max-height: none; width: 30%; max-width: 30%; height: auto; border-radius: 6px; min-height: 60px; background: #f1ecdf; border: 0; margin: 0; }
+  .pickask { text-align: center; margin-top: 6px; }
+  .pickask .evc { max-width: 210px; margin-bottom: 10px; }
   .card { width: min(380px, 100%); background: #fff; border: 4px solid var(--frame); border-radius: 28px; padding: 20px 18px 22px; text-align: center;
     display: flex; flex-direction: column; align-items: center; gap: 10px; box-shadow: 0 10px 0 rgba(0,0,0,.15); animation: rise .45s cubic-bezier(.2,1.4,.4,1); }
   @keyframes rise { from { transform: translateY(40px) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -474,6 +488,11 @@
   </div>
 </div>
 
+<!-- 完成カードを 3まいから 1まい えらぶ -->
+<div class="overlay" id="pick" role="dialog" aria-label="カードを えらぶ">
+  <div class="card" id="pickCard"></div>
+</div>
+
 <!-- 新しい ごほうびの お知らせ(途中まで進めている人に 1回だけ) -->
 <div class="overlay" id="intro" role="dialog" aria-label="お知らせ">
   <div class="card" id="introCard"></div>
@@ -531,6 +550,7 @@
 <script src="engine.js"></script>
 <script src="sekai.js"></script>
 <script src="rewards.js"></script>
+<script src="evcard.js"></script>
 <script>
 'use strict';
 /* やさしいナンプレ(画面と操作)。問題づくりは engine.js。
@@ -881,7 +901,7 @@ function finish() {
     var nf = $('clearFriend');
     if (after > before) { nf.hidden = false; nf.innerHTML = '<span class="e">' + FRIENDS[after - 1] + '</span>あたらしい なかまが きたよ!'; }
     else nf.hidden = true;
-    $('clearGifts').innerHTML = (gifts ? giftsHtml(gifts) : '') + hanaGiftHtml(hanaGift);
+    $('clearGifts').innerHTML = (gifts ? giftsHtml(gifts) : '') + hanaGiftHtml(hanaGift); fillCards($('clearGifts'));
     $('clear').classList.add('on');
     confetti();
   }, 900);
@@ -1011,7 +1031,7 @@ function renderTiles() {
   if (ev) {
     var done = S.ev.done[ev.id], pts = S.ev.pts || 0, dl = Rewards.daysLeft(ev);
     html += '<button class="tile ev" type="button" data-go="event"><span class="ti">' + ev.icon + '</span><span class="tt"><b>' + esc(ev.name) + '</b>' +
-      '<span>' + (done ? '完成! 限定カードを もらったよ' : ev.unit + ' ' + pts + ' / ' + ev.goal + '  ・  あと ' + dl + '日') + '</span>' + meter(done ? 1 : pts / ev.goal) + '</span><span class="arrow">›</span></button>';
+      '<span>' + (done ? '完成! 記念カードを もらったよ' : ev.unit + ' ' + pts + ' / ' + ev.goal + '  ・  あと ' + dl + '日') + '</span>' + meter(done ? 1 : pts / ev.goal) + '</span><span class="arrow">›</span></button>';
   }
   var tabiSub = t.next ? '絵はがき ' + t.got + ' / ' + t.size + '  ・  つぎは どこかな?' : '世界遺産めぐり たっせい!  ・  つぎの旅は じゅんび中';
   html += '<button class="tile" type="button" data-go="tabi"><span class="ti">' + t.chap.icon + '</span><span class="tt"><b>' + esc(t.chap.name) + 'の旅</b>' +
@@ -1025,11 +1045,12 @@ function renderTiles() {
   $('tiles').innerHTML = html;
 }
 document.addEventListener('click', function (e) {
-  var b = e.target.closest ? e.target.closest('[data-go],[data-back],[data-photo],[data-mv],[data-hana]') : null;
+  var b = e.target.closest ? e.target.closest('[data-go],[data-back],[data-photo],[data-mv],[data-hana],[data-pick]') : null;
   if (!b) return;
   unlockAudio(); sound('tap');
   if (b.hasAttribute('data-go')) show(b.getAttribute('data-go'));
   else if (b.hasAttribute('data-back')) show('home');
+  else if (b.hasAttribute('data-pick')) openPick(b.getAttribute('data-pick'));
   else if (b.hasAttribute('data-photo')) openPhoto(b.getAttribute('data-photo'));
   else if (b.hasAttribute('data-hana')) { $('clear').classList.remove('on'); hanaWant = +b.getAttribute('data-hana'); show('hana'); }
   else if (b.hasAttribute('data-mv')) { var mvk = b.getAttribute('data-mv'); askSoundFirst(function () { if (mvk === 'song') playSong(); else openMV(); }); }
@@ -1062,10 +1083,55 @@ function renderTabi() {
   if (nx) setTimeout(function () { nx.scrollIntoView({ block: 'center' }); }, 0);
 }
 
+/* 完成カード(クリスマス): かざった ツリーを キラキラの カードに。3まいから 1まいだけ えらぶ */
+function albumOf(id) { var r = null; (S.album || []).forEach(function (a) { if (a.id === id) r = a; }); return r; }
+function hasCard(ev) { return !!(window.EvCard && ev && EvCard.has(ev)); }
+var cardCache = {};
+function cardSrc(id, k, at, cb) {
+  var key = id + ':' + k + ':' + at; if (cardCache[key] !== undefined) return cb(cardCache[key]);
+  EvCard.draw(Rewards.byId(id), k, at, function (cv) { var u = '';
+    try { var c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height; var x2 = c2.getContext('2d');   // 角の すきまは 白(JPEG だと 黒く なるため)
+      x2.fillStyle = '#ffffff'; x2.fillRect(0, 0, c2.width, c2.height); x2.drawImage(cv, 0, 0); u = c2.toDataURL('image/jpeg', 0.88); } catch (x) {}
+    cardCache[key] = u; cb(u); });
+}
+function cardImg(id, k, at, cls) { return '<img' + (cls ? ' class="' + cls + '"' : '') + ' data-evcard="' + id + ':' + k + ':' + at + '" alt="記念カード">'; }
+function fillCards(root) {
+  var l = (root || document).querySelectorAll('img[data-evcard]');
+  for (var i = 0; i < l.length; i++) (function (im) { var p = im.getAttribute('data-evcard').split(':'); im.removeAttribute('data-evcard');
+    cardSrc(p[0], +p[1], p[2], function (u) { if (u) im.src = u; }); })(l[i]);
+}
+var pickId = '', pickK = -1;
+function openPick(id) {
+  var a = albumOf(id), e = Rewards.byId(id); if (!a || !e || !hasCard(e)) return;
+  if (a.card != null) { openPhoto('ev:' + id); return; }
+  pickId = id; pickK = -1;
+  var h = '<h3>' + e.icon + ' ツリー 完成 おめでとう!</h3><p class="note2" style="margin:4px 0">かざった ツリーが キラキラカードに なったよ。<br><b>すきな 1まい</b>を えらんでね<br>(えらべるのは 1回だけ)</p><div class="evpick">';
+  EvCard.STYLES.forEach(function (st, k) { h += '<button type="button" class="evp" data-pk="' + k + '">' + cardImg(id, k, a.at) + '<span>' + esc(st.name) + '</span></button>'; });
+  h += '</div><div class="pickask" id="pickAsk"><span class="note2">カードを タップしてね</span></div><button class="linkbtn" type="button" id="pickLater">あとで えらぶ</button>';
+  $('pickCard').innerHTML = h; fillCards($('pickCard'));
+  $('clear').classList.remove('on'); $('pick').classList.add('on');
+}
+$('pick').addEventListener('click', function (e) {
+  var b = e.target.closest ? e.target.closest('[data-pk],#pickOk,#pickLater') : null; if (!b) return;
+  unlockAudio(); sound('tap');
+  if (b.id === 'pickLater') { $('pick').classList.remove('on'); return; }
+  if (b.id === 'pickOk') {
+    var a = albumOf(pickId); if (!a || pickK < 0) return;
+    a.card = pickK; save(); $('pick').classList.remove('on');
+    if ($('event').classList.contains('on')) renderEvent();
+    sound('line'); openPhoto('ev:' + pickId); return;
+  }
+  pickK = +b.getAttribute('data-pk');
+  var bs = $('pickCard').querySelectorAll('.evp'); for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('sel', i === pickK);
+  var a2 = albumOf(pickId);
+  $('pickAsk').innerHTML = '<div class="evc">' + cardImg(pickId, pickK, a2.at) + '</div><button class="big" type="button" id="pickOk">このカードに する</button>';
+  fillCards($('pickAsk'));
+});
+
 /* 季節のイベント */
 function sceneHtml(ev, pts, done, fresh) {
   var html = '<div class="scene" style="background:' + ev.bg + '">';
-  if (done && ev.done) html += '<div class="fallback">' + ev.icon + '</div>' + imgTag(ev.done, ev.name) + '<div class="stamp">限定 ' + esc(ev.short) + '</div>';
+  if (done && ev.done) html += '<div class="fallback">' + ev.icon + '</div>' + imgTag(ev.done, ev.name) + '<div class="stamp">' + esc(ev.short) + ' 完成</div>';
   else {
     html += '<div class="fallback">' + (ev.scene || ev.icon) + '</div>' + imgTag(ev.base, ev.name);
     var sp = Rewards.spots(ev), show = done ? ev.goal : pts;
@@ -1073,7 +1139,7 @@ function sceneHtml(ev, pts, done, fresh) {
       var it = i === ev.goal - 1 ? ev.topItem : ev.items[i % ev.items.length];
       html += '<span class="orn' + (fresh && i === show - 1 ? ' new' : '') + '" style="left:' + sp[i][0].toFixed(1) + '%;top:' + sp[i][1].toFixed(1) + '%">' + it + '</span>';
     }
-    if (done) html += '<div class="stamp">限定 ' + esc(ev.short) + '</div>';
+    if (done) html += '<div class="stamp">' + esc(ev.short) + ' 完成</div>';
   }
   return html + '</div>';
 }
@@ -1085,18 +1151,28 @@ function renderEvent() {
   } else {
     var done = S.ev.done[ev.id], pts = S.ev.pts || 0, dl = Rewards.daysLeft(ev);
     $('evTitle').textContent = ev.short;
-    html += '<div class="lead2">' + (done ? '<b>完成!</b> 限定カードを もらったよ' : '1面 クリアするごとに ' + ev.unit + 'が1つ。<br><span class="nw"><b>' + pts + ' / ' + ev.goal + '</b>  ・  のこり <b>' + dl + '日</b></span><br><span class="nw">(' + ev.end.slice(5).replace('-', '月').replace(/^0/, '') + '日まで)</span>') + '</div>';
+    html += '<div class="lead2">' + (done ? '<b>完成!</b> 記念カードを もらったよ' : '1面 クリアするごとに ' + ev.unit + 'が1つ。<br><span class="nw"><b>' + pts + ' / ' + ev.goal + '</b>  ・  のこり <b>' + dl + '日</b></span><br><span class="nw">(' + ev.end.slice(5).replace('-', '月').replace(/^0/, '') + '日まで)</span>') + '</div>';
     if (S.ev.carried && S.ev.from && !done) html += '<div class="note2" style="margin-top:0">' + esc(S.ev.from) + 'の つづき ' + S.ev.carried + 'こ分を 引きついだよ</div>';
-    html += sceneHtml(ev, pts, done, false);
-    if (done) html += '<button class="big" type="button" data-photo="ev:' + ev.id + '" style="margin:14px auto 0">🖼️ 限定カードを 見る</button>';
-    html += '<div class="note2">期限までに 完成すると「限定」の しるしつき。<br>まにあわなくても、進んだ分は つぎの イベントに 引きつぐから だいじょうぶ。</div>';
+    var ca = albumOf(ev.id);
+    if (done && hasCard(ev) && ca && ca.card != null) {
+      html += '<button type="button" class="evc" data-photo="ev:' + ev.id + '" style="border:0;padding:0;width:100%;background:none">' + cardImg(ev.id, ca.card, ca.at) + '</button>';
+      html += '<button class="big" type="button" data-photo="ev:' + ev.id + '" style="margin:14px auto 0">🖼️ カードを 見る・送る</button>';
+    } else {
+      html += sceneHtml(ev, pts, done, false);
+      if (done && hasCard(ev) && ca) html += '<button class="big" type="button" data-pick="' + ev.id + '" style="margin:14px auto 0">🎴 キラキラカードを えらぶ</button>';
+      else if (done) html += '<button class="big" type="button" data-photo="ev:' + ev.id + '" style="margin:14px auto 0">🖼️ 記念カードを 見る</button>';
+    }
+    html += '<div class="note2">' + (hasCard(ev) ? '期限までに 完成すると、かざった ツリーが キラキラの 記念カードに なるよ(3まいから 1まい えらべる)。' : '期限までに 完成すると、記念カードが もらえるよ。') + '<br>まにあわなくても、進んだ分は つぎの イベントに 引きつぐから だいじょうぶ。</div>';
   }
   if (S.album && S.album.length) {
-    html += '<div class="chap">🏅 もらった 限定カード</div><div class="album">';
-    S.album.forEach(function (a) { var e = Rewards.byId(a.id); if (!e) return; html += '<button type="button" class="hg" data-photo="ev:' + e.id + '"><span class="he">' + e.icon + '</span>' + imgTag(e.done, e.name) + '<span class="hn">' + esc(e.short) + ' ' + a.at.slice(0, 4) + '</span></button>'; });
+    html += '<div class="chap">🏅 もらった 記念カード</div><div class="album">';
+    S.album.forEach(function (a) { var e = Rewards.byId(a.id); if (!e) return;
+      if (hasCard(e) && a.card == null) { html += '<button type="button" class="hg" data-pick="' + e.id + '"><span class="he">🎴</span><span class="hn">' + esc(e.short) + '  カードを えらんでね</span></button>'; return; }
+      html += '<button type="button" class="hg" data-photo="ev:' + e.id + '"><span class="he">' + e.icon + '</span>' + (hasCard(e) ? cardImg(e.id, a.card, a.at) : imgTag(e.done, e.name)) + '<span class="hn">' + esc(e.short) + ' ' + a.at.slice(0, 4) + '</span></button>'; });
     html += '</div>';
   }
   $('evBody').innerHTML = html;
+  fillCards($('evBody'));
 }
 
 /* なかまの庭 */
@@ -1205,7 +1281,8 @@ function giftsHtml(g) {
   if (g.tabi.goal >= 0) { var gc = Rewards.CHAPTERS[g.tabi.goal];
     html += '<div class="gift big2" data-photo="goal:' + g.tabi.goal + '"><span class="gi2">🏁</span><b>' + esc(gc.goalName) + '</b>' + imgTag(gc.goalImg, gc.name) + '<span>' + (t.size ? 'つぎは「' + esc(t.chap.name) + '」の旅へ!' : 'このあとも 旅は つづくよ') + '</span></div>'; }
   if (g.ev && g.ev.added) {
-    if (g.ev.done) html += '<div class="gift big2" data-photo="ev:' + g.ev.ev.id + '"><b>' + g.ev.ev.icon + ' 完成! 限定カードを もらったよ</b>' + imgTag(g.ev.ev.done, g.ev.ev.name) + '</div>';
+    if (g.ev.done && hasCard(g.ev.ev)) html += '<div class="gift big2" data-pick="' + g.ev.ev.id + '"><b>' + g.ev.ev.icon + ' ツリー 完成! おめでとう<br>キラキラカードを 1まい えらんでね</b><div class="evmini">' + EvCard.STYLES.map(function (st, k) { return cardImg(g.ev.ev.id, k, Rewards.today(), ''); }).join('') + '</div><span>タップして えらぶ</span></div>';
+    else if (g.ev.done) html += '<div class="gift big2" data-photo="ev:' + g.ev.ev.id + '"><b>' + g.ev.ev.icon + ' 完成! 記念カードを もらったよ</b>' + imgTag(g.ev.ev.done, g.ev.ev.name) + '</div>';
     else html += '<div class="gift"><span class="gi2">' + g.ev.ev.icon + '</span><span>' + g.ev.ev.unit + 'が 1つ ふえた!(' + g.ev.pts + ' / ' + g.ev.ev.goal + ')' + meter(g.ev.pts / g.ev.ev.goal) + '</span></div>';
   }
   if (g.mv) html += '<div class="gift big2 mvgift" data-mv="1"><b>🎁 日本一周の プレゼント!<br>テーマソングの MV が とどいたよ</b><img src="media/mv-poster.jpg" alt="テーマソングの MV"><span>タップで 見られるよ(ホームから いつでも)</span></div>';
@@ -1401,12 +1478,13 @@ var photoNow = null;
 function photoInfo(key) {
   if (key.indexOf('goal:') === 0) { var gc = Rewards.CHAPTERS[+key.slice(5)];
     return { src: gc.goalImg, title: '🏁 ' + gc.goalName, cap: gc.name + '、おめでとう!', name: 'nanpure-' + gc.id + '-goal', stamp: gc.goalName.replace('!', ''), emoji: gc.goalEmoji }; }
-  if (key.indexOf('ev:') === 0) { var e = Rewards.byId(key.slice(3)); var at = ''; (S.album || []).forEach(function (a) { if (a.id === e.id) at = a.at; });
-    return { src: e.done, title: e.icon + ' ' + e.name, cap: '期限までに 完成した 限定カード(' + at.replace(/-/g, '/') + ')', name: 'nanpure-' + e.id, stamp: '限定 ' + e.short + ' ' + at.slice(0, 4), emoji: e.icon }; }
+  if (key.indexOf('ev:') === 0) { var e = Rewards.byId(key.slice(3)), a = albumOf(e.id) || {}, at = a.at || '';
+    if (hasCard(e) && a.card != null) return { card: [e.id, a.card, at], src: '', title: e.icon + ' ' + e.name, cap: EvCard.dateText(at) + 'に 完成', name: 'nanpure-' + e.id, emoji: e.icon };
+    return { src: e.done, title: e.icon + ' ' + e.name, cap: '期限までに 完成した 記念カード(' + at.replace(/-/g, '/') + ')', name: 'nanpure-' + e.id, stamp: e.short + ' 完成 ' + at.slice(0, 4), emoji: e.icon }; }
   var k = key.split(':'), ci = +k[1], i = +k[2], p = Rewards.CHAPTERS[ci].stops[i];
   return { src: Rewards.stopImg(ci, i), title: p[2] + ' ' + p[0], cap: (p[3] ? p[3] + '  ・  ' : '') + p[1], name: 'nanpure-' + Rewards.CHAPTERS[ci].id + '-' + (i + 1), stamp: p[0] + '  ' + p[1], emoji: p[2] };
 }
-/* となりの絵へ(‹ › ボタン・指で横にすべらせる)。もらった絵はがき・ゴールの絵を 旅の順に。限定カードは 限定カードどうし */
+/* となりの絵へ(‹ › ボタン・指で横にすべらせる)。もらった絵はがき・ゴールの絵を 旅の順に。記念カードは 記念カードどうし */
 var photoList = [], photoAt = -1;
 function photoKeys(key) {
   var out = [];
@@ -1425,6 +1503,7 @@ function photoStep(d) {
   showPhoto(photoList[photoAt]); sound('tap');
 }
 function openPhoto(key) {
+  if (key.indexOf('ev:') === 0) { var pe = Rewards.byId(key.slice(3)), pa = albumOf(key.slice(3)); if (hasCard(pe) && pa && pa.card == null) { openPick(pe.id); return; } }
   photoList = photoKeys(key); photoAt = photoList.indexOf(key);
   if (photoAt < 0) { photoList = [key]; photoAt = 0; }
   showPhoto(key);
@@ -1435,7 +1514,8 @@ function showPhoto(key) {
   $('photoPrev').hidden = !many; $('photoNext').hidden = !many;
   $('photoCount').textContent = many ? (photoAt + 1) + ' / ' + photoList.length + '  ・  よこに すべらせて つぎへ' : '';
   $('photoTitle').textContent = info.title;
-  $('photoImg').innerHTML = '<img src="' + info.src + '" alt="" onerror="this.outerHTML=\'<div style=&quot;font-size:120px;line-height:1.4&quot;>' + (info.emoji || '🖼️') + '</div>\'">' + (key.indexOf('ev:') === 0 ? '<div class="stamp">限定</div>' : '');
+  if (info.card) { $('photoImg').innerHTML = '<div class="evc shine">' + cardImg(info.card[0], info.card[1], info.card[2]) + '</div>'; fillCards($('photoImg')); }
+  else $('photoImg').innerHTML = '<img src="' + info.src + '" alt="" onerror="this.outerHTML=\'<div style=&quot;font-size:120px;line-height:1.4&quot;>' + (info.emoji || '🖼️') + '</div>\'">';
   $('photoCap').textContent = info.cap;
   $('photo').classList.add('on');
 }
@@ -1451,6 +1531,9 @@ document.addEventListener('keydown', function (e) { if (!$('photo').classList.co
 $('photo').addEventListener('click', function (e) { if (e.target === $('photo')) $('photo').classList.remove('on'); });
 $('photoSave').addEventListener('click', function () {
   var info = photoNow; if (!info) return;
+  if (info.card) { cardSrc(info.card[0], info.card[1], info.card[2], function (u) { if (!u) return say('まだ カードが できていないみたい。少しまってね', '');
+      var bin = atob(u.split(',')[1]), arr = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      shareOrDownload(new Blob([arr], { type: 'image/jpeg' }), info.name + '.jpg'); }); return; }
   var im = new Image();
   im.onload = function () {
     // LINE で送っても重くない大きさ(長い辺 1280 まで・1枚 だいたい 100〜300KB)
