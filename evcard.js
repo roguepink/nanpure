@@ -10,9 +10,9 @@ var EvCard = (function () {
   var WIN = { x: 105, y: 110, w: 510, h: 680 };     // ツリーの 窓(3:4)。下の絵は まわりを 少し 切って ツリーを 大きく
   var CROP = { x: .06, y: .015, w: .88, h: .88 };
   var STYLES = [
-    { id: 'kin', shape: 'arch', night: 'warm', name: 'きんの キラキラ', bg: ['#fff6c8', '#f3c33a', '#b8860b'], frame: ['#fff7d1', '#e6b422', '#fff3b0', '#b8860b', '#ffe680'],
+    { id: 'kin', shape: 'arch', night: 'warm', nightImg: 'img/event/xmas-night-warm.jpg', name: 'きんの キラキラ', bg: ['#fff6c8', '#f3c33a', '#b8860b'], frame: ['#fff7d1', '#e6b422', '#fff3b0', '#b8860b', '#ffe680'],
       dot: ['#ffffff', '#fff3a0', '#ffd23f'], mark: '✦', date: '#7a4d00', ribbon: '#fff8dc', cat: 'img/event/xmas-neko1.png' },
-    { id: 'yozora', shape: 'round', night: 'color', name: 'よぞらの 星', bg: ['#2b3f86', '#15214f', '#070c26'], frame: ['#e9f1ff', '#9fb7e8', '#ffffff', '#7a8fc4', '#dfe8ff'],
+    { id: 'yozora', shape: 'round', night: 'color', nightImg: 'img/event/xmas-night-color.jpg', name: 'よぞらの 星', bg: ['#2b3f86', '#15214f', '#070c26'], frame: ['#e9f1ff', '#9fb7e8', '#ffffff', '#7a8fc4', '#dfe8ff'],
       dot: ['#ffffff', '#cfe0ff', '#fff6b0'], mark: '★', date: '#ffffff', ribbon: '#1b2a60', cat: 'img/event/xmas-neko2.png', aurora: true },
     { id: 'yuki', shape: 'wave', name: 'ゆきの けっしょう', bg: ['#ffffff', '#d8efff', '#9fd2f5'], frame: ['#ffd6f0', '#c8f0ff', '#fff4b8', '#d4c8ff', '#c8ffe0'],
       dot: ['#ffffff', '#e6f6ff', '#ffe9fb'], mark: '❄', date: '#2a5d8a', ribbon: '#ffffff', cat: 'img/event/xmas-neko3.png' }
@@ -64,14 +64,30 @@ var EvCard = (function () {
     for (var i = 0; i < 40; i++) glow(.15 + r() * .7, .05 + r() * .85, 2 + r() * 3, 'rgba(255,255,255,A)', .5 + r() * .4);
     g.globalCompositeOperation = 'source-over';
   }
+  /* Flow の 夜の絵に、少しだけ 暗さと キラキラを 足す */
+  function nightTouch(g, kind, P, seed) {
+    var r = rng(seed);
+    if (kind === 'warm') { g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgb(150,140,190)'; g.fillRect(WIN.x, WIN.y, WIN.w, WIN.h); }
+    g.globalCompositeOperation = 'lighter';
+    function glow(px, py, rad, col, a) { var X = P(px, py), gr = g.createRadialGradient(X[0], X[1], 0, X[0], X[1], rad);
+      gr.addColorStop(0, col.replace('A', a)); gr.addColorStop(1, col.replace('A', 0)); g.fillStyle = gr; g.beginPath(); g.arc(X[0], X[1], rad, 0, 7); g.fill(); }
+    if (kind === 'warm') { glow(.07, .68, 200, 'rgba(255,140,50,A)', .45); glow(.5, .5, 260, 'rgba(255,210,120,A)', .22); }
+    else glow(.5, .5, 260, 'rgba(190,160,255,A)', .2);
+    for (var i = 0; i < 46; i++) { var t = r(), yy = .1 + t * .72, half = .04 + .36 * t, xx = .5 + (r() * 2 - 1) * half;
+      glow(xx, yy, 9 + r() * 6, kind === 'warm' ? 'rgba(255,235,170,A)' : ['rgba(255,120,140,A)', 'rgba(120,255,160,A)', 'rgba(130,190,255,A)', 'rgba(255,240,120,A)'][i % 4], .5);
+      glow(xx, yy, 2.2, 'rgba(255,255,255,A)', .9); }
+    g.globalCompositeOperation = 'source-over';
+  }
   function dateText(at) { var p = (at || '').split('-'); return p.length === 3 ? (+p[0]) + '年' + (+p[1]) + '月' + (+p[2]) + '日' : ''; }
   function rng(seed) { var s = seed >>> 0 || 1; return function () { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 100000) / 100000; }; }
 
   /* ev = イベント, k = 柄(0〜2), at = 完成した日('2026-12-20'), cb(canvas) */
+  var MODE = { flow: true };   // flow: Flow で 描いた 夜の絵を つかう / false: 昼の絵を 暗くして 光を 描く
   function draw(ev, k, at, cb) {
     var st = STYLES[k] || STYLES[0], c = document.createElement('canvas'); c.width = W; c.height = H;
     var g = c.getContext('2d'), r = rng(7 + k * 101);
-    loadImg(ev.base, function (base) { loadImg(st.cat, function (cat) {
+    var useFlow = MODE.flow && st.nightImg;
+    loadImg(useFlow ? st.nightImg : ev.base, function (base) { loadImg(st.cat, function (cat) {
       // 1. 地の色
       var bg = g.createRadialGradient(W / 2, H * 0.35, 40, W / 2, H / 2, H * 0.75);
       bg.addColorStop(0, st.bg[0]); bg.addColorStop(0.55, st.bg[1]); bg.addColorStop(1, st.bg[2]);
@@ -100,7 +116,8 @@ var EvCard = (function () {
       g.save(); winPath(g, st.shape, WIN.x, WIN.y, WIN.w, WIN.h); g.clip();
       if (base) g.drawImage(base, base.width * CROP.x, base.height * CROP.y, base.width * CROP.w, base.height * CROP.h, WIN.x, WIN.y, WIN.w, WIN.h); else { g.fillStyle = '#1f6b45'; g.fillRect(WIN.x, WIN.y, WIN.w, WIN.h); }
       var P = function (px, py) { return [WIN.x + WIN.w * (px - CROP.x) / CROP.w, WIN.y + WIN.h * (py - CROP.y) / CROP.h]; };
-      if (st.night) nightRoom(g, st.night, P, 3 + k);
+      if (st.night && !useFlow) nightRoom(g, st.night, P, 3 + k);
+      if (useFlow) nightTouch(g, st.night, P, 3 + k);
       var sp = Rewards.spots(ev), fs = Math.round(WIN.w * 0.08);
       for (i = 0; i < ev.goal; i++) {
         var it = i === ev.goal - 1 ? ev.topItem : ev.items[i % ev.items.length], s = i === ev.goal - 1 ? fs * 1.5 : fs;
@@ -133,5 +150,5 @@ var EvCard = (function () {
       cb(c);
     }); });
   }
-  return { STYLES: STYLES, draw: draw, dateText: dateText, W: W, H: H };
+  return { MODE: MODE, STYLES: STYLES, draw: draw, dateText: dateText, W: W, H: H };
 })();
