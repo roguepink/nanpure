@@ -250,6 +250,7 @@
   .niwa-wrap { position: relative; width: 100%; height: min(64vh, 560px); overflow: auto; -webkit-overflow-scrolling: touch; border-radius: 22px; border: 3px solid var(--frame); background: #bfe6a8; overscroll-behavior: contain; }
   .niwa-world { position: relative; width: 2400px; height: 900px; }
   .niwa-world > svg { position: absolute; inset: 0; }
+  .niwa-world > .niwa-bg { position: absolute; inset: 0; width: 2400px; height: 900px; display: block; pointer-events: none; }
   .niwa-world { contain: layout paint; }
   .niwa-world .it { position: absolute; transform: translate(-50%, -100%); font-size: 34px; line-height: 1; pointer-events: none; }
   .niwa-world .it.lg { font-size: 52px; }
@@ -1244,7 +1245,8 @@ function niwaSvg() {
     '<rect x="1460" y="300" width="480" height="560" rx="40" fill="#b9e58f" opacity=".7"/>';
   for (var y = 330; y < 860; y += 70) g += '<path d="M1480 ' + y + ' H1920" stroke="' + ['#ffc6dc', '#fff0a6', '#e5d0ff', '#ffd2b0'][(y / 70 | 0) % 4] + '" stroke-width="20" stroke-linecap="round" opacity=".7"/>';
   for (y = 320; y < 870; y += 46) g += '<path d="M1970 ' + y + ' H2370" stroke="#b98a5a" stroke-width="16" stroke-linecap="round" opacity=".55"/>';   // はたけの うね
-  return g + '</svg>';
+  // 12-10 ノブさん OK: 水彩の庭の絵を上にかさねる(読めないときは 下の図が見える)
+  return g + '</svg><img class="niwa-bg" src="img/niwa-bg.jpg" width="2400" height="900" alt="" decoding="async" onerror="this.remove()">';
 }
 function renderNiwa() {
   var n = clearedCount(), own = friendsOwned(), lay = niwaLayout(n), html = '', i;
