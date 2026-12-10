@@ -21,7 +21,7 @@ with sync_playwright() as p:
         pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(name + ': ' + str(e)))
         pg.goto(f'http://127.0.0.1:{port}/index.html#noinstall'); pg.wait_for_timeout(700); return pg
     pg = page(st(10), 'まえ')
-    t = pg.inner_text('#tiles'); ok('47面 クリアで プレゼント' in t and 'あと 37面' in t, 'まだ: プレゼントの お知らせと あと37面')
+    t = pg.inner_text('#tiles'); ok('日本一周で プレゼント' in t and 'あと 37面' in t, 'まだ: プレゼントの お知らせと あと37面')
     ok(pg.locator('[data-mv]').count() == 0, 'まだ: 見るボタンは ない')
     pg.screenshot(path=str(OUT/'before.png'))
     pg.click('#tiles [data-go="tabi"]'); pg.wait_for_timeout(300); ok('MV を プレゼント' in pg.inner_text('#tabiBody'), '旅の画面にも 書いてある')

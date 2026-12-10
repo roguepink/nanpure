@@ -32,7 +32,10 @@ with sync_playwright() as p:
     pg.click('#introGo'); pg.wait_for_timeout(300); ok(not pg.is_visible('#intro.on'), 'つづけるで 閉じる')
     ok(pg.evaluate('S.unlocked') == 101 and pg.evaluate('clearedCount()') == 100, '記録は そのまま(101面から)')
     pg.reload(); pg.wait_for_timeout(700); ok(not pg.is_visible('#intro.on'), '2回目は 出ない')
-    # 旅の画面: 100面 → 日本一周47枚+世界遺産53枚
+    ok(pg.evaluate('Rewards.cardsGot(tabiNow())') == 16, '前の版で 100面の人は 絵はがき16枚から つづく(6面で1枚だった)')
+    ctx.close()
+    # 新しい版で 100面 → 日本一周47枚+世界遺産53枚
+    ctx, pg = page(dict(st, intro=2))
     pg.evaluate("show('tabi')"); pg.wait_for_timeout(600)
     ok(pg.evaluate("document.querySelectorAll('#tabiBody .hg[data-photo^=\"h:\"]').length") == 100, '100面の人は 絵はがき100枚(日本47+世界53)')
     ok(pg.evaluate("!!document.querySelector('#tabiBody [data-photo=\"goal:0\"]')"), '日本一周 たっせいの絵も もらえている')

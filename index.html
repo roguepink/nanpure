@@ -544,6 +544,8 @@ var PRAISE = ['いいね!', 'そのちょうし!', 'すごい!', 'ぴったり!'
 var OOPS = ['おしい! ほかの数字かも', 'だいじょうぶ、もういちど!', 'あれれ? ちがうみたい', 'うーん、ちがうみたい'];
 
 var S = load();
+// 前の版から つづける人の しるし(何枚目から つづくか)を、すぐ 保存しておく(ひらきなおしても かわらないように)
+try { (function () { var d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (d && !d.tabiBase && S.tabiBase) { d.tabiBase = S.tabiBase; localStorage.setItem(SAVE_KEY, JSON.stringify(d)); } })(); } catch (e) {}
 var cur = null;              // いま あそんでいる面
 var sel = -1;                // えらんでいる マス
 var memo = false;            // メモ書きモード
@@ -554,7 +556,10 @@ function load() {
   var d = null;
   try { d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) {}
   d = d && typeof d === 'object' ? d : {};
-  return { unlocked: d.unlocked || 1, cleared: d.cleared || {}, variants: d.variants || {}, keys: d.keys || {},
+  var clr = 0; for (var ck in (d.cleared || {})) if (d.cleared[ck]) clr++;
+  var base = d.tabiBase || null;
+  if (!base && d.intro !== 2 && clr > 0) base = { cards: clr >= 300 ? 47 : Math.min(47, Math.floor(clr / 6)), at: clr, from: 'v6' };   // 前の版は 6面で 1枚
+  return { tabiBase: base, unlocked: d.unlocked || 1, cleared: d.cleared || {}, variants: d.variants || {}, keys: d.keys || {},
     sound: d.soundAsked ? d.sound !== false : false, soundAsked: !!d.soundAsked, cur: d.cur || null, rulesSeen: !!d.rulesSeen,
     ev: d.ev || null, album: d.album || [], niwaSeen: d.niwaSeen || 0, mv: d.mv || 0, hanaGot: d.hanaGot || {}, hanaDay: d.hanaDay || '', round: d.round || 0, intro: d.intro === true ? 1 : (d.intro || 0) };
 }
@@ -563,6 +568,9 @@ function save() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {}
 }
 function clearedCount() { return Object.keys(S.cleared).length; }
+/* 旅の すすみ(絵はがきの 数)。前の版から つづけている人は「その時の 枚数 + そのあと クリアした 面の数」 */
+function tabiAt(n) { var b = S.tabiBase; return b ? Math.max(0, b.cards + n - b.at) : n; }
+function tabiNow() { return tabiAt(clearedCount()); }
 function friendsOwned() { return Math.min(FRIENDS.length, Math.floor(clearedCount() / FRIEND_EVERY)); }
 
 /* ── 画面の切りかえ ── */
@@ -997,7 +1005,7 @@ function imgTag(src, alt) { return src ? '<img src="' + src + '" alt="' + esc(al
 function meter(p) { return '<div class="meter"><i style="width:' + Math.round(Math.max(0, Math.min(1, p)) * 100) + '%"></i></div>'; }
 
 function renderTiles() {
-  var n = clearedCount(), t = Rewards.tabi(n), html = '';
+  var n = clearedCount(), t = Rewards.tabi(tabiAt(n)), html = '';
   var s = Rewards.sync(S), ev = s.ev;
   html += mvTileHtml();
   if (ev) {
@@ -1029,9 +1037,9 @@ document.addEventListener('click', function (e) {
 
 /* 日本一周 */
 function renderTabi() {
-  var n = clearedCount(), t = Rewards.tabi(n), html = '';
+  var n = clearedCount(), t = Rewards.tabi(tabiAt(n)), html = '';
   html += '<div class="lead2">いま ' + n + '面 クリア。' + (t.next ? '<br>つぎの 絵はがきまで あと <b>' + t.left + '面</b>。どこに行くかは、クリアしてのお楽しみ' : '<br><b>世界遺産めぐり たっせい!</b>') + '</div>';
-  html += '<div class="note2" style="margin-top:0">1面 クリアするごとに、絵はがきが 1枚。<br>日本一周(47面)で テーマソングの MV を プレゼント🎁<br>そのあとは 世界遺産めぐり。300面で ゴール!</div>';
+  html += '<div class="note2" style="margin-top:0">1面 クリアするごとに、絵はがきが 1枚。<br>日本一周(47都道府県)で テーマソングの MV を プレゼント🎁<br>そのあとは 世界遺産めぐり。300面で ゴール!</div>';
   Rewards.CHAPTERS.forEach(function (c, ci) {
     if (!c.stops.length || ci > t.chapter) return;
     var cur = ci === t.chapter, got = cur ? t.got : c.stops.length;
@@ -1186,12 +1194,12 @@ function renderNiwa() {
 
 /* クリアしたときの ごほうび */
 function collectGifts(before, after) {
-  var g = { tabi: Rewards.tabiGain(before, after), ev: Rewards.evGain(S), item: before < Rewards.MAXG ? Rewards.gardenItem(before) : '' };
-  if (!S.mv && after >= MV_AT) { S.mv = 1; g.mv = true; save(); }
+  var g = { tabi: Rewards.tabiGain(tabiAt(before), tabiAt(after)), ev: Rewards.evGain(S), item: before < Rewards.MAXG ? Rewards.gardenItem(before) : '' };
+  if (!S.mv && tabiAt(after) >= MV_AT) { S.mv = 1; g.mv = true; save(); }
   return g;
 }
 function giftsHtml(g) {
-  var html = '', t = Rewards.tabi(clearedCount());
+  var html = '', t = Rewards.tabi(tabiNow());
   if (g.tabi.stop) { var st = g.tabi.stop, p = Rewards.CHAPTERS[st.ci].stops[st.i];
     html += '<div class="gift big2" data-photo="h:' + st.ci + ':' + st.i + '"><b>' + p[2] + ' ' + esc(p[0]) + (p[3] ? '(' + esc(p[3]) + ')' : '') + 'に ついた! 絵はがきを もらったよ</b>' + imgTag(Rewards.stopImg(st.ci, st.i), p[0]) + '<span style="font-size:15px;color:var(--muted)">' + esc(p[1]) + '(タップで 大きく)</span></div>'; }
   if (g.tabi.goal >= 0) { var gc = Rewards.CHAPTERS[g.tabi.goal];
@@ -1207,11 +1215,11 @@ function giftsHtml(g) {
 
 /* テーマソングの MV: 47面(日本一周)で プレゼント。もらったら ホームから いつでも。音楽だけも 1回 ながせる */
 var MV_AT = 47, songAudio = null;
-function hasMV() { return !!S.mv || clearedCount() >= MV_AT; }
+function hasMV() { return !!S.mv || tabiNow() >= MV_AT; }
 function mvTileHtml() {
-  var n = clearedCount();
-  if (!hasMV()) return '<div class="tile present" role="note"><span class="ti">🎁</span><span class="tt"><b>47面 クリアで プレゼント!</b>' +
-    '<span>テーマソングの MV(歌の動画)が もらえるよ  ・  あと ' + (MV_AT - n) + '面</span>' + meter(n / MV_AT) + '</span></div>';
+  var n = tabiNow();
+  if (!hasMV()) return '<div class="tile present" role="note"><span class="ti">🎁</span><span class="tt"><b>日本一周で プレゼント!</b>' +
+    '<span>47都道府県を まわると、テーマソングの MV(歌の動画)が もらえるよ  ・  あと ' + (MV_AT - n) + '面</span>' + meter(n / MV_AT) + '</span></div>';
   return '<div class="tile mvtile"><span class="tt"><b>🎬 テーマソング「ナンプレ旅日記」</b></span><span class="mvrow">' +
     '<button class="pill" type="button" data-mv="1">▶ MV を 見る</button><button class="pill" type="button" data-mv="song">♪ 音楽だけ ながす</button></span></div>';
 }
@@ -1403,7 +1411,7 @@ var photoList = [], photoAt = -1;
 function photoKeys(key) {
   var out = [];
   if (key.indexOf('ev:') === 0) { (S.album || []).forEach(function (a) { if (Rewards.byId(a.id)) out.push('ev:' + a.id); }); return out; }
-  var t = Rewards.tabi(clearedCount());
+  var t = Rewards.tabi(tabiNow());
   for (var ci = 0; ci <= t.chapter && ci < Rewards.CHAPTERS.length; ci++) {
     var c = Rewards.CHAPTERS[ci], got = ci < t.chapter ? c.stops.length : t.got;
     for (var i = 0; i < got; i++) out.push('h:' + ci + ':' + i);
@@ -1472,15 +1480,15 @@ function shareOrDownload(blob, name) {
 
 /* ── 新しい ごほうびの お知らせ(途中まで進めている人に 1回だけ) ── */
 function showIntro() {
-  var n = clearedCount(), t = Rewards.tabi(n), own = friendsOwned(), thumbs = '';
-  for (var g = Math.max(0, Rewards.cardsGot(n) - 8); g < Rewards.cardsGot(n); g++) { var tg = Rewards.tabi(g); if (tg.next) thumbs += '<img src="' + Rewards.stopImg(tg.chapter, tg.got) + '" alt="' + esc(tg.next[0]) + '" onerror="this.style.display=\'none\'">'; }
+  var n = clearedCount(), tp = tabiNow(), t = Rewards.tabi(tp), own = friendsOwned(), thumbs = '';
+  for (var g = Math.max(0, Rewards.cardsGot(tp) - 8); g < Rewards.cardsGot(tp); g++) { var tg = Rewards.tabi(g); if (tg.next) thumbs += '<img src="' + Rewards.stopImg(tg.chapter, tg.got) + '" alt="' + esc(tg.next[0]) + '" onerror="this.style.display=\'none\'">'; }
   var ev = Rewards.sync(S).ev;
   $('introCard').innerHTML = '<h3>あたらしい ごほうびが できたよ!</h3>' +
     '<p>これまでの <b>' + n + '面</b> の クリアで、<br>こんなに あつまって いるよ</p>' +
     '<div class="intro-list">' +
-    '<div class="intro-row"><span class="ie">' + t.chap.icon + '</span><span>旅の 絵はがき <b>' + Rewards.cardsGot(n) + '枚</b>' + (n >= 47 ? '<br><b style="color:var(--green-dark)">🏁 日本一周 たっせい!</b> いまは 世界遺産めぐり' : '') + '<br><small style="color:var(--muted)">1面ごとに 1枚に なったよ。日本一周(47面)のあとは 世界遺産めぐり(300面まで)' + (t.next ? '。つぎは どこかな?' : '') + '</small></span></div>' +
+    '<div class="intro-row"><span class="ie">' + t.chap.icon + '</span><span>旅の 絵はがき <b>' + Rewards.cardsGot(tp) + '枚</b>' + (tp >= 47 ? '<br><b style="color:var(--green-dark)">🏁 日本一周 たっせい!</b> いまは 世界遺産めぐり' : '<br>日本一周まで あと <b>' + (47 - tp) + '面</b>') + '<br><small style="color:var(--muted)">これからは 1面ごとに 1枚 もらえるよ。つぎの 行き先は クリアしてからの お楽しみ。日本一周のあとは 世界遺産めぐり</small></span></div>' +
     (thumbs ? '<div class="thumbs">' + thumbs + '</div>' : '') +
-    '<div class="intro-row"><span class="ie">🎁</span><span>' + (hasMV() ? 'テーマソングの MV を もらったよ!<br><small style="color:var(--muted)">ホームから いつでも 見られます</small><br><button class="pill" type="button" data-mv="1" style="margin-top:6px">▶ さっそく 見る</button>' : '47面 クリアで、テーマソングの <b>MV</b> を プレゼント!') + '</span></div>' +
+    '<div class="intro-row"><span class="ie">🎁</span><span>' + (hasMV() ? 'テーマソングの MV を もらったよ!<br><small style="color:var(--muted)">ホームから いつでも 見られます</small><br><button class="pill" type="button" data-mv="1" style="margin-top:6px">▶ さっそく 見る</button>' : '日本一周(あと ' + (47 - tp) + '面)で、テーマソングの <b>MV</b> を プレゼント!') + '</span></div>' +
     '<div class="intro-row"><span class="ie">🌷</span><span>なかまの庭に なかま <b>' + (own + 1) + 'ひき</b>、花や家 <b>' + Math.min(n, Rewards.MAXG) + 'こ</b></span></div>' +
     '<div class="intro-row"><span class="ie">🌸</span><span>きょうの <b>花うらない</b> も はじまったよ<br><small style="color:var(--muted)">366日 毎日ちがう花と 花言葉。その日 はじめて クリアすると とどくよ</small></span></div>' +
     (ev ? '<div class="intro-row"><span class="ie">' + ev.icon + '</span><span>' + esc(ev.name) + (S.ev && S.ev.pts ? 'は そのまま つづくよ(' + S.ev.pts + ' / ' + ev.goal + ')' : 'も はじまったよ') + '<br><small style="color:var(--muted)">' + ev.end.slice(5).replace('-', '月').replace(/^0/, '') + '日まで</small></span></div>' : '') +
@@ -1501,7 +1509,7 @@ function showRestartConfirm() {
     '<button class="big sub" type="button" id="restartNo">やめる(このまま つづける)</button>';
   $('restartYes').onclick = function () {
     sound('tap');
-    S.round = (S.round || 0) + 1; S.cleared = {}; S.unlocked = 1; S.variants = {}; S.cur = null; cur = null; S.niwaSeen = 0; S.ev = null; S.album = []; S.intro = 2;
+    S.round = (S.round || 0) + 1; S.tabiBase = null; S.cleared = {}; S.unlocked = 1; S.variants = {}; S.cur = null; cur = null; S.niwaSeen = 0; S.ev = null; S.album = []; S.intro = 2;
     save(); $('intro').classList.remove('on'); renderHome(); $('homeSay').textContent = 'あたらしい問題で スタート!';
   };
   $('restartNo').onclick = function () { sound('tap'); S.intro = 2; save(); $('intro').classList.remove('on'); renderHome(); };
