@@ -183,6 +183,8 @@
   .evp img { width: 100%; display: block; border-radius: 8px; min-height: 60px; background: #f1ecdf; margin-bottom: 4px; }
   .evp.sel { border-color: #e0443e; }
   .evmini { display: flex; gap: 6px; justify-content: center; margin: 6px 0; }
+  button.gift.evgo { width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; border: 2px solid #f0c24b; }
+  .evgo-t { display: block; margin-top: 6px; color: #1f6b45; font-size: 17px; }
   .gift.big2 .evmini img, .evmini img { object-fit: contain; max-height: none; width: 30%; max-width: 30%; height: auto; border-radius: 6px; min-height: 60px; background: #f1ecdf; border: 0; margin: 0; }
   .pickask { text-align: center; margin-top: 6px; }
   .pickask .evc { max-width: 210px; margin-bottom: 10px; }
@@ -1057,7 +1059,7 @@ document.addEventListener('click', function (e) {
   var b = e.target.closest ? e.target.closest('[data-go],[data-back],[data-photo],[data-mv],[data-hana],[data-pick]') : null;
   if (!b) return;
   unlockAudio(); sound('tap');
-  if (b.hasAttribute('data-go')) show(b.getAttribute('data-go'));
+  if (b.hasAttribute('data-go')) { $('clear').classList.remove('on'); show(b.getAttribute('data-go')); }
   else if (b.hasAttribute('data-back')) show('home');
   else if (b.hasAttribute('data-pick')) openPick(b.getAttribute('data-pick'));
   else if (b.hasAttribute('data-photo')) openPhoto(b.getAttribute('data-photo'));
@@ -1300,7 +1302,7 @@ function giftsHtml(g) {
   if (g.ev && g.ev.added) {
     if (g.ev.done && hasCard(g.ev.ev)) html += '<div class="gift big2" data-pick="' + g.ev.ev.id + '"><b>' + g.ev.ev.icon + ' ツリー 完成! おめでとう<br>キラキラカードを 1まい えらんでね</b><div class="evmini">' + EvCard.STYLES.map(function (st, k) { return cardImg(g.ev.ev.id, k, Rewards.today(), ''); }).join('') + '</div><span>タップして えらぶ</span></div>';
     else if (g.ev.done) html += '<div class="gift big2" data-photo="ev:' + g.ev.ev.id + '"><b>' + g.ev.ev.icon + ' 完成! 記念カードを もらったよ</b>' + imgTag(g.ev.ev.done, g.ev.ev.name) + '</div>';
-    else html += '<div class="gift"><span class="gi2">' + g.ev.ev.icon + '</span><span>' + g.ev.ev.unit + 'が 1つ ふえた!(' + g.ev.pts + ' / ' + g.ev.ev.goal + ')' + meter(g.ev.pts / g.ev.ev.goal) + '</span></div>';
+    else html += '<button type="button" class="gift evgo" data-go="event"><span class="gi2">' + g.ev.ev.icon + '</span><span>' + g.ev.ev.unit + 'が 1つ ふえた!(' + g.ev.pts + ' / ' + g.ev.ev.goal + ')' + meter(g.ev.pts / g.ev.ev.goal) + '<b class="evgo-t">タップで ' + esc(g.ev.ev.short) + 'の かざりを 見る ›</b></span></button>';   // 12-10 お友だち「クリアした画面から ツリーの飾りを 見たい」
   }
   if (g.mv) html += '<div class="gift big2 mvgift" data-mv="1"><b>🎁 日本一周の プレゼント!<br>テーマソングの MV が とどいたよ</b><img src="media/mv-poster.jpg" alt="テーマソングの MV"><span>タップで 見られるよ(ホームから いつでも)</span></div>';
   if (g.item) html += '<div class="gift"><span class="gi2">' + g.item + '</span><span>なかまの庭に ふえたよ</span></div>';
