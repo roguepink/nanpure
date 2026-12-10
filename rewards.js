@@ -130,7 +130,7 @@ var Rewards = (function () {
   /* ── なかまの庭 ── */
   var GARDEN = ['🌷', '🌼', '🌱', '🌻', '🍀', '🌳', '🌸', '🍄', '🪨', '🌾', '🏡', '🌺', '🌿', '⛲', '🪴', '🌹', '🌲', '🐞', '🦋', '🏠',
     '🌵', '🍓', '🎋', '🪻', '🚲', '🌴', '⛺', '🍉', '🏕️', '🪵', '🌽', '🥕', '🎡', '🛖', '🌈', '🍎', '🏮', '🎐', '🪷', '🗿'];
-  var MAXG = 140;
+  var MAXG = 300;   // 2026-12-10 庭を 広くしたので 300面まで ふえる
   function gardenItem(i) { return GARDEN[i % GARDEN.length]; }
   function gardenSpots(n) {
     var r = Sudoku.rng(Sudoku.hash32('niwa')), out = [];
