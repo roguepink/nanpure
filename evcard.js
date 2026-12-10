@@ -15,7 +15,7 @@ var EvCard = (function () {
     { id: 'yozora', shape: 'round', night: 'color', nightImg: 'img/event/xmas-night-color.jpg', name: 'よぞらの 星', bg: ['#2b3f86', '#15214f', '#070c26'], frame: ['#e9f1ff', '#9fb7e8', '#ffffff', '#7a8fc4', '#dfe8ff'],
       dot: ['#ffffff', '#cfe0ff', '#fff6b0'], mark: '★', date: '#ffffff', ribbon: '#1b2a60', cat: 'img/event/xmas-neko2.png', aurora: true },
     { id: 'yuki', shape: 'wave', name: 'ゆきの けっしょう', bg: ['#ffffff', '#d8efff', '#9fd2f5'], frame: ['#ffd6f0', '#c8f0ff', '#fff4b8', '#d4c8ff', '#c8ffe0'],
-      dot: ['#ffffff', '#e6f6ff', '#ffe9fb'], mark: '❄', date: '#2a5d8a', ribbon: '#ffffff', cat: 'img/event/xmas-neko3.png' }
+      dot: ['#ffffff', '#e6f6ff', '#ffe9fb'], mark: '❄', date: '#2a5d8a', ribbon: '#ffffff', cat: 'img/event/xmas-neko3.png', day: 'pink' }
   ];
   var imgs = {};
   function loadImg(src, cb) {
@@ -63,6 +63,31 @@ var EvCard = (function () {
     // ひかりの つぶ(ふわっと)
     for (var i = 0; i < 40; i++) glow(.15 + r() * .7, .05 + r() * .85, 2 + r() * 3, 'rgba(255,255,255,A)', .5 + r() * .4);
     g.globalCompositeOperation = 'source-over';
+  }
+  /* 昼の まま、白と ピンクの 電球を ツリーに 波のように かける */
+  function dayLights(g, P, seed) {
+    var r = rng(seed), cols = [[255, 255, 255], [255, 150, 200], [255, 205, 228], [255, 110, 175]];
+    function glow(X, rad, rgb, a) { var gr = g.createRadialGradient(X[0], X[1], 0, X[0], X[1], rad);
+      gr.addColorStop(0, 'rgba(' + rgb + ',' + a + ')'); gr.addColorStop(1, 'rgba(' + rgb + ',0)'); g.fillStyle = gr; g.beginPath(); g.arc(X[0], X[1], rad, 0, 7); g.fill(); }
+    // ツリーの 形に そって、ゆるく たれる ひもを 6本(右上がり・左上がりを まぜる)
+    for (var row = 0; row < 6; row++) {
+      var y0 = .17 + row * .11, dir = row % 2 ? 1 : -1, pts = [];
+      for (var t = 0; t <= 1.0001; t += .02) {
+        var yy = y0 + dir * (t - .5) * .06 + Math.sin(t * Math.PI) * .035, tt = (yy - .05) / .8, half = .03 + .36 * Math.max(0, tt);
+        pts.push(P(.5 - half + 2 * half * t, yy));
+      }
+      g.strokeStyle = 'rgba(40,80,50,.55)'; g.lineWidth = 1.6; g.beginPath();
+      pts.forEach(function (X, i) { if (i) g.lineTo(X[0], X[1]); else g.moveTo(X[0], X[1]); }); g.stroke();
+      for (var i = 2; i < pts.length - 1; i += 5) {
+        var X = pts[i], rgb = cols[(i / 5 + row) % cols.length | 0].join(','), big = r() < .25;
+        g.globalCompositeOperation = 'source-over'; glow(X, big ? 30 : 22, rgb, rgb === '255,255,255' ? .55 : .6);
+        g.fillStyle = 'rgba(' + rgb + ',1)'; g.strokeStyle = rgb === '255,255,255' ? 'rgba(220,150,190,.9)' : 'rgba(255,255,255,.9)'; g.lineWidth = 1.2;
+        g.beginPath(); g.ellipse(X[0], X[1] + 3, 5.4, 7, 0, 0, 7); g.fill(); g.stroke();
+        g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.arc(X[0] - 1.3, X[1] + 1.4, 1.5, 0, 7); g.fill();
+      }
+    }
+    // ふわっと 光の つぶ(白と ピンク)
+    for (var k = 0; k < 30; k++) glow(P(.15 + r() * .7, .08 + r() * .8), 3 + r() * 4, r() < .5 ? '255,255,255' : '255,170,215', .7);
   }
   /* Flow の 夜の絵に、少しだけ 暗さと キラキラを 足す */
   function nightTouch(g, kind, P, seed) {
@@ -118,6 +143,7 @@ var EvCard = (function () {
       var P = function (px, py) { return [WIN.x + WIN.w * (px - CROP.x) / CROP.w, WIN.y + WIN.h * (py - CROP.y) / CROP.h]; };
       if (st.night && !useFlow) nightRoom(g, st.night, P, 3 + k);
       if (useFlow) nightTouch(g, st.night, P, 3 + k);
+      if (st.day) dayLights(g, P, 5 + k);
       var sp = Rewards.spots(ev), fs = Math.round(WIN.w * 0.08);
       for (i = 0; i < ev.goal; i++) {
         var it = i === ev.goal - 1 ? ev.topItem : ev.items[i % ev.items.length], s = i === ev.goal - 1 ? fs * 1.5 : fs;
