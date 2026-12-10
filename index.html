@@ -142,6 +142,7 @@
   .num { height: 64px; border-radius: 16px; background: var(--frame); color: #fff; font-size: 34px; font-weight: 900;
     box-shadow: 0 4px 0 #1d2046; display: flex; align-items: center; justify-content: center; position: relative; }
   .num:active { transform: translateY(3px); box-shadow: 0 1px 0 #1d2046; }
+  .num.done:active { transform: none; box-shadow: 0 4px 0 #b9bcd3; }
   .num.done { background: #d8dae8; color: #9b9fbd; box-shadow: 0 4px 0 #b9bcd3; }
   .num.done::after { content: "✓"; position: absolute; top: 2px; right: 7px; font-size: 16px; color: var(--green); }
   .num.memo { background: var(--orange); box-shadow: 0 4px 0 var(--orange-dark); }
@@ -775,6 +776,9 @@ var badDigit = 0;
 function input(d) {
   if (!cur || cur.done) return;
   resetIdle();
+  // 12-10 お友だち「グレーになった数字も マスに打てちゃう」→ 9こ ぜんぶ入った数字は 打てない(まちがいにも 数えない)
+  var used = 0; for (var u = 0; u < 81; u++) if (cur.board[u] === d) used++;
+  if (used >= 9) { say(d + ' は もう 9こ ぜんぶ 入っているよ', ''); sound('tap'); return; }
   if (sel < 0 || cur.board[sel]) {
     // 数字の入っている マスを えらんでいるときは、その数字の場所を 光らせるだけ
     var at = cur.board.indexOf(d);
