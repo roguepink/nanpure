@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ナンプレ 次のアップデートの相談</title>
+<meta name="claude:search" content="やさしいナンプレの次のアップデート案を選ぶ質問ページ。宝さがしマス、ぬりえ、星座めぐり、庭の生きもの図鑑、節分やひなまつりの立体のかざりなどの案に、A・B・あとで決めるをタップして答え、ひとこと欄に書ける。緑の紙のような落ち着いた見た目。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@600;700&display=swap">
+<style>
+/* 紙の緑。読む部分は上から下へ、答える部分は大きなボタンで縦に並べる */
+:root{
+  --bg:#f2f4ec; --fg:#1d2a22; --mut:#586a5f; --card:#fafbf6; --line:#d3dccb;
+  --acc:#2c6b4e; --on-acc:#ffffff; --sel:#e1efe5;
+  --star:#8f5410; --star-bg:#f6e8d2; --warn:#8a3b2a;
+  --f-head:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#101812; --fg:#e4ebe4; --mut:#9fb2a5; --card:#18221b; --line:#2a3a2f;
+    --acc:#86c9a6; --on-acc:#0e1a13; --sel:#1f3527;
+    --star:#e4a85f; --star-bg:#3a2c18; --warn:#e29a86; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#101812; --fg:#e4ebe4; --mut:#9fb2a5; --card:#18221b; --line:#2a3a2f;
+  --acc:#86c9a6; --on-acc:#0e1a13; --sel:#1f3527;
+  --star:#e4a85f; --star-bg:#3a2c18; --warn:#e29a86; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--fg); font-family:var(--f-body); font-size:17px; line-height:1.85;
+  padding-block:20px 0;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap{max-width:40rem; margin:0 auto; display:flex; flex-direction:column; gap:28px; padding-bottom:28px}
+h1,h2,h3{font-family:var(--f-head); line-height:1.4; text-wrap:balance; margin:0}
+h1{font-size:1.75rem}
+h2{font-size:1.3rem; padding-bottom:6px; border-bottom:2px solid var(--line)}
+h3{font-size:1.1rem}
+p{margin:0}
+.eyebrow{font-size:.8rem; letter-spacing:.12em; color:var(--mut)}
+.lead{color:var(--fg)}
+.sec{display:flex; flex-direction:column; gap:12px; min-width:0}
+.scores{display:grid; grid-template-columns:repeat(5,1fr); gap:6px}
+.sc{background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 4px; text-align:center; min-width:0}
+.sc b{display:block; font-family:var(--f-head); font-size:1.35rem; line-height:1.3; font-variant-numeric:tabular-nums}
+.sc span{display:block; font-size:.72rem; color:var(--mut); line-height:1.4}
+.sc.low b{color:var(--warn)}
+.list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px}
+.list li{background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px 12px; display:flex; flex-direction:column; gap:2px; min-width:0}
+.list .row{display:flex; justify-content:space-between; gap:10px; align-items:baseline}
+.chip{font-size:.78rem; color:var(--mut); white-space:nowrap}
+.to{font-size:.85rem; color:var(--acc); font-weight:700}
+.decided{background:var(--sel); border:1px solid var(--acc); border-radius:10px; padding:14px 14px; display:flex; flex-direction:column; gap:8px}
+.decided ol{margin:0; padding-left:1.4em}
+.small{font-size:.88rem; color:var(--mut)}
+/* 質問 */
+.q{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 14px; display:flex; flex-direction:column; gap:12px; min-width:0}
+.q .num{font-family:var(--f-head); color:var(--acc); font-size:.95rem}
+.q .who{font-size:.8rem; color:var(--mut)}
+.q .now{font-size:.95rem; border-left:3px solid var(--line); padding-left:10px}
+.opts{display:flex; flex-direction:column; gap:8px; border:0; margin:0; padding:0; min-width:0}
+.opt{display:block; position:relative}
+.opt input{position:absolute; opacity:0; inset:0; width:100%; height:100%; margin:0; cursor:pointer}
+.opt .box{display:flex; gap:10px; align-items:flex-start; border:2px solid var(--line); border-radius:10px; padding:12px; min-height:52px; background:var(--bg)}
+.opt .k{flex:none; width:1.9rem; height:1.9rem; border-radius:50%; border:2px solid var(--mut); display:grid; place-items:center; font-weight:700; font-size:.9rem; margin-top:2px}
+.opt .t{min-width:0; font-size:.98rem; line-height:1.7}
+.opt input:checked + .box{background:var(--sel); border-color:var(--acc)}
+.opt input:checked + .box .k{background:var(--acc); border-color:var(--acc); color:var(--on-acc)}
+.opt input:focus-visible + .box{outline:3px solid var(--acc); outline-offset:2px}
+.rec{display:inline-block; font-size:.72rem; font-weight:700; color:var(--star); background:var(--star-bg); border-radius:99px; padding:0 8px; margin-right:6px; line-height:1.7; vertical-align:1px}
+label.note{display:flex; flex-direction:column; gap:4px; font-size:.85rem; color:var(--mut)}
+textarea{width:100%; min-height:3.6rem; font-family:inherit; font-size:16px; line-height:1.6; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px 10px; resize:vertical}
+textarea:focus-visible{outline:3px solid var(--acc); outline-offset:1px}
+details{background:var(--bg); border:1px dashed var(--line); border-radius:8px; padding:8px 12px}
+summary{cursor:pointer; font-weight:700; color:var(--acc); min-height:32px}
+details ul{margin:8px 0 2px; padding-left:1.2em; font-size:.92rem}
+details li{margin-bottom:6px}
+/* 下の固定バー */
+.bar{
+  position:sticky; bottom:0; z-index:5; background:var(--card); border-top:1px solid var(--line);
+  margin-inline:calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  padding:10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.bar-in{max-width:40rem; margin:0 auto; display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap}
+.bar .cnt{font-weight:700; font-variant-numeric:tabular-nums}
+.bar .st{font-size:.78rem; color:var(--mut); display:block; line-height:1.4}
+button.copy{font:inherit; font-weight:700; background:var(--acc); color:var(--on-acc); border:0; border-radius:10px; padding:10px 16px; min-height:48px; cursor:pointer}
+button.copy:focus-visible{outline:3px solid var(--fg); outline-offset:2px}
+#copybox{display:none}
+#copybox.show{display:block; margin-top:8px; min-height:9rem}
+@media (max-width:380px){ body{font-size:16px} .scores{gap:4px} }
+@media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto !important} }
+</style>
+
+<div class="wrap">
+
+<header class="sec">
+  <div class="eyebrow">やさしいナンプレ ・ 次のアップデートの相談</div>
+  <h1>難しくせずに、もっと楽しく</h1>
+  <p class="lead">お友だちが世界遺産めぐり(300面)を終えたので、次の楽しみを足す相談です。いちばん下の質問に、タップで答えてください。答えは自動で保存されます。アプリはまだ何も変えていません。</p>
+</header>
+
+<section class="sec" aria-labelledby="h-one">
+  <h2 id="h-one">ひとことで</h2>
+  <p>ナンプレの解き方はそのままで、<b>①宝さがしマスで「たね」を拾う → ②庭に植えると生きものが遊びに来る → ③季節のかざりを立体に</b>、の3つをつなげるのがおすすめです。</p>
+  <p class="small">⚠ 次の「節分」イベントは <b>1月16日</b> に始まりますが、まだ絵がありません。間に合わせるなら、節分から作り始めます。</p>
+</section>
+
+<section class="sec" aria-labelledby="h-good">
+  <h2 id="h-good">今のアプリで、変えない所</h2>
+  <ul class="list">
+    <li><b>むずかしさ</b><span class="small">今のレベルのまま。お友だちの「今くらいがちょうどいい」を守ります</span></li>
+    <li><b>1面クリアで必ず1つ進む</b><span class="small">運にたよらない。くじや「毎日やらないと消える」は入れません</span></li>
+    <li><b>旅の絵はがき・花うらない・季節のイベント</b><span class="small">今あるものは、全部そのまま残します</span></li>
+  </ul>
+</section>
+
+<section class="sec" aria-labelledby="h-worry">
+  <h2 id="h-worry">気をつけること</h2>
+  <ul class="list">
+    <li><b>1. ボタンが増えて分かりにくくなる</b><span class="to">→ 表に出すのは「庭」と「季節」の2つだけにまとめる</span></li>
+    <li><b>2. 立体にすると重くなる</b><span class="to">→ 質問8</span></li>
+    <li><b>3. マスに色がつくと数字が見にくくなる</b><span class="small">ぬりえナンプレの場合</span><span class="to">→ 質問2</span></li>
+  </ul>
+</section>
+
+<section class="decided" aria-labelledby="h-done">
+  <h3 id="h-done">もう決まっていること</h3>
+  <ol>
+    <li>むずかしくしない</li>
+    <li>くじ・「毎日やらないと消える」しくみは入れない</li>
+    <li>作ったものは、公開の前にノブさんに見せる</li>
+    <li>iPhone・Android で開けるか、毎回確かめる</li>
+  </ol>
+</section>
+
+<section class="sec" aria-labelledby="h-q">
+  <h2 id="h-q">ノブさんに決めてほしいこと</h2>
+  <p class="small"><span class="rec">おすすめ</span>は私のおすすめです。迷ったら「あとで決める」でも大丈夫です。ひとこと欄は音声入力でも書けます。</p>
+  <div id="qs" class="sec"></div>
+</section>
+
+<section class="sec" aria-labelledby="h-later">
+  <h2 id="h-later">まだ決めなくていいこと</h2>
+  <ul class="list">
+    <li>ひなまつりのあとの季節(こいのぼり・七夕・お月見だんご など)</li>
+    <li>庭に来る生きものを何種類にするか</li>
+    <li>星座のお話の中身</li>
+  </ul>
+  <p>答え終わったら、チャットで「答えたよ」と送ってください。私が答えを読んで、作り始めます。</p>
+</section>
+
+</div>
+
+<div class="bar">
+  <div class="bar-in">
+    <div><span class="cnt" id="cnt">答えた 0 / 9</span><span class="st" id="st" aria-live="polite">準備中…</span></div>
+    <button type="button" class="copy" id="copybtn">答えをコピー</button>
+  </div>
+  <div class="bar-in"><textarea id="copybox" readonly aria-label="答えの文章（選んでコピーしてください）"></textarea></div>
+</div>
+
+<script>
+(function(){
+  var Q = [
+    {id:"q1", t:"宝さがしマス", who:"ナンプレの中に足すもの",
+     now:"1面のうち1〜3マスに、光る「たね」や「宝」がかくれています。そのマスを正しく埋めると拾えます。解き方は何も変わりません。",
+     o:[
+      {k:"A", rec:1, t:"入れる。拾った「たね」は庭に植えられる。"},
+      {k:"B", t:"入れない。"}]},
+    {id:"q2", t:"ぬりえナンプレ", who:"ナンプレの中に足すもの",
+     now:"マスを埋めるたびに、そのマスに色がつき、全部埋まると81マスの小さなドット絵(動物・花など)ができあがります。完成した絵は図鑑に入ります。ただ、毎回だと数字が少し見にくくなります。",
+     o:[
+      {k:"A", t:"毎回、ぬりえにする。"},
+      {k:"B", rec:1, t:"ときどき(10面に1回くらい)の、おまけの面にする。"},
+      {k:"C", t:"入れない。"}]},
+    {id:"q3", t:"ときどき「ふしぎな面」", who:"ナンプレの中に足すもの",
+     now:"ルールが1つ増えた面です。「色のついたマスには偶数が入る」面はヒントが増えるので、むしろやさしくなります。「ななめの線にも1〜9」の面は、変化がついて楽しい面です。形がいびつな面(ジグソー)は難しくなるので入れません。",
+     o:[
+      {k:"A", rec:1, t:"10面に1回くらい、自動で出てくる。"},
+      {k:"B", t:"遊びたい人だけ、ボタンで選べるようにする。"},
+      {k:"C", t:"入れない。"}]},
+    {id:"q4", t:"世界遺産の次の章", who:"新しいごほうび",
+     now:"300面のあとに続く、次の旅です。今は「つぎの旅 じゅんび中」になっています。",
+     o:[
+      {k:"A", rec:1, t:"星座めぐり。1面ごとに夜空の星が1つ光り、星座がつながると、そのお話がひとことで出る(88星座)。プログラムで描くので軽い。"},
+      {k:"B", t:"ドット絵の図鑑(ぬりえナンプレで完成した絵を集める)。"},
+      {k:"C", t:"ほかの案にする(ひとこと欄に書いてください)。"}]},
+    {id:"q5", t:"なかまの庭", who:"今の庭を活かす",
+     now:"今は、1面クリアごとに絵文字が1つ庭にばらまかれるだけです。",
+     o:[
+      {k:"A", rec:1, t:"全部やる。①ななめ上から見た立体ふうの家・木・池に描きなおす ②置いたものによって鳥や動物が遊びに来て図鑑に残る ③本物の季節に合わせて雪・桜・紅葉に着がえる。"},
+      {k:"B", t:"②の生きもの図鑑だけ足す。見た目は今のまま。"},
+      {k:"C", t:"今のまま。"}]},
+    {id:"q6", t:"節分のかざり(1月16日〜2月3日)", who:"季節のイベント",
+     now:"今は絵がなく、豆の絵文字を並べるだけの予定になっています。",
+     o:[
+      {k:"A", rec:1, t:"1面クリアごとに豆を投げ、鬼が少しずつ逃げていく。最後に福の神が来る。鬼は、こわくない、かわいい鬼にする。"},
+      {k:"B", t:"今のしくみのまま(豆を並べる)。絵だけ作る。"}]},
+    {id:"q7", t:"ひなまつりのかざり(2月4日〜3月3日)", who:"季節のイベント",
+     now:"立体のかざりに、いちばん向いているイベントです。",
+     o:[
+      {k:"A", rec:1, t:"立体のひな壇に、1面クリアごとに人形を1体ずつ並べていく(15人と道具)。指で、くるっと回して見られる。"},
+      {k:"B", t:"平らな絵に、かざりを置いていく(今のクリスマス・お正月と同じしくみ)。"}]},
+    {id:"q8", t:"立体の重さ", who:"しくみ",
+     now:"立体の部品を足すと、ふつうはアプリが重くなります。",
+     o:[
+      {k:"A", rec:1, t:"かざりの画面を開いたときだけ読みこむ。古いスマホでは、平らな絵に切りかえる。ふだんのナンプレは重くならない。"},
+      {k:"B", t:"立体は使わない。全部、平らな絵にする。"}]},
+    {id:"q9", t:"作る順番", who:"進め方",
+     now:"全部を一度に出すと分かりにくいので、少しずつ出していきます。",
+     o:[
+      {k:"A", rec:1, t:"①節分(1月16日に間に合わせる) → ②宝さがしマスと庭 → ③ひなまつり → ④次の章。"},
+      {k:"B", t:"庭と宝さがしマスを先に。節分は今のしくみのままで間に合わせる。"},
+      {k:"C", t:"ほかの順番(ひとこと欄に書いてください)。"}]}
+  ];
+  var N = Q.length;
+  var state = {};
+  var byId = {};
+  Q.forEach(function(q){ state[q.id] = {c:"", n:""}; byId[q.id] = q; });
+
+  function el(id){ return document.getElementById(id); }
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+  /* 質問を書き出す */
+  var html = "";
+  Q.forEach(function(q, i){
+    html += '<section class="q" aria-labelledby="'+q.id+'-h">'
+      + '<div><span class="num">質問 '+(i+1)+'</span> <span class="who">／ '+esc(q.who)+'</span></div>'
+      + '<h3 id="'+q.id+'-h">'+esc(q.t)+'</h3>'
+      + '<p class="now">'+esc(q.now)+'</p>'
+      + '<fieldset class="opts" aria-labelledby="'+q.id+'-h">';
+    q.o.forEach(function(o){
+      html += '<label class="opt"><input type="radio" id="'+q.id+'-'+o.k+'" name="'+q.id+'" value="'+o.k+'">'
+        + '<span class="box"><span class="k">'+o.k+'</span><span class="t">'
+        + (o.rec ? '<span class="rec">おすすめ</span>' : '')+esc(o.t)+'</span></span></label>';
+    });
+    html += '<label class="opt"><input type="radio" id="'+q.id+'-later" name="'+q.id+'" value="later">'
+      + '<span class="box"><span class="k">…</span><span class="t">あとで決める</span></span></label>'
+      + '</fieldset>'
+      + (q.extra || "")
+      + '<label class="note" for="'+q.id+'-n">ひとこと（なくても大丈夫です）'
+      + '<textarea id="'+q.id+'-n" rows="2" placeholder="気づいたこと、直したい言い方など"></textarea></label>'
+      + '</section>';
+  });
+  el("qs").innerHTML = html;
+
+  /* 表示を state にそろえる */
+  function paint(){
+    Q.forEach(function(q){
+      var s = state[q.id];
+      var ids = q.o.map(function(o){return o.k;}).concat(["later"]);
+      ids.forEach(function(k){
+        var r = el(q.id+"-"+k);
+        if(r) r.checked = (s.c === k);
+      });
+      var ta = el(q.id+"-n");
+      if(ta && ta.value !== s.n) ta.value = s.n;
+    });
+    count();
+  }
+  function count(){
+    var n = 0;
+    Q.forEach(function(q){ if(state[q.id].c) n++; });
+    el("cnt").textContent = "答えた " + n + " / " + N;
+  }
+  function setStatus(t){ el("st").textContent = t; }
+
+  /* 保存 */
+  var ref = null, saving = false, again = false, timer = null, pending = false;
+  function snapshotState(){ return JSON.parse(JSON.stringify(state)); }
+  function schedule(){
+    pending = true;
+    setStatus(ref ? "保存しています…" : "この画面では保存できません。「答えをコピー」で送ってください");
+    clearTimeout(timer);
+    timer = setTimeout(flush, 700);
+  }
+  function flush(){
+    if(!ref){ pending = false; return; }
+    if(saving){ again = true; return; }
+    saving = true;
+    ref.set({answers: snapshotState(), updatedAt: new Date().toISOString()}).then(function(){
+      saving = false;
+      if(again){ again = false; flush(); }
+      else { pending = false; setStatus("保存しました"); }
+    }, function(){
+      saving = false; pending = false;
+      setStatus("保存できませんでした。「答えをコピー」で送ってください");
+    });
+  }
+
+  el("qs").addEventListener("change", function(e){
+    var t = e.target;
+    if(t && t.type === "radio" && state[t.name]){ state[t.name].c = t.value; count(); schedule(); }
+  });
+  el("qs").addEventListener("input", function(e){
+    var t = e.target;
+    if(t && t.tagName === "TEXTAREA"){
+      var id = t.id.replace(/-n$/, "");
+      if(state[id]){ state[id].n = t.value; schedule(); }
+    }
+  });
+
+  /* コピー */
+  function buildText(){
+    var out = ["【ナンプレ 次のアップデート ノブさんの答え】"];
+    Q.forEach(function(q, i){
+      var s = state[q.id], label = "（未回答）";
+      if(s.c === "later") label = "あとで決める";
+      else if(s.c){
+        q.o.forEach(function(o){ if(o.k === s.c) label = o.k + " " + o.t.split("。")[0]; });
+      }
+      out.push((i+1) + ". " + q.t + "：" + label + (s.n ? "\n   ひとこと：" + s.n : ""));
+    });
+    return out.join("\n");
+  }
+  el("copybtn").addEventListener("click", function(){
+    var text = buildText(), box = el("copybox");
+    function fallback(){
+      box.value = text; box.className = "show"; box.focus(); box.select();
+      setStatus("下の文を選んでコピーしてください");
+    }
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){ setStatus("コピーしました"); }, fallback);
+      } else { fallback(); }
+    } catch(e){ fallback(); }
+  });
+
+  /* 保存先につなぐ（つながらなくてもページは使える） */
+  var loadTimer = setTimeout(function(){
+    if(ref) setStatus("保存先につながるのを待っています…");
+  }, 10000);
+  setStatus("準備中…");
+  try{
+    if(window.claude && window.claude.use){
+      window.claude.use("db").then(function(db){
+        if(!db){ setStatus("この画面では保存できません。「答えをコピー」で送ってください"); return; }
+        ref = db.doc("answers/main");
+        setStatus("保存の準備ができました");
+        ref.onSnapshot(function(snap){
+          if(!snap.metadata.fromCache){ clearTimeout(loadTimer); }
+          if(snap.metadata.hasPendingWrites || pending || saving) return;
+          if(!snap.exists) return;
+          var d = snap.data(), a = d && d.answers;
+          if(!a) return;
+          var ae = document.activeElement;
+          if(ae && ae.tagName === "TEXTAREA") return;
+          Q.forEach(function(q){
+            var v = a[q.id];
+            if(v && typeof v === "object"){
+              state[q.id] = {c: typeof v.c === "string" ? v.c : "", n: typeof v.n === "string" ? v.n : ""};
+            }
+          });
+          paint();
+          setStatus("前の答えを読みこみました");
+        }, function(){ setStatus("保存先を読めませんでした。「答えをコピー」で送ってください"); });
+      }, function(){ setStatus("この画面では保存できません。「答えをコピー」で送ってください"); });
+    } else {
+      setStatus("この画面では保存できません。「答えをコピー」で送ってください");
+    }
+  } catch(e){
+    setStatus("この画面では保存できません。「答えをコピー」で送ってください");
+  }
+  count();
+})();
+</script>
