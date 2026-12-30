@@ -26,6 +26,7 @@ with sync_playwright() as p:
     pg.goto(url); pg.wait_for_timeout(400)
     check(pg.inner_text('#goMain') == 'はじめる', 'はじめての人には「はじめる」')
     pg.tap('#btnGo'); pg.wait_for_timeout(300)
+    if pg.is_visible('#soundAsk'): pg.tap('#saOff'); pg.wait_for_timeout(300)   # はじめての「音を 出しますか?」
     check(pg.is_visible('#board'), 'ボタン1つで 盤が出る')
     for stage in (1, 2):
         n = 0
