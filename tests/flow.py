@@ -37,6 +37,7 @@ with sync_playwright() as p:
             pg.tap(f'.c[data-i="{i}"]')
             if n == 2:   # 1回だけ わざと まちがえる
                 wrong = right % 9 + 1
+                while wrong == right or pg.evaluate(f"() => cur.board.filter(function (x) {{ return x === {wrong}; }}).length") >= 9: wrong = wrong % 9 + 1   # 9こ 入った数字は 打てない(12-10)ので 外す
                 pg.tap(f'.num[data-d="{wrong}"]')
                 check(pg.evaluate(f"() => cur.board[{i}]") == 0, 'まちがいは 入らない')
                 check('bad' in pg.get_attribute(f'.c[data-i="{i}"]', 'class'), 'まちがいは 赤く出る')

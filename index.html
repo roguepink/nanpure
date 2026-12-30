@@ -617,12 +617,23 @@
    - 進みぐあいは この端末の中だけに 保存(登録なし・送信なし)
    - 同じ面は 二度と出ない(ステージ番号ごとに ちがう問題。念のため 一度出た面の印を 覚えて、ぶつかったら 作りなおす) */
 var SAVE_KEY = 'nanpure-v1';
+/* 庭の部品(niwa2.js)が 電波の具合などで 読めなかったときの 代わり。
+   ゲーム・クリアの保存は ふつうに動き、庭は 前の形のまま 見える(たね・植えた物・図鑑は 消さずに そのまま 残す) */
+if (typeof Niwa2 === 'undefined') window.Niwa2 = { stub: true, GROW: 3, SEASON_NAME: { natsu: '' }, V: [],
+  season: function () { return 'natsu'; }, seedOf: function () { return null; }, growth: function () { return 0; },
+  plantAll: function () { return []; }, justGrown: function () { return []; }, byKey: function () { return null; },
+  inSeason: function () { return false; }, counts: function () { return {}; }, visit: function () { return []; },
+  here: function () { return []; }, look: function () { return ''; } };
 var FRIENDS = ['🐶', '🐰', '🐻', '🐼', '🐨', '🐹', '🦊', '🐸', '🐧', '🐥', '🐷', '🐮', '🐵', '🦁', '🐯', '🐿️', '🦔', '🦉', '🐢', '🐳',
   '🐬', '🐙', '🦀', '🐠', '🦋', '🐞', '🐝', '🦄', '🐘', '🦒', '🦘', '🦩', '🦜', '🐑', '🐴', '🐓', '🦦', '🦥', '🐊', '🐉'];
 var FRIEND_EVERY = 3;                                  // 3面 クリアするごとに、なかまが 1人ふえる
 var PRAISE = ['いいね!', 'そのちょうし!', 'すごい!', 'ぴったり!', 'にゃいす!', 'じょうず!', 'さすが!', 'ばっちり!'];
 var OOPS = ['おしい! ほかの数字かも', 'だいじょうぶ、もういちど!', 'あれれ? ちがうみたい', 'うーん、ちがうみたい'];
 
+var SAVE_GEN = 'niwa2';   // 写しを とりなおす しるし(大きく 変えた版で 変える)
+var BAK_KEY = SAVE_KEY + '-bak';
+saveGuard();              // 読みこむ前に、今までの 保存の 写しを とる
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}   // 端末に「消さないで」と おねがい
 var S = load();
 // 前の版から つづける人の しるし(何枚目から つづくか)を、すぐ 保存しておく(ひらきなおしても かわらないように)
 try { (function () { var d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (d && !d.tabiBase && S.tabiBase) { d.tabiBase = S.tabiBase; localStorage.setItem(SAVE_KEY, JSON.stringify(d)); } })(); } catch (e) {}
@@ -632,6 +643,18 @@ var memo = false;            // メモ書きモード
 var badCell = -1, badTimer = 0, hintUnit = -1, hintTimer = 0, idleTimer = 0, lastTick = 0;
 var $ = function (id) { return document.getElementById(id); };
 
+/* 保存の 守り
+   - 新しい版を はじめて 開いたとき、それまでの 保存を そのまま 写しておく(nanpure-v1-bak。もしものときは これで もどせる)
+   - 保存が こわれて 読めなかったら、上書きする前に 別の名前で 残しておく(nanpure-v1-broken)
+   - 端末の すきまが 足りなくて 保存できないときは、写しを 消して もう一度 保存する(遊んだ分を 先に 守る) */
+function saveGuard() {
+  try {
+    var raw = localStorage.getItem(SAVE_KEY); if (!raw) return;
+    try { JSON.parse(raw); } catch (e) { if (!localStorage.getItem(SAVE_KEY + '-broken')) localStorage.setItem(SAVE_KEY + '-broken', raw); return; }
+    var b = null; try { b = JSON.parse(localStorage.getItem(BAK_KEY) || 'null'); } catch (e) {}
+    if (!b || b.gen !== SAVE_GEN) localStorage.setItem(BAK_KEY, JSON.stringify({ gen: SAVE_GEN, at: Date.now(), data: raw }));
+  } catch (e) {}
+}
 function load() {
   var d = null;
   try { d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) {}
@@ -645,7 +668,9 @@ function load() {
 }
 function save() {
   S.cur = cur;
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {}
+  var txt = JSON.stringify(S);
+  try { localStorage.setItem(SAVE_KEY, txt); }
+  catch (e) { try { localStorage.removeItem(BAK_KEY); localStorage.setItem(SAVE_KEY, txt); } catch (e2) {} }
 }
 function clearedCount() { return Object.keys(S.cleared).length; }
 /* 旅の すすみ(絵はがきの 数)。前の版から つづけている人は「その時の 枚数 + そのあと クリアした 面の数」 */
@@ -964,10 +989,12 @@ function finish() {
   var before = friendsOwned(), nBefore = clearedCount(), firstClear = !S.cleared[cur.stage];
   S.cleared[cur.stage] = Math.max(S.cleared[cur.stage] || 0, stars);
   S.unlocked = Math.max(S.unlocked, cur.stage + 1);
+  save();   // クリアは いちばん先に 保存(このあとの おまけで 何か起きても、クリアは 消えない)
   var after = friendsOwned(), nAfter = clearedCount();
-  var gifts = firstClear ? collectGifts(nBefore, nAfter) : null;
-  var hanaGift = hanaDaily();
-  var niwaGift = niwaClear(cur.trGot || 0, nAfter);
+  var gifts = null, hanaGift = null, niwaGift = { tane: 0, grown: [], vis: [] };
+  try { gifts = firstClear ? collectGifts(nBefore, nAfter) : null; } catch (e) {}
+  try { hanaGift = hanaDaily(); } catch (e) {}
+  try { niwaGift = niwaClear(cur.trGot || 0, nAfter); } catch (e) {}
   save();
   sel = -1; render();
   wave(Array.from({ length: 81 }, function (_, k) { return k; }), 40);
@@ -1329,6 +1356,7 @@ function plantPos(i, zi, hasu) {
 }
 /* 植えた たね。fresh = この番号から あとは 植えたばかり(ぽんと 出る) */
 function plantsHtml(n, fresh) {
+  if (Niwa2.stub) return '';
   var h = '';
   (S.plants || []).forEach(function (p, j) {
     var o = Niwa2.seedOf(p.i), st = Niwa2.growth(p, n), pos = plantPos(p.i, o.s.z, o.s.k === 'hasu' && st === 2), k = depthK(pos[1]);
@@ -1370,13 +1398,14 @@ function zukanHtml(se, c) {
 }
 /* 新しい庭に なって はじめて 開いたとき: おためしの たね3こ + いま 来られる 生きものを ぜんぶ 図鑑に(今までの分も そろえる) */
 function niwaMigrate(n, lay) {
-  if (S.niwa2) return 0;
+  if (S.niwa2 || Niwa2.stub) return 0;
   S.niwa2 = 1; S.tane = (S.tane || 0) + 3; S.taneAll = (S.taneAll || 0) + 3;
   var c = Niwa2.counts(S, n, niwaZoneCounts(lay), lay.some(function (o) { return o.it === '🪷'; }));
   var got = Niwa2.visit(S, c, Niwa2.season(), 0).length; save();
   return got || -1;
 }
 function plantNow() {
+  if (Niwa2.stub) return;
   var n = clearedCount(), from = S.plants.length, got = Niwa2.plantAll(S, n);
   if (!got.length) return;
   save(); sound('line');
@@ -1392,7 +1421,7 @@ function renderNiwa() {
   var n = clearedCount(), own = friendsOwned(), lay = niwaLayout(n), html = '', i;
   html += '<div class="lead2">1面 クリアするごとに、花や家が1つ。<br>' + FRIEND_EVERY + '面ごとに なかまが 遊びにくるよ</div>';
   var se = Niwa2.season(), mig = niwaMigrate(n, lay), zc = niwaZoneCounts(lay);
-  html += '<div class="niwa-top"><span class="pill" style="cursor:default">いまの 庭: <b>' + Niwa2.SEASON_NAME[se] + '</b></span>' +
+  if (!Niwa2.stub) html += '<div class="niwa-top"><span class="pill" style="cursor:default">いまの 庭: <b>' + Niwa2.SEASON_NAME[se] + '</b></span>' +
     (S.tane ? '<button class="pill tane-btn" type="button" id="btnPlant">🌰 たね ' + S.tane + 'こ を 植える</button>' : '<span class="pill" style="cursor:default">🌰 たねは 光る マスで ひろえるよ</span>') + '</div>';
   if (mig) html += '<div class="gift" style="margin:0 0 8px"><span class="gi2">🎁</span><span><b>庭が 新しく なったよ!</b><br>おためしの たねを 3こ どうぞ。' + (mig > 0 ? '生きものも ' + mig + 'しゅるい 遊びに来ているよ' : '庭に 物が ふえると 生きものが 遊びに来るよ') + '</span></div>';
   html += '<div class="niwa-hint">👆 指で うごかすと、庭が ひろがるよ。なかまや 生きものを タップしてみてね</div>';
@@ -1420,7 +1449,7 @@ function renderNiwa() {
   html += '<div class="note2">なかま ' + (own + 1) + 'ひき ・ 花や家 ' + Math.min(n, Rewards.MAXG) + 'こ<br>' +
     (own < FRIENDS.length ? 'あと ' + left + '面で、あたらしい なかまが くるよ' : 'なかまは みんな あつまったよ!') +
     (S.plants.length ? '<br>植えた たね ' + S.plants.length + 'こ(育つまで ' + Niwa2.GROW + '面)' : '') + '</div>';
-  html += zukanHtml(se, Niwa2.counts(S, n, zc, lay.some(function (o) { return o.it === '🪷'; })));
+  if (!Niwa2.stub) html += zukanHtml(se, Niwa2.counts(S, n, zc, lay.some(function (o) { return o.it === '🪷'; })));
   $('niwaBody').innerHTML = html;
   var bp = $('btnPlant'); if (bp) bp.onclick = function () { plantNow(); };
   var wrap = $('niwaWrap'), newest = lay.length > S.niwaSeen && lay.length ? lay[lay.length - 1] : null;
