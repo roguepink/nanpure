@@ -1561,7 +1561,7 @@ function renderEvent() {
       html += '<button class="big" type="button" data-photo="ev:' + ev.id + '" style="margin:14px auto 0">🖼️ カードを 見る・送る</button>';
     } else {
       var fresh = ev.kind === 'mame' && !done && pts > (S.ev.seen || 0) && pts > 0;   // 前に 見たときより 豆が ふえていたら 投げる
-      html += sceneHtml(ev, pts, done, fresh); S.ev.seen = pts; if (fresh) save();
+      html += sceneHtml(ev, pts, done, fresh); if (ev.kind === 'mame' && S.ev.seen !== pts) { S.ev.seen = pts; save(); }   // 節分の ときだけ 保存に さわる
       if (done && hasCard(ev) && ca) html += '<button class="big" type="button" data-pick="' + ev.id + '" style="margin:14px auto 0">🎴 キラキラカードを えらぶ</button>';
       else if (done) html += '<button class="big" type="button" data-photo="ev:' + ev.id + '" style="margin:14px auto 0">🖼️ 記念カードを 見る</button>';
     }
