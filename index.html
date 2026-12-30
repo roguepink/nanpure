@@ -252,6 +252,27 @@
   .scene .fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 210px; line-height: 1; }
   .scene .orn { position: absolute; transform: translate(-50%, -50%); font-size: clamp(22px, 7vw, 34px); line-height: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
   .scene .orn.new { animation: pop .7s cubic-bezier(.2,1.6,.4,1) both; }
+  /* 節分(kind:'mame'): 猫が 豆を 投げ、鬼が 奥へ 下がる。最後に お多福 */
+  .scene .ch { position: absolute; transform: translate(-50%, -100%) scale(var(--s, 1)); transform-origin: 50% 100%; line-height: 1; }
+  .scene .ch img { position: static; display: block; width: 100%; height: auto; filter: drop-shadow(0 3px 3px rgba(0,0,0,.3)); }
+  .scene .ch .em { display: block; text-align: center; font-size: clamp(60px, 22vw, 110px); }
+  .scene .ch.neko { width: 34%; left: 19%; top: 99%; }
+  .scene .ch.oni { width: 40%; transition: left 1.1s ease-in-out, top 1.1s ease-in-out, transform 1.1s ease-in-out; }
+  .scene .ch.oni.hit > * { animation: shake .45s ease-in-out 2; }
+  .scene .ch.fuku { width: 42%; left: 58%; top: 92%; animation: rise .9s ease-out both; }
+  /* 炒り豆(うす茶の 小さな 丸 3つ)。絵文字の 豆は 赤い いんげん豆に 見えるので 使わない */
+  .scene .mame, .scene .fly { width: clamp(8px, 2.6vw, 12px); height: clamp(7px, 2.2vw, 10px); }
+  .scene .mame, .scene .fly, .scene .mame::before, .scene .mame::after { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3d6 0 18%, #e8bf7a 45%, #b9823d 100%); box-shadow: 0 1px 1px rgba(60,30,0,.45); }
+  .scene .mame::before, .scene .mame::after { content: ''; position: absolute; width: 100%; height: 100%; }
+  .scene .mame::before { left: 85%; top: 35%; } .scene .mame::after { left: 25%; top: 95%; }
+  .scene .mame { position: absolute; transform: translate(-50%, -50%); }
+  .scene .mame.new { animation: pop .7s cubic-bezier(.2,1.6,.4,1) both; animation-delay: .55s; }
+  .scene .fly { position: absolute; left: 26%; top: 70%; transform: translate(-50%, -50%); pointer-events: none; opacity: 0; }
+  .scene .fly.go { animation: mfly .6s ease-in forwards; }
+  @keyframes mfly { 0% { opacity: 1; left: 26%; top: 70%; } 50% { top: calc(var(--ty) - 18%); } 100% { opacity: 1; left: var(--tx); top: var(--ty); } }
+  .scene .shout { position: absolute; left: 50%; top: 6%; transform: translateX(-50%); background: #fff; color: #7a1f12; font-weight: 900; font-size: clamp(16px, 5vw, 22px);
+    padding: 6px 14px; border-radius: 999px; box-shadow: 0 3px 0 rgba(0,0,0,.15); white-space: nowrap; animation: pop .6s ease-out both; }
+  @media (prefers-reduced-motion: reduce) { .scene .ch.oni { transition: none; } .scene .fly { display: none; } }
   .scene .walk { position: absolute; transform: translate(-50%, -50%); font-size: clamp(26px, 8vw, 38px); animation: bob 2.4s ease-in-out infinite; }
   /* なかまの庭(広い庭を 指で うごかして 見る) */
   .niwa-wrap { position: relative; width: 100%; height: min(64vh, 560px); overflow: auto; -webkit-overflow-scrolling: touch; border-radius: 22px; border: 3px solid var(--frame); background: #bfe6a8; overscroll-behavior: contain; }
@@ -1479,7 +1500,38 @@ $('pick').addEventListener('click', function (e) {
 });
 
 /* 季節のイベント */
+/* 節分: 鬼の 位置(t = 0 手前 〜 1 奥の 門) */
+function oniPos(ev, t) { var a = ev.oniPath.near, b = ev.oniPath.far, e = t < 0 ? 0 : t > 1 ? 1 : t;
+  return [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e, a[2] + (b[2] - a[2]) * e]; }
+function chImg(src, emoji, alt) {
+  return '<img src="' + src + '" alt="' + esc(alt) + '" onerror="this.outerHTML=\'<span class=&quot;em&quot;>' + emoji + '</span>\'">';
+}
+function mameScene(ev, pts, done, fresh) {
+  var c = ev.chars, g = ev.goal, html = '<div class="scene" style="background:' + ev.bg + '">';
+  html += '<div class="fallback" style="font-size:90px;align-items:flex-start;padding-top:12%">🏠</div>' + imgTag(ev.base, ev.name);
+  var sp = Rewards.spots(ev), show = done ? g : pts;
+  for (var i = 0; i < show; i++) html += '<span class="mame' + (fresh && i === show - 1 ? ' new' : '') + '" style="left:' + sp[i][0].toFixed(1) + '%;top:' + sp[i][1].toFixed(1) + '%"></span>';
+  if (done) {
+    html += '<div class="ch fuku">' + chImg(c.fuku, '😊', 'お多福') + '</div>';
+    html += '<div class="shout">福は〜 内!</div><div class="stamp">' + esc(ev.short) + ' 完成</div>';
+  } else {
+    var from = oniPos(ev, (fresh ? pts - 1 : pts) / g), to = oniPos(ev, pts / g), far = pts / g >= 0.5;
+    html += '<div class="ch oni" data-to="' + to.join(',') + '" style="left:' + from[0].toFixed(1) + '%;top:' + from[1].toFixed(1) + '%;--s:' + from[2].toFixed(3) + '">' +
+      chImg(far ? c.oni2 : c.oni, '👹', '鬼') + '</div>';
+    if (fresh) html += '<span class="fly" style="--tx:' + to[0].toFixed(1) + '%;--ty:' + (to[1] - 20 * to[2]).toFixed(1) + '%"></span><div class="shout">鬼は〜 外!</div>';
+  }
+  html += '<div class="ch neko">' + chImg(c.neko, '🐱', '豆を まく 猫') + '</div>';
+  return html + '</div>';
+}
+/* 豆が とんで 当たったら、鬼が 1歩 奥へ */
+function playMame(root) {
+  var f = root.querySelector('.scene .fly'), o = root.querySelector('.scene .ch.oni'); if (!f || !o) return;
+  setTimeout(function () { f.classList.add('go'); sound('tap'); }, 250);
+  setTimeout(function () { o.classList.add('hit'); var t = o.getAttribute('data-to').split(',');
+    o.style.left = t[0] + '%'; o.style.top = t[1] + '%'; o.style.setProperty('--s', t[2]); f.style.display = 'none'; }, 850);
+}
 function sceneHtml(ev, pts, done, fresh) {
+  if (ev.kind === 'mame') return mameScene(ev, pts, done, fresh);
   var html = '<div class="scene" style="background:' + ev.bg + '">';
   if (done && ev.done) html += '<div class="fallback">' + ev.icon + '</div>' + imgTag(ev.done, ev.name) + '<div class="stamp">' + esc(ev.short) + ' 完成</div>';
   else {
@@ -1508,7 +1560,8 @@ function renderEvent() {
       html += '<button type="button" class="evc" data-photo="ev:' + ev.id + '" style="border:0;padding:0;width:100%;background:none">' + cardImg(ev.id, ca.card, ca.at) + '</button>';
       html += '<button class="big" type="button" data-photo="ev:' + ev.id + '" style="margin:14px auto 0">🖼️ カードを 見る・送る</button>';
     } else {
-      html += sceneHtml(ev, pts, done, false);
+      var fresh = ev.kind === 'mame' && !done && pts > (S.ev.seen || 0) && pts > 0;   // 前に 見たときより 豆が ふえていたら 投げる
+      html += sceneHtml(ev, pts, done, fresh); S.ev.seen = pts; if (fresh) save();
       if (done && hasCard(ev) && ca) html += '<button class="big" type="button" data-pick="' + ev.id + '" style="margin:14px auto 0">🎴 キラキラカードを えらぶ</button>';
       else if (done) html += '<button class="big" type="button" data-photo="ev:' + ev.id + '" style="margin:14px auto 0">🖼️ 記念カードを 見る</button>';
     }
@@ -1523,6 +1576,7 @@ function renderEvent() {
   }
   $('evBody').innerHTML = html;
   fillCards($('evBody'));
+  playMame($('evBody'));
 }
 
 /* なかまの庭 */

@@ -6,7 +6,7 @@
 var Bgm = (function () {
   // 組: home(はじめ・ステージ)/ play(あそぶ)/ niwa(庭・花)/ tabi(絵はがき)/ event(季節)
   var LIST = {
-    home: ['whisker-puzzle'],
+    home: ['whisker-puzzle', 'kitty-count'],
     play: ['gentle-puzzle', 'quiet-focus', 'gentle-numbers', 'morning-sudoku', 'music-box-puzzle', 'sunny-numbers'],
     niwa: ['garden-blooms', 'spring-garden'],
     tabi: ['postcard-memories'],

@@ -67,9 +67,13 @@ var Rewards = (function () {
       base: 'img/event/shogatsu-base.jpg', done: 'img/event/shogatsu-done.jpg', unit: 'おかざり', bg: '#b3322b',
       items: ['🍊', '🎍', '🌸', '🧧', '🪁', '🎴', '🍡', '🐟', '🎋', '🐑'], topItem: '🌅',
       area: { x0: 20, x1: 80, y0: 60, y1: 88, top: [50, 66] } },
+    /* 2026-12-30 ノブさん: 豆を投げるたびに 鬼が 少しずつ 逃げていき、最後に 福の神(お多福)が 来る。鬼は かわいく。
+       kind:'mame' は index.html の mameScene で 描く(鬼の 位置は 進みぐあいで 奥へ)。豆は 地面に ちらばる */
     { id: 'setsubun2027', name: '節分の 豆まき', short: '節分', icon: '👹', start: '2027-01-16', end: '2027-02-03', goal: 15,
-      base: '', done: '', unit: '豆', bg: '#7a4b1e', items: ['🫘', '🫘', '🫘', '🌰', '🍀'], topItem: '😊',
-      area: { x0: 15, x1: 85, y0: 45, y1: 90, top: [50, 30] }, scene: '👹' },
+      base: 'img/event/setsubun-base.jpg', done: 'img/event/setsubun-done.jpg', unit: '豆', bg: '#7a4b1e', items: ['🫘'], topItem: '🫘',
+      area: { x0: 30, x1: 92, y0: 70, y1: 94, top: [62, 84] }, scene: '👹', kind: 'mame',
+      chars: { neko: 'img/event/setsubun-neko.png', oni: 'img/event/setsubun-oni1.png', oni2: 'img/event/setsubun-oni2.png', fuku: 'img/event/setsubun-fuku.png' },
+      oniPath: { near: [60, 90, 1], far: [76, 50, 0.4] } },
     { id: 'hina2027', name: 'ひなまつり', short: 'ひなまつり', icon: '🎎', start: '2027-02-04', end: '2027-03-03', goal: 20,
       base: '', done: '', unit: 'かざり', bg: '#c94f7c', items: ['🌸', '🍡', '🏮', '🍑', '🌼', '🍬'], topItem: '🎎',
       area: { x0: 15, x1: 85, y0: 45, y1: 90, top: [50, 30] }, scene: '🎎' }
@@ -94,7 +98,7 @@ var Rewards = (function () {
     if (prev && !S.ev.done[prev.id]) carried = Math.min(S.ev.pts || 0, ev.goal - 1);
     else if (!prev && S.ev.pts) carried = Math.min(S.ev.pts, ev.goal - 1);
     S.ev.from = prev && !S.ev.done[prev.id] && carried ? prev.short : '';
-    S.ev.id = ev.id; S.ev.pts = carried; S.ev.carried = carried;
+    S.ev.id = ev.id; S.ev.pts = carried; S.ev.carried = carried; S.ev.seen = carried;
     return { ev: ev, carriedNow: carried > 0 };
   }
   /* 1面クリアしたとき */
