@@ -576,6 +576,10 @@
     box-shadow: inset 0 0 0 2.5px rgba(226,58,108,.25), 0 5px 0 #f1c4d1, 0 12px 18px -12px rgba(226,58,108,.5); }
   .num.erase::before { display: none; }
 
+  .board .c.bt:not(.rel):not(.same):not(.sel):not(.hintu):not(.bad) { background: #fff6e4; }
+  .talk .cat { width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 38px;
+    background: linear-gradient(160deg, #ffe7f0, #ffc6da); box-shadow: inset 0 3px 0 rgba(255,255,255,.7), 0 4px 0 rgba(226,58,108,.3), 0 10px 18px -10px rgba(226,58,108,.6); }
+  @media (max-height: 720px) { .talk .cat { width: 48px; height: 48px; font-size: 31px; } }
   /* 盤は 開いたとき 奥から 立体的に 起き上がる。数字は くるっと まわって 入る */
   #play.on .board { -webkit-animation: boardin .6s cubic-bezier(.2,1.25,.4,1) both; animation: boardin .6s cubic-bezier(.2,1.25,.4,1) both; }
   @-webkit-keyframes boardin { from { -webkit-transform: perspective(900px) rotateX(38deg) translateY(30px) scale(.9); opacity: 0; } to { -webkit-transform: none; opacity: 1; } }
@@ -619,6 +623,11 @@
   .bigmeter i { background: linear-gradient(90deg, var(--yl), var(--pk), var(--gp)); }
   .lead2 b { color: var(--pk2); }
 
+  /* 押すと ぽよんと 跳ねる(12-31)。動くのは 押した 瞬間だけ。軽い 動き(形を のばすだけ) */
+  .boing { -webkit-animation: boing .42s cubic-bezier(.3,1.6,.5,1) both !important; animation: boing .42s cubic-bezier(.3,1.6,.5,1) both !important; }
+  @-webkit-keyframes boing { 0% { -webkit-transform: scale(.9, .86); } 35% { -webkit-transform: scale(1.07, .95); } 65% { -webkit-transform: scale(.98, 1.04); } 100% { -webkit-transform: none; } }
+  @keyframes boing { 0% { transform: scale(.9, .86); } 35% { transform: scale(1.07, .95); } 65% { transform: scale(.98, 1.04); } 100% { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .boing { -webkit-animation: none !important; animation: none !important; } }
   /* ── せまい・低い 画面 ── */
   @media (max-height: 740px) {
     .stage3d { height: 84px; } .cube3d { width: 56px; height: 56px; margin-bottom: 10px; } .cube3d i { font-size: 30px; border-radius: 13px; }
@@ -989,7 +998,7 @@ var cells = [];
   var b = $('board'), i;
   for (i = 0; i < 81; i++) {
     var d = document.createElement('div'), r = Sudoku.ROW[i], c = Sudoku.COL[i];
-    d.className = 'c' + (c === 2 || c === 5 ? ' bx' : '') + (r === 2 || r === 5 ? ' by' : '');
+    d.className = 'c' + (c === 2 || c === 5 ? ' bx' : '') + (r === 2 || r === 5 ? ' by' : '') + ((Math.floor(r / 3) + Math.floor(c / 3)) % 2 ? ' bt' : '');   // bt: 太い線の四角を 1つおきに うすく 色分け(12-31)
     d.setAttribute('role', 'gridcell'); d.setAttribute('data-i', i);
     b.appendChild(d); cells.push(d);
   }
@@ -2055,6 +2064,14 @@ function showRestartConfirm() {
   $('restartNo').onclick = function () { sound('tap'); S.intro = 2; save(); $('intro').classList.remove('on'); renderHome(); };
 }
 
+
+/* 押すと ぽよん(12-31)。ボタン・札・ステージ・絵はがき に 共通 */
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('button, .tile, .hg');
+  if (!b || b.disabled || b.classList.contains('c')) return;
+  b.classList.remove('boing'); void b.offsetWidth; b.classList.add('boing');
+  setTimeout(function () { b.classList.remove('boing'); }, 460);
+}, true);
 /* ── はじめに ── */
 cur = S.cur && S.cur.solution && S.cur.board && S.cur.board.length === 81 ? S.cur : null;
 renderHome();

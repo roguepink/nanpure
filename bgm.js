@@ -7,10 +7,10 @@ var Bgm = (function () {
   // 組: home(はじめ・ステージ)/ play(あそぶ)/ niwa(庭・花)/ tabi(絵はがき)/ event(季節)
   var LIST = {
     home: ['whisker-puzzle'],
-    play: ['gentle-puzzle'],
-    niwa: ['garden-blooms'],
+    play: ['gentle-puzzle', 'quiet-focus', 'gentle-numbers', 'morning-sudoku', 'music-box-puzzle', 'sunny-numbers'],
+    niwa: ['garden-blooms', 'spring-garden'],
     tabi: ['postcard-memories'],
-    event: []
+    event: ['new-year-dawn']
   };
   var SCENE = { home: 'home', map: 'home', play: 'play', niwa: 'niwa', hana: 'niwa', tabi: 'tabi', event: 'event' };
   var VOL = 0.32;        // じゃまに ならない 大きさ
