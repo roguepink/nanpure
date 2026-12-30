@@ -7,10 +7,12 @@ var Bgm = (function () {
   // 組: home(はじめ・ステージ)/ play(あそぶ)/ niwa(庭・花)/ tabi(絵はがき)/ event(季節)
   var LIST = {
     home: ['whisker-puzzle', 'kitty-count'],
-    play: ['gentle-puzzle', 'quiet-focus', 'gentle-numbers', 'morning-sudoku', 'music-box-puzzle', 'sunny-numbers'],
-    niwa: ['garden-blooms', 'spring-garden'],
-    tabi: ['postcard-memories'],
-    event: ['new-year-dawn']
+    play: ['gentle-puzzle', 'quiet-focus', 'gentle-numbers', 'morning-sudoku', 'music-box-puzzle', 'sunny-numbers', 'number-garden'],
+    niwa: ['garden-blooms', 'spring-garden', 'blooming-garden'],
+    tabi: ['postcard-memories', 'postcard-waltz'],
+    event: [],                                   // 季節の 曲が ない ときは あそぶ曲から
+    'ev-shogatsu2027': ['new-year-dawn'],         // 季節の イベントは その季節の 曲だけ(S.ev.id で えらぶ)
+    'ev-setsubun2027': ['bean-festival']
   };
   var SCENE = { home: 'home', map: 'home', play: 'play', niwa: 'niwa', hana: 'niwa', tabi: 'tabi', event: 'event' };
   var VOL = 0.32;        // じゃまに ならない 大きさ
@@ -53,6 +55,7 @@ var Bgm = (function () {
   /* 場面が かわった */
   function scene(id) {
     want = SCENE[id] || 'home';
+    if (want === 'event') { var eid = window.S && S.ev && S.ev.id; if (eid && LIST['ev-' + eid] && LIST['ev-' + eid].length) want = 'ev-' + eid; }
     if (!on || hidden) return;
     if (want === group && a && !a.paused) return;     // 同じ組なら そのまま 流しつづける
     var g = want;

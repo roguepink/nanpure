@@ -13,7 +13,7 @@ dst = D / '_bgm_src' / f'{slug}.mp3'
 if src.exists(): shutil.move(str(src), dst)
 subprocess.run([sys.executable, str(D / 'tools' / 'bgm_make.py'), str(dst), slug], check=True)
 js = (D / 'bgm.js').read_text()
-m = re.search(r"(\n    %s: \[)([^\]]*)\]" % group, js)
+m = re.search(r"(\n    '?%s'?: \[)([^\]]*)\]" % re.escape(group), js)
 items = [x for x in re.findall(r"'([^']+)'", m.group(2))]
 if slug not in items: items.append(slug)
 js = js[:m.start()] + m.group(1) + ', '.join(f"'{x}'" for x in items) + ']' + js[m.end():]
