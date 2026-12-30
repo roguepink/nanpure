@@ -6,13 +6,13 @@
 var Bgm = (function () {
   // 組: home(はじめ・ステージ)/ play(あそぶ)/ niwa(庭・花)/ tabi(絵はがき)/ event(季節)
   var LIST = {
-    home: ['whisker-puzzle', 'kitty-count'],
+    home: ['whisker-puzzle', 'kitty-count', 'whisker-swing'],
     play: ['gentle-puzzle', 'quiet-focus', 'gentle-numbers', 'morning-sudoku', 'music-box-puzzle', 'sunny-numbers', 'number-garden'],
     niwa: ['garden-blooms', 'spring-garden', 'blooming-garden'],
-    tabi: ['postcard-memories', 'postcard-waltz'],
+    tabi: ['postcard-memories', 'postcard-waltz', 'ancient-roads'],
     event: [],                                   // 季節の 曲が ない ときは あそぶ曲から
     'ev-shogatsu2027': ['new-year-dawn'],         // 季節の イベントは その季節の 曲だけ(S.ev.id で えらぶ)
-    'ev-setsubun2027': ['bean-festival']
+    'ev-setsubun2027': ['bean-festival', 'lucky-ogre-hop', 'lucky-ogre-hop-b']
   };
   var SCENE = { home: 'home', map: 'home', play: 'play', niwa: 'niwa', hana: 'niwa', tabi: 'tabi', event: 'event' };
   var VOL = 0.32;        // じゃまに ならない 大きさ
