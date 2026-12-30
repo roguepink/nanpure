@@ -431,16 +431,226 @@
   .imgwrap { position: relative; width: 100%; }
   #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
 </style>
+<style id="pop">
+  /* ═══ 2026-12-31 ポップ版の 見た目(ノブさん「全体を ポップに・今風の UI・3D を少し」) ═══
+     元の 見た目の上に かぶせる 書き方。ここを まるごと 消すと 前の 見た目に もどる。
+     字の大きさ・色の こさ(読みやすさ)は 前と 同じか それ以上に している */
+  :root {
+    --pk: #ff5c8a; --pk2: #e23a6c; --yl: #ffcf3a; --yl2: #e9a400; --mt: #2fd08f; --mt2: #13a46a;
+    --sk: #3fb6ff; --sk2: #1689d6; --gp: #8b6cff; --gp2: #6345e0;
+    --ind: #4a50d6; --ind2: #2f33a3; --ind3: #23277e;
+    --shadow-soft: 0 10px 28px -12px rgba(60, 40, 120, .35);
+  }
+  body {
+    background:
+      radial-gradient(38% 30% at 8% 6%, rgba(255, 150, 190, .55), transparent 70%),
+      radial-gradient(36% 28% at 96% 18%, rgba(120, 200, 255, .5), transparent 70%),
+      radial-gradient(44% 30% at 88% 96%, rgba(140, 235, 190, .55), transparent 70%),
+      radial-gradient(40% 30% at 4% 92%, rgba(255, 214, 110, .5), transparent 70%),
+      radial-gradient(circle at 1px 1px, rgba(74, 80, 214, .08) 1.4px, transparent 1.6px) 0 0 / 22px 22px,
+      linear-gradient(180deg, #fff8f0, #fdf3ff 55%, #f1f8ff) fixed;
+    background-color: #fff8f0;
+  }
+  /* ── どこでも使う ぷっくり ボタン ── */
+  .big { position: relative; overflow: hidden; border-radius: 26px; background: linear-gradient(180deg, #45dfa3 0%, #17b072 55%, #0f9a60 100%);
+    box-shadow: inset 0 3px 0 rgba(255,255,255,.5), inset 0 -5px 0 rgba(0,0,0,.1), 0 7px 0 #0b7a4b, 0 16px 26px -10px rgba(11,122,75,.6);
+    text-shadow: 0 2px 0 rgba(0,0,0,.18); }
+  .big::before { content: ''; position: absolute; left: 8%; right: 8%; top: 5px; height: 36%; border-radius: 20px 20px 50% 50% / 20px 20px 100% 100%;
+    background: linear-gradient(180deg, rgba(255,255,255,.45), rgba(255,255,255,0)); pointer-events: none; }
+  .big:active { transform: translateY(5px); box-shadow: inset 0 3px 0 rgba(255,255,255,.5), inset 0 -3px 0 rgba(0,0,0,.1), 0 2px 0 #0b7a4b, 0 6px 12px -6px rgba(11,122,75,.6); }
+  .big.sub { background: linear-gradient(180deg, #ffffff, #f2f0ff); color: var(--ink); border: 0; text-shadow: none;
+    box-shadow: inset 0 0 0 3px rgba(74,80,214,.18), inset 0 -4px 0 rgba(74,80,214,.08), 0 6px 0 #c9c6ef, 0 14px 24px -12px rgba(74,80,214,.45); }
+  .big.sub::before { background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,0)); }
+  .big.sub:active { box-shadow: inset 0 0 0 3px rgba(74,80,214,.18), 0 1px 0 #c9c6ef; }
+  .big.warn { background: linear-gradient(180deg, #ffb35c, #ff8a2b 60%, #f2761b); box-shadow: inset 0 3px 0 rgba(255,255,255,.5), 0 7px 0 #c25a0e, 0 16px 26px -10px rgba(194,90,14,.55); }
+  .pill { border: 0; border-radius: 999px; background: linear-gradient(180deg, #fff, #f3f1ff);
+    box-shadow: inset 0 0 0 2.5px rgba(74,80,214,.22), 0 4px 0 #cfcbef, 0 10px 18px -10px rgba(74,80,214,.5); }
+  .pill:active { transform: translateY(3px); box-shadow: inset 0 0 0 2.5px rgba(74,80,214,.22), 0 1px 0 #cfcbef; }
+  .linkbtn { color: var(--ind); text-decoration: none; border-bottom: 2px dashed rgba(74,80,214,.4); padding: 6px 4px 2px; }
+
+  /* ── はじめの画面 ── */
+  #home { gap: 12px; }
+  .topbtns { align-self: stretch; display: flex; justify-content: flex-end; gap: 8px; margin: 0 2px -4px; flex: none; }
+  .topbtns .pill { height: 44px; font-size: 16px; padding: 0 14px; }
+  #homeSound, #homeBgm { align-self: auto; margin: 0; }
+  #homeSound.off, #homeBgm.off { background: linear-gradient(180deg, #fff, #ffeef2); }
+  #homeBgm.onb { background: linear-gradient(180deg, #fff6d6, #ffe58a); box-shadow: inset 0 0 0 2.5px rgba(233,164,0,.45), 0 4px 0 #e2c15a, 0 10px 18px -10px rgba(233,164,0,.6); }
+  .say { border: 0; border-radius: 999px; padding: 8px 18px; background: #fff; box-shadow: 0 6px 0 rgba(74,80,214,.14), 0 12px 24px -12px rgba(74,80,214,.45); font-size: 18px; color: var(--ind3); }
+  .say::after { border-top-color: #fff; filter: drop-shadow(0 3px 0 rgba(74,80,214,.12)); }
+  .stage3d { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 2px; height: 104px; margin-top: 6px;
+    -webkit-perspective: 520px; perspective: 520px; }
+  .cube3d { position: relative; width: 70px; height: 70px; margin: 0 6px 14px 0; -webkit-transform-style: preserve-3d; transform-style: preserve-3d;
+    -webkit-animation: cubespin 16s linear infinite; animation: cubespin 16s linear infinite; }
+  .cube3d i { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 16px; font-style: normal;
+    font-size: 38px; font-weight: 900; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.18);
+    box-shadow: inset 0 4px 0 rgba(255,255,255,.45), inset 0 -6px 0 rgba(0,0,0,.14); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+  .cube3d .f1 { background: linear-gradient(160deg, #ff86a8, var(--pk)); -webkit-transform: translateZ(35px); transform: translateZ(35px); }
+  .cube3d .f2 { background: linear-gradient(160deg, #6fd0ff, var(--sk)); -webkit-transform: rotateY(90deg) translateZ(35px); transform: rotateY(90deg) translateZ(35px); }
+  .cube3d .f3 { background: linear-gradient(160deg, #ffe07a, var(--yl)); color: #8a5a00; text-shadow: 0 2px 0 rgba(255,255,255,.5); -webkit-transform: rotateY(180deg) translateZ(35px); transform: rotateY(180deg) translateZ(35px); }
+  .cube3d .f4 { background: linear-gradient(160deg, #66e6b0, var(--mt)); -webkit-transform: rotateY(-90deg) translateZ(35px); transform: rotateY(-90deg) translateZ(35px); }
+  .cube3d .f5 { background: linear-gradient(160deg, #a993ff, var(--gp)); -webkit-transform: rotateX(90deg) translateZ(35px); transform: rotateX(90deg) translateZ(35px); }
+  .cube3d .f6 { background: linear-gradient(160deg, #ffad7a, #ff7a3c); -webkit-transform: rotateX(-90deg) translateZ(35px); transform: rotateX(-90deg) translateZ(35px); }
+  @-webkit-keyframes cubespin { from { -webkit-transform: rotateX(-18deg) rotateY(0); } to { -webkit-transform: rotateX(-18deg) rotateY(360deg); } }
+  @keyframes cubespin { from { transform: rotateX(-18deg) rotateY(0); } to { transform: rotateX(-18deg) rotateY(360deg); } }
+  .stage3d::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 150px; height: 16px; margin-left: -75px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(74,80,214,.25), transparent); }
+  .stage3d .mascot { font-size: 76px; position: relative; z-index: 1; }
+  .logo { margin: 4px 0 0; display: flex; flex-direction: column; align-items: center; }
+  .logo small { color: var(--ind); letter-spacing: .3em; font-size: 15px; margin-bottom: 2px; }
+  .logo .lg-a { font-size: clamp(26px, 7.4vw, 34px); color: var(--pk2); letter-spacing: .12em; text-shadow: 0 3px 0 #fff, 0 5px 0 rgba(226,58,108,.18); }
+  .logo .lg-b { display: flex; gap: 6px; margin-top: 6px; }
+  .logo .lg-b i { font-style: normal; display: flex; align-items: center; justify-content: center; width: clamp(56px, 16vw, 70px); height: clamp(56px, 16vw, 70px);
+    border-radius: 18px; color: #fff; font-size: clamp(36px, 10.5vw, 46px); font-weight: 900; text-shadow: 0 3px 0 rgba(0,0,0,.2);
+    box-shadow: inset 0 4px 0 rgba(255,255,255,.45), inset 0 -6px 0 rgba(0,0,0,.14), 0 6px 0 var(--d), 0 14px 20px -10px var(--d);
+    -webkit-animation: tilebob 3.2s ease-in-out infinite; animation: tilebob 3.2s ease-in-out infinite; }
+  .logo .lg-b i:nth-child(1) { background: linear-gradient(160deg, #ff86a8, var(--pk)); --d: var(--pk2); -webkit-transform: rotate(-6deg); transform: rotate(-6deg); }
+  .logo .lg-b i:nth-child(2) { background: linear-gradient(160deg, #ffe07a, var(--yl)); --d: var(--yl2); color: #7a4b00; text-shadow: 0 2px 0 rgba(255,255,255,.55); -webkit-animation-delay: .2s; animation-delay: .2s; }
+  .logo .lg-b i:nth-child(3) { background: linear-gradient(160deg, #66e6b0, var(--mt)); --d: var(--mt2); -webkit-animation-delay: .4s; animation-delay: .4s; }
+  .logo .lg-b i:nth-child(4) { background: linear-gradient(160deg, #6fd0ff, var(--sk)); --d: var(--sk2); -webkit-animation-delay: .6s; animation-delay: .6s; }
+  @-webkit-keyframes tilebob { 0%, 100% { -webkit-transform: translateY(0) rotate(var(--r, 0deg)); } 50% { -webkit-transform: translateY(-5px) rotate(var(--r, 0deg)); } }
+  @keyframes tilebob { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-5px) rotate(var(--r, 0deg)); } }
+  .logo .lg-b i:nth-child(1) { --r: -6deg; } .logo .lg-b i:nth-child(2) { --r: 4deg; } .logo .lg-b i:nth-child(3) { --r: -3deg; } .logo .lg-b i:nth-child(4) { --r: 6deg; }
+  .rule { background: rgba(255,255,255,.72); border-radius: 20px; padding: 8px 16px; box-shadow: 0 8px 22px -14px rgba(74,80,214,.45); font-size: 16px; }
+  .big#btnGo { min-height: 84px; font-size: 30px; }
+  .big#btnGo small { display: inline-block; margin-top: 2px; background: rgba(255,255,255,.22); border-radius: 999px; padding: 1px 12px; }
+  /* ごほうびの 札: 1まいずつ ちがう 色の 立体アイコン */
+  .tiles { gap: 12px; }
+  .tile { border: 0; border-radius: 24px; background: linear-gradient(180deg, #fff, #faf8ff); padding: 12px 14px;
+    box-shadow: inset 0 0 0 2px rgba(74,80,214,.1), 0 6px 0 #dcd8f3, 0 16px 26px -16px rgba(74,80,214,.5); }
+  .tile:active { transform: translateY(4px); box-shadow: inset 0 0 0 2px rgba(74,80,214,.1), 0 2px 0 #dcd8f3; }
+  .tile .ti { width: 56px; height: 56px; font-size: 32px; border-radius: 18px; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(160deg, #ffd0de, #ff9dbb); box-shadow: inset 0 3px 0 rgba(255,255,255,.6), inset 0 -4px 0 rgba(0,0,0,.08), 0 4px 0 rgba(226,58,108,.35); }
+  .tile:nth-child(5n+2) .ti { background: linear-gradient(160deg, #d3efff, #8fd3ff); box-shadow: inset 0 3px 0 rgba(255,255,255,.6), inset 0 -4px 0 rgba(0,0,0,.08), 0 4px 0 rgba(22,137,214,.35); }
+  .tile:nth-child(5n+3) .ti { background: linear-gradient(160deg, #d2f8e6, #8fe8c0); box-shadow: inset 0 3px 0 rgba(255,255,255,.6), inset 0 -4px 0 rgba(0,0,0,.08), 0 4px 0 rgba(19,164,106,.35); }
+  .tile:nth-child(5n+4) .ti { background: linear-gradient(160deg, #fff1c2, #ffd968); box-shadow: inset 0 3px 0 rgba(255,255,255,.6), inset 0 -4px 0 rgba(0,0,0,.08), 0 4px 0 rgba(233,164,0,.4); }
+  .tile:nth-child(5n+5) .ti { background: linear-gradient(160deg, #e6deff, #b9a6ff); box-shadow: inset 0 3px 0 rgba(255,255,255,.6), inset 0 -4px 0 rgba(0,0,0,.08), 0 4px 0 rgba(99,69,224,.35); }
+  .tile .ti img { max-width: 100%; max-height: 100%; border-radius: 12px; }
+  .tile .meter { height: 12px; background: #eeebfa; }
+  .tile .meter i { background: linear-gradient(90deg, var(--yl), var(--pk)); }
+  .tile .arrow { width: 32px; height: 32px; border-radius: 50%; background: #f0eeff; color: var(--ind); display: flex; align-items: center; justify-content: center; font-size: 20px; flex: none; }
+  .tile.ev { box-shadow: inset 0 0 0 3px rgba(47,208,143,.5), 0 6px 0 #bfe8d3, 0 16px 26px -16px rgba(19,164,106,.5); }
+  .tile.present { background: linear-gradient(135deg, #fff4d6, #ffe3ef 60%, #efe6ff); }
+  .free { color: var(--ind); background: rgba(255,255,255,.6); border-radius: 999px; padding: 4px 14px; }
+
+  /* ── 上の帯 ── */
+  .bar h2 { color: var(--ind3); }
+  .barR { display: inline-flex; gap: 6px; }
+  .barR .pill { min-width: 48px; padding: 0 8px; font-size: 22px; }
+  #btnBgm.off { position: relative; opacity: .7; }
+  #btnBgm.off::after { content: ''; position: absolute; left: 22%; right: 22%; top: 50%; height: 3px; margin-top: -1.5px; background: var(--pk2); border-radius: 3px; transform: rotate(-40deg); }
+  [hidden] { display: none !important; }
+  .bar h2 small { display: table; margin: 2px auto 0; color: #fff; background: linear-gradient(90deg, var(--gp), var(--sk)); border-radius: 999px; padding: 1px 10px; font-size: 13px; }
+
+  /* ── あそぶ 画面 ── */
+  .board { border: 0; border-radius: 18px; padding: 4px; background: linear-gradient(160deg, #5b62e6, var(--ind2));
+    box-shadow: 0 8px 0 var(--ind3), 0 22px 34px -14px rgba(35,39,126,.6); gap: 1px; }
+  .board .c { background: #fff; }
+  .board .c.rel { background: #edf0ff; }
+  .board .c.same { background: #fff0c2; }
+  .board .c.sel { background: #ffd84d; box-shadow: inset 0 0 0 3px #f2a900; }
+  .board .c.hintu { background: #d4f7e5; }
+  .board .c.bad { background: var(--bad-bg); }
+  .board .c.g { color: #262a5c; }
+  .board .c:not(.g) { color: #2b6ff0; }
+  .talk .msg { border: 0; border-radius: 20px; box-shadow: 0 6px 0 rgba(74,80,214,.12), 0 12px 22px -14px rgba(74,80,214,.5); color: var(--ind3); }
+  .talk .msg::before { border-right-color: #fff; }
+  .talk .msg.bad { background: #ffe8ec; } .talk .msg.bad::before { border-right-color: #ffe8ec; }
+  .talk .msg.good { background: #e3faee; } .talk .msg.good::before { border-right-color: #e3faee; }
+  .tool { border: 0; border-radius: 20px; background: linear-gradient(180deg, #fff, #f3f1ff);
+    box-shadow: inset 0 0 0 2.5px rgba(74,80,214,.18), 0 5px 0 #cfcbef, 0 12px 20px -12px rgba(74,80,214,.5); color: var(--ind3); }
+  .tool:active { transform: translateY(4px); box-shadow: inset 0 0 0 2.5px rgba(74,80,214,.18), 0 1px 0 #cfcbef; }
+  .tool .ic { width: 32px; height: 32px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; font-size: 19px; margin-right: 2px;
+    background: linear-gradient(160deg, #fff1c2, #ffd968); box-shadow: inset 0 2px 0 rgba(255,255,255,.7), 0 2px 0 rgba(233,164,0,.4); }
+  #btnMemo .ic { background: linear-gradient(160deg, #ffd0de, #ff9dbb); box-shadow: inset 0 2px 0 rgba(255,255,255,.7), 0 2px 0 rgba(226,58,108,.35); }
+  #btnRules .ic { background: linear-gradient(160deg, #d3efff, #8fd3ff); box-shadow: inset 0 2px 0 rgba(255,255,255,.7), 0 2px 0 rgba(22,137,214,.35); }
+  .tool.on { background: linear-gradient(180deg, #ffb35c, #ff8a2b); color: #fff; box-shadow: 0 5px 0 #c25a0e, 0 12px 20px -10px rgba(194,90,14,.6); }
+  .num { border-radius: 20px; background: linear-gradient(180deg, #6a71f0 0%, var(--ind) 55%, #3f45c4 100%); text-shadow: 0 2px 0 rgba(0,0,0,.25);
+    box-shadow: inset 0 3px 0 rgba(255,255,255,.35), inset 0 -4px 0 rgba(0,0,0,.15), 0 5px 0 var(--ind3), 0 12px 18px -10px rgba(35,39,126,.7); overflow: hidden; }
+  .num::before { content: ''; position: absolute; left: 12%; right: 12%; top: 4px; height: 32%; border-radius: 14px 14px 50% 50%; background: linear-gradient(180deg, rgba(255,255,255,.32), rgba(255,255,255,0)); pointer-events: none; }
+  .num:active { transform: translateY(4px); box-shadow: inset 0 3px 0 rgba(255,255,255,.35), 0 1px 0 var(--ind3); }
+  .num.done { background: linear-gradient(180deg, #eceaf6, #dcdaea); color: #a3a1bf; text-shadow: none; box-shadow: 0 5px 0 #c4c1da; }
+  .num.done::before { display: none; }
+  .num.done::after { top: 3px; right: 6px; width: 20px; height: 20px; border-radius: 50%; background: var(--mt); color: #fff; font-size: 13px; line-height: 20px; text-align: center; }
+  .num.memo { background: linear-gradient(180deg, #ffb35c, #ff8a2b 60%, #f2761b); box-shadow: inset 0 3px 0 rgba(255,255,255,.35), 0 5px 0 #c25a0e, 0 12px 18px -10px rgba(194,90,14,.6); }
+  .num.erase { border: 0; background: linear-gradient(180deg, #fff, #ffeef2); color: var(--pk2); text-shadow: none;
+    box-shadow: inset 0 0 0 2.5px rgba(226,58,108,.25), 0 5px 0 #f1c4d1, 0 12px 18px -12px rgba(226,58,108,.5); }
+  .num.erase::before { display: none; }
+
+  /* 盤は 開いたとき 奥から 立体的に 起き上がる。数字は くるっと まわって 入る */
+  #play.on .board { -webkit-animation: boardin .6s cubic-bezier(.2,1.25,.4,1) both; animation: boardin .6s cubic-bezier(.2,1.25,.4,1) both; }
+  @-webkit-keyframes boardin { from { -webkit-transform: perspective(900px) rotateX(38deg) translateY(30px) scale(.9); opacity: 0; } to { -webkit-transform: none; opacity: 1; } }
+  @keyframes boardin { from { transform: perspective(900px) rotateX(38deg) translateY(30px) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
+  .c.pop span.v { -webkit-animation: pop3d .45s cubic-bezier(.2,1.4,.4,1); animation: pop3d .45s cubic-bezier(.2,1.4,.4,1); }
+  @-webkit-keyframes pop3d { from { -webkit-transform: perspective(200px) rotateX(-160deg) scale(.4); } to { -webkit-transform: none; } }
+  @keyframes pop3d { from { transform: perspective(200px) rotateX(-160deg) scale(.4); } to { transform: none; } }
+  .c.tr::after { font-size: 18px; }
+  @media (prefers-reduced-motion: reduce) { #play.on .board, .c.pop span.v { -webkit-animation: none; animation: none; } }
+  /* ── ステージを えらぶ ── */
+  .stars-total { display: table; margin: 2px auto 12px; background: #fff; border-radius: 999px; padding: 6px 18px; color: var(--ind3); box-shadow: 0 5px 0 #dcd8f3; }
+  .st { border: 0; border-radius: 22px; background: linear-gradient(170deg, #fff, #f5f3ff); color: var(--ind3);
+    box-shadow: inset 0 0 0 2.5px rgba(74,80,214,.16), 0 6px 0 #d3cff0, 0 12px 18px -12px rgba(74,80,214,.5); }
+  .st small { color: var(--yl2); }
+  .st.now { background: linear-gradient(170deg, #ffe58a, var(--yl)); box-shadow: inset 0 3px 0 rgba(255,255,255,.6), 0 6px 0 var(--yl2), 0 0 0 5px rgba(255,207,58,.35), 0 14px 22px -10px rgba(233,164,0,.7); }
+  .st.lock { background: #ecebf3; box-shadow: inset 0 0 0 2px #dddbe8, 0 4px 0 #d6d4e2; }
+
+  /* ── まど(クリア・お知らせ など) ── */
+  .overlay { background: rgba(40, 30, 90, .42); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+  .card { position: relative; border: 0; border-radius: 32px; overflow: hidden; padding-top: 26px;
+    box-shadow: 0 10px 0 rgba(74,80,214,.18), 0 30px 60px -20px rgba(30,20,80,.55); }
+  .card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 10px; background: linear-gradient(90deg, var(--pk), var(--yl), var(--mt), var(--sk), var(--gp)); }
+  .card h3 { color: var(--ind3); }
+  .card .stars span.on { color: var(--yl); text-shadow: 0 4px 0 var(--yl2), 0 10px 14px rgba(233,164,0,.45); }
+  .card .stars span { -webkit-transform-style: preserve-3d; transform-style: preserve-3d; }
+  .card .stars span.on { -webkit-animation: star3d .8s cubic-bezier(.2,1.5,.4,1) both; animation: star3d .8s cubic-bezier(.2,1.5,.4,1) both; }
+  @-webkit-keyframes star3d { from { -webkit-transform: perspective(300px) rotateY(-540deg) scale(0); } to { -webkit-transform: perspective(300px) rotateY(0) scale(1); } }
+  @keyframes star3d { from { transform: perspective(300px) rotateY(-540deg) scale(0); } to { transform: perspective(300px) rotateY(0) scale(1); } }
+  .gift { background: #f4f2ff; border-radius: 18px; }
+  .gift.big2 { background: linear-gradient(160deg, #fff6dc, #ffeaf2); }
+  .card .newf { background: linear-gradient(160deg, #fff6dc, #ffeaf2); }
+
+  /* ── ごほうびの 画面 ── */
+  .hg { border: 0; border-radius: 18px; box-shadow: 0 5px 0 #d3cff0, 0 12px 18px -12px rgba(74,80,214,.5); }
+  .hg.lock { box-shadow: inset 0 0 0 2px #dddbe8, 0 4px 0 #d6d4e2; }
+  .hg.next { outline: 0; box-shadow: 0 0 0 4px var(--yl), 0 6px 0 var(--yl2); }
+  .scene, .niwa-wrap { border: 0; border-radius: 26px; box-shadow: 0 8px 0 rgba(74,80,214,.18), 0 20px 34px -16px rgba(30,20,80,.5); }
+  .hana-card, .hana-box, .hana-cal { border: 0; box-shadow: 0 6px 0 #dcd8f3, 0 16px 26px -16px rgba(74,80,214,.45); }
+  .zukan .zk { border: 0; box-shadow: 0 4px 0 #dcd8f3; }
+  .bigmeter { border: 0; background: #eeebfa; box-shadow: inset 0 2px 0 rgba(0,0,0,.06); }
+  .bigmeter i { background: linear-gradient(90deg, var(--yl), var(--pk), var(--gp)); }
+  .lead2 b { color: var(--pk2); }
+
+  /* ── せまい・低い 画面 ── */
+  @media (max-height: 740px) {
+    .stage3d { height: 84px; } .cube3d { width: 56px; height: 56px; margin-bottom: 10px; } .cube3d i { font-size: 30px; border-radius: 13px; }
+    .cube3d .f1 { -webkit-transform: translateZ(28px); transform: translateZ(28px); }
+    .cube3d .f2 { -webkit-transform: rotateY(90deg) translateZ(28px); transform: rotateY(90deg) translateZ(28px); }
+    .cube3d .f3 { -webkit-transform: rotateY(180deg) translateZ(28px); transform: rotateY(180deg) translateZ(28px); }
+    .cube3d .f4 { -webkit-transform: rotateY(-90deg) translateZ(28px); transform: rotateY(-90deg) translateZ(28px); }
+    .cube3d .f5 { -webkit-transform: rotateX(90deg) translateZ(28px); transform: rotateX(90deg) translateZ(28px); }
+    .cube3d .f6 { -webkit-transform: rotateX(-90deg) translateZ(28px); transform: rotateX(-90deg) translateZ(28px); }
+    .stage3d .mascot { font-size: 62px; }
+    .logo .lg-b i { width: 52px; height: 52px; font-size: 34px; border-radius: 15px; }
+    .rule { font-size: 15px; padding: 6px 14px; }
+  }
+  @media (max-width: 359px) { .logo .lg-b i { width: 50px; height: 50px; font-size: 32px; } .topbtns .pill { font-size: 14px; padding: 0 10px; } }
+  @media (prefers-reduced-motion: reduce) { .cube3d, .logo .lg-b i, .card .stars span.on { -webkit-animation: none; animation: none; } }
+</style>
 </head>
 <body>
 
 <!-- はじめの画面 -->
 <section id="home" class="screen on" aria-label="はじめの画面">
-  <button class="pill" id="homeSound" type="button" aria-label="音の オン・オフ">🔊 音 オン</button>
+  <div class="topbtns">
+    <button class="pill" id="homeBgm" type="button" aria-label="BGM(音楽)の オン・オフ">🎵 BGM オフ</button>
+    <button class="pill" id="homeSound" type="button" aria-label="音の オン・オフ">🔊 音 オン</button>
+  </div>
   <div class="hero">
     <div class="say" id="homeSay">いっしょに あそぼう!</div>
-    <div class="mascot" aria-hidden="true">🐱</div>
-    <h1 class="logo"><small>ねこと いっしょに</small>やさしいナンプレ</h1>
+    <div class="stage3d" aria-hidden="true">
+      <div class="cube3d"><i class="f1">1</i><i class="f2">2</i><i class="f3">3</i><i class="f4">4</i><i class="f5">5</i><i class="f6">9</i></div>
+      <div class="mascot">🐱</div>
+    </div>
+    <h1 class="logo"><small>ねこと いっしょに</small><span class="lg-a">やさしい</span><span class="lg-b"><i>ナ</i><i>ン</i><i>プ</i><i>レ</i></span></h1>
   </div>
   <p class="rule">たて・よこ・太い線の四角 に、<br>1〜9 の 数字を 1つずつ いれよう</p>
   <button class="big" id="btnGo" type="button"><span id="goMain">はじめる</span><small id="goSub">ステージ 1</small></button>
@@ -467,7 +677,7 @@
   <div class="bar">
     <button class="pill" id="playBack" type="button" aria-label="はじめの画面へ">← もどる</button>
     <h2 id="stageTitle">ステージ 1<small>とても やさしい</small></h2>
-    <button class="pill" id="btnSound" type="button" aria-label="音">🔊</button>
+    <span class="barR"><button class="pill" id="btnBgm" type="button" aria-label="BGM(音楽)">🎵</button><button class="pill" id="btnSound" type="button" aria-label="音">🔊</button></span>
   </div>
   <div class="main">
     <div class="boardWrap" id="boardWrap"><div class="board" id="board" role="grid" aria-label="ナンプレの盤"></div></div>
@@ -611,6 +821,7 @@
 <script src="rewards.js"></script>
 <script src="niwa2.js"></script>
 <script src="evcard.js"></script>
+<script src="bgm.js"></script>
 <script>
 'use strict';
 /* やさしいナンプレ(画面と操作)。問題づくりは engine.js。
@@ -619,6 +830,7 @@
 var SAVE_KEY = 'nanpure-v1';
 /* 庭の部品(niwa2.js)が 電波の具合などで 読めなかったときの 代わり。
    ゲーム・クリアの保存は ふつうに動き、庭は 前の形のまま 見える(たね・植えた物・図鑑は 消さずに そのまま 残す) */
+if (typeof Bgm === 'undefined') window.Bgm = { stub: true, set: function () {}, scene: function () {}, pause: function () {}, resume: function () {}, count: function () { return 0; }, isOn: function () { return false; } };
 if (typeof Niwa2 === 'undefined') window.Niwa2 = { stub: true, GROW: 3, SEASON_NAME: { natsu: '' }, V: [],
   season: function () { return 'natsu'; }, seedOf: function () { return null; }, growth: function () { return 0; },
   plantAll: function () { return []; }, justGrown: function () { return []; }, byKey: function () { return null; },
@@ -664,7 +876,7 @@ function load() {
   if (!base && d.intro !== 2 && clr > 0) base = { cards: clr >= 300 ? 47 : Math.min(47, Math.floor(clr / 6)), at: clr, from: 'v6' };   // 前の版は 6面で 1枚
   return { tabiBase: base, unlocked: d.unlocked || 1, cleared: d.cleared || {}, variants: d.variants || {}, keys: d.keys || {},
     sound: d.soundAsked ? d.sound !== false : false, soundAsked: !!d.soundAsked, cur: d.cur || null, rulesSeen: !!d.rulesSeen,
-    ev: d.ev || null, album: d.album || [], niwaSeen: d.niwaSeen || 0, mv: d.mv || 0, hanaGot: d.hanaGot || {}, hanaDay: d.hanaDay || '', tane: d.tane || 0, taneAll: d.taneAll || 0, plants: d.plants || [], visit: d.visit || {}, niwa2: d.niwa2 || 0, round: d.round || 0, intro: d.intro === true ? 1 : (d.intro || 0) };
+    ev: d.ev || null, album: d.album || [], niwaSeen: d.niwaSeen || 0, mv: d.mv || 0, hanaGot: d.hanaGot || {}, hanaDay: d.hanaDay || '', tane: d.tane || 0, taneAll: d.taneAll || 0, plants: d.plants || [], visit: d.visit || {}, niwa2: d.niwa2 || 0, round: d.round || 0, bgm: !!d.bgm, intro: d.intro === true ? 1 : (d.intro || 0) };
 }
 function save() {
   S.cur = cur;
@@ -689,6 +901,7 @@ function show(id) {
   musicBarPos();
   if (id === 'map') renderMap();
   if (id === 'play') { layout(); render(); }
+  Bgm.scene(id);
 }
 
 function renderHome() {
@@ -712,7 +925,7 @@ function renderMap() {
     if (s > S.unlocked) { cls += ' lock'; inner = '🔒<small style="color:#a9a8bd">' + s + '</small>'; }
     else if (st) inner = s + '<small>' + '★★★'.slice(0, st) + '<span style="color:#ddd">' + '★★★'.slice(st) + '</span></small>';
     if (s > 100 && s % 10 === 0 && s <= S.unlocked) inner = '<span style="font-size:15px">💪</span>' + inner;
-    else cls += ' now';
+    if (s === S.unlocked) cls += ' now';   // 12-31 光るのは いま あそべる 面だけ(前は 全部 光っていた)
     html += '<button type="button" class="' + cls + '" data-s="' + s + '"' + (s > S.unlocked ? ' disabled aria-label="まだ あそべません"' : ' aria-label="ステージ ' + s + '"') + '>' + inner + '</button>';
   }
   box.innerHTML = html;
@@ -1039,6 +1252,10 @@ $('btnMemo').addEventListener('click', function (e) { e.currentTarget.blur(); to
 $('btnRules').addEventListener('click', function (e) { e.currentTarget.blur(); sound('tap'); openRules(); });
 $('rulesOk').addEventListener('click', function () { $('rules').classList.remove('on'); S.rulesSeen = true; save(); sound('tap'); });
 $('btnSound').addEventListener('click', function (e) { e.currentTarget.blur(); setSound(!S.sound); });
+/* BGM(12-31): 音(ボタンの音・クリアの音)とは べつ。はじめは オフ */
+function setBgm(v) { S.bgm = !!v; save(); soundButtons(); Bgm.set(S.bgm); }
+$('btnBgm').addEventListener('click', function (e) { e.currentTarget.blur(); setBgm(!S.bgm); say(S.bgm ? 'BGM を ながすよ ♪' : 'BGM を とめたよ', ''); });
+$('homeBgm').addEventListener('click', function (e) { e.currentTarget.blur(); setBgm(!S.bgm); $('homeSay').textContent = S.bgm ? 'BGM を ながすよ ♪' : 'BGM を とめたよ'; });
 $('homeSound').addEventListener('click', function (e) { e.currentTarget.blur(); setSound(!S.sound); });
 /* 音の オン・オフ(ホームと 遊ぶ画面の 両方から)。オフなら 効果音・ふるえ・音楽・MV の音を ぜんぶ 止める */
 function setSound(on) {
@@ -1049,6 +1266,10 @@ function setSound(on) {
 }
 function soundButtons() {
   $('btnSound').textContent = S.sound ? '🔊' : '🔇';
+  var noBgm = Bgm.stub || !Bgm.count();
+  $('homeBgm').hidden = noBgm; $('btnBgm').hidden = noBgm;
+  $('homeBgm').textContent = S.bgm ? '🎵 BGM オン' : '🎵 BGM オフ'; $('homeBgm').classList.toggle('onb', !!S.bgm); $('homeBgm').classList.toggle('off', !S.bgm);
+  $('btnBgm').classList.toggle('off', !S.bgm); $('btnBgm').setAttribute('aria-label', S.bgm ? 'BGM(音楽) いまは オン' : 'BGM(音楽) いまは オフ');
   var h = $('homeSound'); h.textContent = S.sound ? '🔊 音 オン' : '🔇 音 オフ'; h.classList.toggle('off', !S.sound);
 }
 function openRules() { $('rules').classList.add('on'); }
@@ -1523,14 +1744,14 @@ function mvTileHtml() {
     '<button class="pill" type="button" data-mv="1">▶ MV を 見る</button><button class="pill" type="button" data-mv="song">♪ 音楽だけ ながす</button></span></div>';
 }
 function openMV() {
-  stopSong();
+  stopSong(); Bgm.pause();
   var v = $('mvVideo');
   if (!v.getAttribute('src')) v.src = 'media/mv.mp4';
   v.muted = !S.sound; $('mvMute').classList.toggle('on', !S.sound);
   $('mvOv').classList.add('on');
   try { v.currentTime = 0; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
 }
-function closeMV() { var v = $('mvVideo'); try { v.pause(); } catch (e) {} $('mvOv').classList.remove('on'); }
+function closeMV() { var v = $('mvVideo'); try { v.pause(); } catch (e) {} $('mvOv').classList.remove('on'); Bgm.resume(); }
 $('mvClose').addEventListener('click', closeMV);
 /* 音が オフのときは、動画の 音量ボタンを うっかり さわっても 音を出さない */
 $('mvVideo').addEventListener('volumechange', function () { var v = $('mvVideo'); if (!S.sound && !v.muted) v.muted = true; });
@@ -1538,11 +1759,12 @@ $('mvVideo').addEventListener('volumechange', function () { var v = $('mvVideo')
 function playSong() {
   if (!S.sound) { $('homeSay').textContent = 'いまは 音が オフだよ。右上の ボタンで オンに してね'; sound('tap'); return; }
   if (!songAudio) { songAudio = new Audio('media/song.m4a'); songAudio.addEventListener('ended', stopSong); }
+  Bgm.pause();
   try { songAudio.currentTime = 0; var pr = songAudio.play(); if (pr && pr.catch) pr.catch(function () { stopSong(); say('音楽を ながせませんでした。もう一度 おしてね', ''); }); } catch (e) {}
   $('musicBar').classList.add('on'); musicBarPos();
 }
 function musicBarPos() { var top = $('play').classList.contains('on'); $('musicBar').classList.toggle('top', top); $('musicName').textContent = top ? '♪' : '♪ ナンプレ旅日記'; }
-function stopSong() { if (songAudio) try { songAudio.pause(); } catch (e) {} $('musicBar').classList.remove('on'); }
+function stopSong() { var was = songAudio && !songAudio.paused; if (songAudio) try { songAudio.pause(); } catch (e) {} $('musicBar').classList.remove('on'); if (was) Bgm.resume(); }
 $('musicStop').addEventListener('click', function () { sound('tap'); stopSong(); });
 
 /* 花うらない(366日・毎日ちがう花。花言葉と うらないは 明るいものだけ) */
@@ -1836,6 +2058,7 @@ function showRestartConfirm() {
 /* ── はじめに ── */
 cur = S.cur && S.cur.solution && S.cur.board && S.cur.board.length === 81 ? S.cur : null;
 renderHome();
+if (S.bgm) { Bgm.scene('home'); Bgm.set(true); }   // スマホは 最初に さわったときに 流れはじめる
 // 途中まで進めている人にだけ、新しい ごほうびを 1回 お知らせ。はじめて遊ぶ人には 出さない
 if (S.intro !== 2) {   // 2 = 1面ごとの絵はがき・世界遺産めぐりのお知らせ(12-09 夕方)
   if (clearedCount() === 0) { S.intro = 2; save(); }

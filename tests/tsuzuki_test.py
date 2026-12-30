@@ -210,7 +210,8 @@ with sync_playwright() as p:
     ROOT['dir'] = NEW
     pg.reload(); pg.wait_for_timeout(1500); pg.reload(); pg.wait_for_timeout(1500)
     check(pg.evaluate("() => typeof Niwa2 !== 'undefined' && !Niwa2.stub"), '[ホーム画面] ひらきなおすと 新しい版に なる')
-    check(pg.evaluate("() => caches.keys()") == ['nanpure-v9'], '[ホーム画面] 古い 覚えは 捨てて 新しい しくみ(v9)に')
+    SWV = __import__('re').search(r"VERSION = '([^']+)'", (NEW / 'sw.js').read_text()).group(1)
+    check(pg.evaluate("() => caches.keys()") == [SWV], f'[ホーム画面] 古い 覚えは 捨てて 新しい しくみ({SWV})に')
     check(pg.evaluate("() => clearedCount()") == 3, '[ホーム画面] 3面 クリアのまま')
     c.set_offline(True); pg.reload(); pg.wait_for_timeout(1200)
     check(pg.evaluate("() => typeof Niwa2 !== 'undefined' && !Niwa2.stub && clearedCount() === 3"), '[ホーム画面] 電波が なくても 新しい版が ひらく')
