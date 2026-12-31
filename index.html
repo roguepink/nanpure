@@ -977,8 +977,26 @@ function openSeiza() {
   body.innerHTML = '<div class="lead2" style="background:none;color:#e9dcb5">星を よんでいます…</div>';
   ensureSeiza(function () {
     if (!$('seiza').classList.contains('on')) return;
+    if (szMihon) { Seiza.open(body, { stars: function () { return szMihon.stars; }, state: function () { return szMihon.st; }, save: function () {}, sound: sound }); mihonBar(); return; }
     Seiza.open(body, { stars: seizaNow, state: function () { return S.seiza; }, save: function () { save(); seizaKeep(); }, sound: sound });
   }, function () { body.innerHTML = '<div class="lead2" style="background:none;color:#e9dcb5">星座が よみこめませんでした。<br>電波の よい所で もう一度 ひらいてね</div>'; });
+}
+/* 確認用の 見本(アドレスの うしろに #seiza-mihon): 88星座を ぜんぶ 見られる。本当の 記録は 読まない・変えない・保存しない */
+var szMihon = /seiza-mihon/.test(location.hash) ? { st: null, stars: 0, mode: -1 } : null;
+function mihonSet(m) {
+  szMihon.mode = m;
+  if (m === 0) { szMihon.st = { base: 0, shown: SZ_TOTAL, seen: 88, card: 1 }; szMihon.stars = SZ_TOTAL; }        // ぜんぶ 完成
+  else if (m === 1) { szMihon.st = { base: 0, shown: 0, seen: 0, card: 0 }; szMihon.stars = 18; }                  // はじめ: 星が ケースに 入る → 完成
+  else { szMihon.st = { base: 0, shown: SZ_TOTAL, seen: 87, card: 0 }; szMihon.stars = SZ_TOTAL; }                 // 最後の 1つ → スペシャルカード
+}
+if (szMihon) mihonSet(0);
+function mihonBar() {
+  var b = $('szMihon');
+  if (!b) { b = document.createElement('div'); b.id = 'szMihon'; b.style.cssText = 'position:relative;z-index:2;margin:0 10px 6px;padding:8px 8px 9px;border:1.5px solid #b8913f;border-radius:14px;background:rgba(10,14,36,.82);color:#f3d98e;text-align:center;font-size:13.5px;font-weight:700;line-height:1.5'; $('seiza').insertBefore(b, $('seizaBody')); }
+  var names = ['ぜんぶ 完成', 'はじめの ところ', '最後と カード'], h = '確認用の 見本です(記録は 変わりません)<div style="display:flex;gap:6px;margin-top:6px">';
+  for (var i = 0; i < 3; i++) h += '<button type="button" data-mh="' + i + '" style="flex:1;min-height:44px;border-radius:11px;border:1.5px solid #b8913f;font:inherit;font-size:13px;line-height:1.25;padding:4px 2px;' + (i === szMihon.mode ? 'background:#f3d98e;color:#141a40' : 'background:transparent;color:#f3d98e') + '">' + names[i] + '</button>';
+  b.innerHTML = h + '</div>';
+  b.onclick = function (e) { var t = e.target.closest ? e.target.closest('[data-mh]') : null; if (!t) return; mihonSet(+t.getAttribute('data-mh')); Seiza.hide(); openSeiza(); };
 }
 function seizaTileHtml() {
   var st = seizaNow(), left = Math.ceil((SZ_TOTAL - st) / SZ_PER);
@@ -2223,7 +2241,7 @@ if (S.bgm) { Bgm.scene('home'); Bgm.set(true); }   // スマホは 最初に さ
 // 途中まで進めている人にだけ、新しい ごほうびを 1回 お知らせ。はじめて遊ぶ人には 出さない
 if (S.intro !== 2) {   // 2 = 1面ごとの絵はがき・世界遺産めぐりのお知らせ(12-09 夕方)
   if (clearedCount() === 0) { S.intro = 2; save(); }
-  else if (!/play/.test(location.hash)) showIntro();
+  else if (!/play|mihon/.test(location.hash)) showIntro();
 }
 // 確認用: アドレスの うしろに #play で すぐ あそぶ画面、#map で ステージ一覧、#clear で クリア画面
 (function () {
