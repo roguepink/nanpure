@@ -72,7 +72,7 @@ with sync_playwright() as p:
         cdp = c.new_cdp_session(pg); cdp.send('Network.enable'); cdp.send('Network.setCacheDisabled', {'cacheDisabled': True})   # ブラウザの 覚えを 使わない(版の 入れかえを 正しく 見るため)
         pg.goto(URL + hash_); pg.wait_for_function("() => typeof S !== 'undefined' && typeof show === 'function'", timeout=15000); pg.wait_for_timeout(300); return pg
     def tour(pg):   # ふつうの人が 見て回るように 画面を ひらく
-        for s in ['map', 'tabi', 'event', 'niwa', 'home']:
+        for s in ['map', 'tabi', 'event', 'niwa', 'seiza', 'home']:
             pg.evaluate(f"() => {{ try {{ show('{s}'); }} catch (e) {{ window.__err = String(e); }} }}"); pg.wait_for_timeout(150)
         return pg.evaluate("() => window.__err || ''")
 
@@ -222,6 +222,31 @@ with sync_playwright() as p:
     c = ctx_raw(raw40); pg = open_(c, 'new'); tour(pg); pg.evaluate(PLAY, [41, 0, 0]); pg.close()
     pg = open_(c, 'old'); tour(pg)
     check(pg.evaluate("() => clearedCount()") == 41, '[もどしたら] 前の版に もどしても 41面 クリアのまま')
+    c.close()
+    # ── 13. 星座めぐりの 出発点(12-31): はじめて ひらいた 日の クリア数から。勝手に かわらない
+    SZ = "() => ({ base: S.seiza && S.seiza.base, now: seizaNow(), keep: JSON.parse(localStorage.getItem('nanpure-v1-seiza') || 'null'), saved: (JSON.parse(localStorage.getItem('nanpure-v1') || '{}').seiza || {}).base })"
+    c = ctx_raw(raw40); pg = open_(c, 'new'); z = pg.evaluate(SZ)
+    check(z['base'] == 40 and z['now'] == 0 and z['keep']['base'] == 40 and z['saved'] == 40, f"[星座] 40面の人は 出発点 40・星 0(さかのぼらない) {z}")
+    pg.close(); pg = open_(c, 'new'); z = pg.evaluate(SZ)
+    check(z['base'] == 40, '[星座] ひらきなおしても 出発点は 40 のまま')
+    pg.evaluate(PLAY, [41, 0, 0]); z = pg.evaluate(SZ)
+    check(z['base'] == 40 and z['now'] == 3, f"[星座] 41面目で 星が 3つ {z}")
+    pg.close(); pg = open_(c, 'new'); z = pg.evaluate(SZ)
+    check(z['base'] == 40 and z['now'] == 3, '[星座] ひらきなおしても 星 3つ・出発点 40')
+    pg.evaluate("() => { window.save = function () {}; var b = JSON.parse(localStorage.getItem('nanpure-v1-bak')); localStorage.setItem('nanpure-v1', b.data); }")   # 写しから もどした(とじるときの 保存は 止める)
+    pg.close(); pg = open_(c, 'new'); z = pg.evaluate(SZ)
+    check(z['base'] == 40 and z['now'] == 0 and pg.evaluate("() => clearedCount()") == 40, f"[星座] 写し(nanpure-v1-bak)から もどしても 出発点は 40 のまま {z}")
+    pg.evaluate(PLAY, [41, 0, 0]); z = pg.evaluate(SZ)
+    check(z['now'] == 3, '[星座] もどしたあと 41面目で また 星 3つ')
+    pg.evaluate("() => { S.seiza.base -= clearedCount(); S.round = (S.round || 0) + 1; S.cleared = {}; S.unlocked = 1; save(); seizaKeep(); }")
+    pg.close(); pg = open_(c, 'new'); z = pg.evaluate(SZ)
+    c0 = pg.evaluate("() => clearedCount()")
+    check(z['now'] == 3 and c0 == 0, f"[星座] 1面から やりなおしても 星は そのまま {z}")
+    c.close()
+    c = ctx_at((2026, 12, 30)); pg = open_(c, 'new'); z = pg.evaluate(SZ)
+    check(z['base'] == 0, '[星座] はじめての人は 出発点 0')
+    pg.evaluate("() => { S.soundAsked = true; save(); }"); pg.evaluate(PLAY, [1, 0, 0]); z = pg.evaluate(SZ)
+    check(z['now'] == 3 and z['saved'] == 0, '[星座] はじめての人は 1面目から 星 3つ')
     c.close()
     b.close()
 
