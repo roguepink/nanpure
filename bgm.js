@@ -4,17 +4,18 @@
    はじめは「流さない」。オンにした人だけ 流れる(電車の中などで 急に 鳴らないように)。
    この ファイルが 読めなくても ゲームは そのまま 動く(BGM の ボタンが 出ないだけ)。 */
 var Bgm = (function () {
-  // 組: home(はじめ・ステージ)/ play(あそぶ)/ niwa(庭・花)/ tabi(絵はがき)/ event(季節)
+  // 組: home(はじめ・ステージ)/ play(あそぶ)/ niwa(庭・花)/ tabi(絵はがき)/ event(季節)/ seiza(星座めぐり)
   var LIST = {
     home: ['whisker-puzzle', 'kitty-count', 'whisker-swing'],
     play: ['gentle-puzzle', 'quiet-focus', 'gentle-numbers', 'morning-sudoku', 'music-box-puzzle', 'sunny-numbers', 'number-garden'],
     niwa: ['garden-blooms', 'spring-garden', 'blooming-garden'],
     tabi: ['postcard-memories', 'postcard-waltz', 'ancient-roads'],
     event: [],                                   // 季節の 曲が ない ときは あそぶ曲から
+    seiza: [],                                   // 星座めぐり(ケース・一覧・お話・カード・演出)。空の ときは 今までどおり はじめの 曲
     'ev-shogatsu2027': ['new-year-dawn'],         // 季節の イベントは その季節の 曲だけ(S.ev.id で えらぶ)
     'ev-setsubun2027': ['bean-festival', 'lucky-ogre-hop', 'lucky-ogre-hop-b']
   };
-  var SCENE = { home: 'home', map: 'home', play: 'play', niwa: 'niwa', hana: 'niwa', tabi: 'tabi', event: 'event' };
+  var SCENE = { home: 'home', map: 'home', play: 'play', niwa: 'niwa', hana: 'niwa', tabi: 'tabi', event: 'event', seiza: 'seiza' };
   var VOL = 0.32;        // じゃまに ならない 大きさ
   var a = null, on = false, group = '', track = '', fadeT = 0, want = '', hidden = false, held = false;
 
@@ -55,6 +56,7 @@ var Bgm = (function () {
   /* 場面が かわった */
   function scene(id) {
     want = SCENE[id] || 'home';
+    if (want === 'seiza' && !LIST.seiza.length) want = 'home';
     if (want === 'event') { var eid = window.S && S.ev && S.ev.id; if (eid && LIST['ev-' + eid] && LIST['ev-' + eid].length) want = 'ev-' + eid; }
     if (!on || hidden) return;
     if (want === group && a && !a.paused) return;     // 同じ組なら そのまま 流しつづける

@@ -154,6 +154,32 @@ with sync_playwright() as p:
     check(pg.evaluate("() => seizaNow()") == 3 and pg.evaluate("() => document.getElementById('szGiftN').textContent") == '星 3 / 715', '[はじめて] 1面目で 星 3つ')
     c.close()
 
+    # ── 5b. 星座ごとに ちがう 演出(88とも 組み合わせが 重ならない・となりは どの項目も ちがう・どの 演出も こわれない)
+    c = ctx(save_of(10, {'base': 0, 'shown': 30, 'seen': 2, 'card': 0})); pg = page(c)
+    pg.evaluate("() => show('seiza')")
+    check(wait(pg, "() => !!(window.Seiza && Seiza.order() && Seiza.order().length === 88)"), '[演出の ちがい] 88の 星座が 読めた')
+    sty = pg.evaluate("() => Seiza.order().map(function (o, i) { var s = Seiza._style(i); return [o.id, s.pal, s.deco, s.lns, s.ign, s.lc, s.orb, s.app, s.ttl]; })")
+    KEYS = ['pal', 'deco', 'lns', 'ign', 'lc', 'orb', 'app', 'ttl']
+    full = set(tuple(v[1:]) for v in sty); trio = set(tuple(v[1:4]) for v in sty)
+    check(len(full) == 88 and len(trio) == 88, f'[演出の ちがい] 88とも 組み合わせが ちがう(背景・飾り・線の 組 {len(trio)}/88)')
+    same = [(sty[i][0], sty[i + 1][0], KEYS[k]) for i in range(87) for k in range(8) if sty[i][k + 1] == sty[i + 1][k + 1]]
+    check(not same, f'[演出の ちがい] つづけて 見る 星座どうしは どの 項目も ちがう {same[:4]}')
+    again = pg.evaluate("() => Seiza.order().map(function (o, i) { o.sty = null; return Seiza._style(i).name; })")
+    check(again == pg.evaluate("() => Seiza.order().map(function (o, i) { return Seiza._style(i).name; })"), '[演出の ちがい] 同じ 星座は いつも 同じ 演出')
+    n0 = len(errors)
+    try: pg.evaluate("""() => { for (var i = 0; i < 88; i++) { Seiza.closeMovie(true); Seiza.openMovie(i, {}); [1, 3, 4.6, 6.5, 7.9, 10.5, 12, 13.4, 14.4, 15.3, 16.2, 17.2].forEach(function (t) { Seiza._seek(t); }); } Seiza.closeMovie(true); }""")
+    except Exception as e: errors.append('88の 演出: ' + str(e)[:300])
+    check(len(errors) == n0, '[演出の ちがい] 88の 演出を 全部 流しても エラーなし')
+    # BGM(音は 消して ある): 星座の 曲が まだ 無い ときは 今までどおり はじめの 曲。曲を 入れると 星座の 曲
+    bg = [pg.evaluate("() => Array.isArray(Bgm.LIST.seiza) && Bgm.LIST.seiza.length === 0")]
+    pg.evaluate("() => { Bgm.set(true); show('home'); show('seiza'); }"); pg.wait_for_timeout(1200)
+    bg.append(pg.evaluate("() => Bgm.LIST.home.indexOf(Bgm.now()) >= 0"))
+    pg.evaluate("() => { Bgm.LIST.seiza.push('__test'); show('home'); show('seiza'); }"); pg.wait_for_timeout(1500)
+    bg.append(pg.evaluate("() => Bgm.now() === '__test'"))
+    pg.evaluate("() => { Bgm.LIST.seiza.length = 0; Bgm.set(false); }")
+    check(bg == [True, True, True], f'[BGM] 星座の 場面: 曲なしは はじめの 曲・曲を 入れると 星座の 曲 {bg}')
+    c.close()
+
     # ── 6. 完成の 演出の 動画(オリオン座: 星が ケースに 入る → 完成 → 演出)。音なし
     #   ブラウザの 画面の 流れ(screencast)を 1枚ずつ 受けとり、本当の 時間どおりに つなぐ(縦長 750×1334)
     if '--novideo' not in sys.argv:

@@ -531,12 +531,21 @@ var Seiza = (function () {
     x.fillStyle = g2; x.fillRect(0, 4, 256, 8);
     return (sprites.spike = s);
   }
-  function hazeSprite() {
-    if (sprites.haze) return sprites.haze;
+  function hazeSprite(c) {
+    c = c || [190, 200, 255]; var key = 'hz' + c.join(',');
+    if (sprites[key]) return sprites[key];
     var s = document.createElement('canvas'); s.width = s.height = 64; var x = s.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
-    g.addColorStop(0, 'rgba(200,210,255,.9)'); g.addColorStop(0.5, 'rgba(170,180,240,.35)'); g.addColorStop(1, 'rgba(150,160,230,0)');
+    g.addColorStop(0, rgb(c, 0.9)); g.addColorStop(0.5, rgb(c, 0.35)); g.addColorStop(1, rgb(c, 0));
     x.fillStyle = g; x.fillRect(0, 0, 64, 64);
-    return (sprites.haze = s);
+    return (sprites[key] = s);
+  }
+  function softSprite(c) {   // 星雲(まん中も 白くない うすい 光)
+    var key = 'sf' + c.join(',');
+    if (sprites[key]) return sprites[key];
+    var s = document.createElement('canvas'); s.width = s.height = 128; var x = s.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, rgb(c, 0.55)); g.addColorStop(0.35, rgb(c, 0.25)); g.addColorStop(0.7, rgb(c, 0.07)); g.addColorStop(1, rgb(c, 0));
+    x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+    return (sprites[key] = s);
   }
 
   /* ── 天の川(銀河の 赤道に そって うすい 光) ── */
@@ -563,6 +572,59 @@ var Seiza = (function () {
 
   /* ── 完成の 演出(動画のように。12〜18秒・とばせる・指で まわせる) ── */
   var MV = null, END = 17.2;
+  /* 星座ごとに 演出を 少しずつ 変える(2026-12-31 ノブさん「88個 全部 変えて。大げさで なくていい。星の 出方・形・色を 少しずつ」)
+     略号(Ori など)から 下の 表で 番号 j が 決まり、j から 組み合わせが 決まる。同じ 星座は いつも 同じ。
+     背景の 色(8)・飾り(5)・線の 引き方(3)の 組は 8×5×3=120 通りで、88の 星座で 1つも 重ならない */
+  var PAL = [
+    { n: '紺',       bg: [1, 2, 10], hz: [190, 200, 255], nb: [[60, 80, 190], [110, 70, 170]] },
+    { n: 'すみれ',   bg: [6, 2, 14], hz: [212, 188, 255], nb: [[130, 70, 200], [190, 80, 160]] },
+    { n: '深い青緑', bg: [0, 6, 10], hz: [170, 230, 230], nb: [[30, 140, 150], [50, 90, 170]] },
+    { n: 'あかね',   bg: [9, 2, 6], hz: [255, 205, 205], nb: [[190, 60, 80], [200, 110, 70]] },
+    { n: '銀河の金', bg: [7, 5, 3], hz: [255, 232, 185], nb: [[200, 150, 70], [160, 100, 60]] },
+    { n: '藍と銀',   bg: [2, 4, 12], hz: [222, 230, 245], nb: [[90, 120, 170], [150, 160, 190]] },
+    { n: '夜明けの青', bg: [2, 5, 14], hz: [180, 215, 255], nb: [[50, 120, 220], [190, 110, 150]] },
+    { n: '深い緑',   bg: [1, 7, 5], hz: [195, 240, 215], nb: [[40, 150, 100], [60, 120, 150]] }
+  ];
+  var LINEC = [
+    { n: '金', g: [255, 196, 90], c: [255, 222, 150] },
+    { n: '白金', g: [200, 214, 255], c: [240, 244, 255] },
+    { n: 'ローズゴールド', g: [255, 150, 125], c: [255, 208, 190] },
+    { n: '淡い青銀', g: [130, 185, 255], c: [205, 230, 255] }
+  ];
+  var IGN = ['明るい順', '線の順', '中心から外へ', '外から中へ', 'ひとつずつ きらめく', '流れ星が 星になる'];
+  var LNS = ['1本ずつ', '中心から 広がる', '全部 いっしょに'];
+  var DECO = ['流れ星', '光の ちり', '天球の 線', '光の 帯', '星の またたき'];
+  var ORB = ['横に まわる', '縦に まわる', 'ななめに まわる', '左右に ゆれる'];
+  var APP = ['横から', '下から', 'うずまき', '深い ズーム'];
+  var TTL = ['光が はしる', '下から 浮かぶ', 'ちりが 集まる'];
+  // 略号 → 番号 j の 表(いまの 順番で 固定。順番を 入れかえても 星座ごとの 演出は 変わらない)
+  var SZ_IDS = 'Cas,UMi,Ori,UMa,Sco,Cyg,Lyr,Aql,Tau,Gem,Leo,CMa,CMi,Vir,Sgr,Aqr,Psc,Ari,Cnc,Lib,Cap,Peg,And,Per,Aur,Cru,Cen,Her,Boo,CrB,Dra,Cep,Phe,Scl,Vul,Crv,Oph,Tel,Ara,Hor,Nor,Pic,Lyn,Ret,Sex,Ind,Mic,Hya,Col,Eri,Com,Car,Cam,Crt,PsA,Vel,Lep,Cae,Oct,Men,Aps,Lac,LMi,Cir,Pup,Sct,Gru,Del,Mon,Mus,Hyi,Sge,TrA,Cet,Cha,CrA,For,Pav,CVn,Tuc,Dor,Lup,Ant,Pyx,Ser,Vol,Equ,Tri'.split(',');
+  function hashS(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; }
+  function styleOf(o) {
+    if (o.sty) return o.sty;
+    var j = SZ_IDS.indexOf(o.id); if (j < 0) j = hashS(o.id) % 88;
+    var r = rnd(hashS(o.id) * 7 + 11), sg = function () { return r() < 0.5 ? -1 : 1; };
+    // となりあう 星座(つづけて 見る 星座)は、どの 項目も 必ず ちがう ものに なる
+    var st = { j: j, pal: j % 8, deco: j % 5, lns: j % 3,
+      ign: (j + Math.floor(j / 3)) % 6, lc: (j + Math.floor(j / 8)) % 4, orb: (j + Math.floor(j / 5)) % 4,
+      app: (j + Math.floor(j / 7)) % 4, ttl: (j + Math.floor(j / 9)) % 3 };
+    // 近づき方
+    var a = st.app, s1 = sg(), s2 = sg();
+    st.ay = a === 0 ? 0.62 * s1 : a === 1 ? 0.16 * s1 : a === 2 ? 0.42 * s1 : 0.1 * s1;
+    st.ap = a === 0 ? -0.16 : a === 1 ? -0.58 : a === 2 ? -0.22 : -0.06;
+    st.ar = a === 2 ? 0.85 * s2 : (r() - 0.5) * 0.24;
+    st.z0 = a === 3 ? 0.12 : 0.28 + r() * 0.14;
+    st.aEnd = a === 3 ? 5.0 : 3.9 + r() * 0.6;
+    // まわり方
+    var b = st.orb, s3 = sg();
+    st.oy = b === 0 ? 0.82 * s3 : b === 1 ? 0.18 * s3 : b === 2 ? 0.6 * s3 : 0.78 * s3;
+    st.op = b === 0 ? 0.22 : b === 1 ? 0.62 * sg() : b === 2 ? 0.46 * sg() : 0.16;
+    // 飾りの 向き・ちらばり
+    st.dir = (r() * 0.7 + 0.35) * (r() < 0.5 ? 1 : -1);   // 流れ星の 向き
+    st.seed = hashS(o.id);
+    st.name = [PAL[st.pal].n, LINEC[st.lc].n, IGN[st.ign], LNS[st.lns], DECO[st.deco], ORB[st.orb], APP[st.app], TTL[st.ttl]].join(' / ');
+    return (o.sty = st);
+  }
   function movieDom() {
     var ov = document.getElementById('szMovie');
     if (ov) return ov;
@@ -613,7 +675,40 @@ var Seiza = (function () {
     var near = -1, far = -1;
     o.c.stars.forEach(function (s, k) { if (s[2] <= 0) return; if (near < 0 || s[2] < o.c.stars[near][2]) near = k; if (far < 0 || s[2] > o.c.stars[far][2]) far = k; });
     [near, far].forEach(function (k) { if (k >= 0 && named.indexOf(k) < 0) named.push(k); });
+    var sty = styleOf(o), r = rnd(sty.seed + 3), nS0 = o.c.stars.length;
+    // 星の ともる 順番
+    var bxm = [(fr.box[0] + fr.box[2]) / 2, (fr.box[1] + fr.box[3]) / 2], dc = fr.pts.map(function (q) { var dx = q[0] - bxm[0], dy = q[1] - bxm[1]; return dx * dx + dy * dy; });
+    var seq = order.slice();
+    if (sty.ign === 1) { seq = []; segs.forEach(function (sg) { sg.forEach(function (k) { if (seq.indexOf(k) < 0) seq.push(k); }); }); order.forEach(function (k) { if (seq.indexOf(k) < 0) seq.push(k); }); }
+    else if (sty.ign === 2) seq.sort(function (a, b) { return dc[a] - dc[b]; });
+    else if (sty.ign === 3) seq.sort(function (a, b) { return dc[b] - dc[a]; });
+    else if (sty.ign === 4) { for (var i = seq.length - 1; i > 0; i--) { var jj = Math.floor(r() * (i + 1)), tmp = seq[i]; seq[i] = seq[jj]; seq[jj] = tmp; } }
+    var tOn = []; seq.forEach(function (k, q) { tOn[k] = 3.4 + (q / Math.max(1, nS0)) * (sty.ign === 4 ? 2.9 : 2.6); });
+    // 線の 時刻 [はじめ, おわり, 逆向き, 両はしから]
+    var segT = [], nSg = segs.length;
+    if (sty.lns === 0) segs.forEach(function (sg, i) { segT.push([6.0 + 3.0 * i / nSg, 6.0 + 3.0 * (i + 1) / nSg, false, false]); });
+    else if (sty.lns === 2) segs.forEach(function (sg, i) { segT.push([6.3 + r() * 0.25, 7.7 + r() * 0.25, false, true]); });
+    else {   // まん中の 星から 枝が 広がる
+      var dep = []; for (var k2 = 0; k2 < nS0; k2++) dep[k2] = -1;
+      var inSeg = []; segs.forEach(function (sg) { inSeg[sg[0]] = inSeg[sg[1]] = true; });
+      var left = function () { var best = -1; for (var k = 0; k < nS0; k++) if (inSeg[k] && dep[k] < 0 && (best < 0 || dc[k] < dc[best])) best = k; return best; };
+      var st0;
+      while ((st0 = left()) >= 0) {
+        dep[st0] = 0; var qu = [st0];
+        while (qu.length) { var c = qu.shift(); segs.forEach(function (sg) { var nb = sg[0] === c ? sg[1] : sg[1] === c ? sg[0] : -1; if (nb >= 0 && dep[nb] < 0) { dep[nb] = dep[c] + 1; qu.push(nb); } }); }
+      }
+      var md = 0; segs.forEach(function (sg) { md = Math.max(md, Math.min(dep[sg[0]], dep[sg[1]])); });
+      var D = 3.0 / (md + 1);
+      segs.forEach(function (sg) { var d0 = Math.min(dep[sg[0]], dep[sg[1]]); segT.push([6.0 + d0 * D, 6.0 + (d0 + 1) * D, dep[sg[1]] < dep[sg[0]], false]); });
+    }
+    // 星雲(星座の まわりに うすく 2〜3こ)
+    var neb = [], bw0 = fr.box[2] - fr.box[0], bh0 = fr.box[3] - fr.box[1], pal = PAL[sty.pal];
+    for (var q2 = 0; q2 < 3; q2++) {
+      var v = norm(add(add(fr.b.f, fr.b.R, bxm[0] + (r() - 0.5) * bw0 * 1.3), fr.b.U, bxm[1] + (r() - 0.5) * bh0 * 1.3));
+      neb.push({ v: v, s: Math.max(bw0, bh0) * (0.45 + r() * 0.4), c: pal.nb[q2 % 2], a: 0.1 + r() * 0.06 });
+    }
     MV = { oi: oi, o: o, fr: fr, P3: P3, rp: rp, order: order, segs: segs, named: named, near: near, far: far, opt: opt || {}, cv: ov.querySelector('canvas'),
+      sty: sty, tOn: tOn, segT: segT, neb: neb,
       t0: performance.now() + 250, yaw: 0, pitch: 0, user: false, ended: false, raf: 0, skipped: false };
     MV.x = MV.cv.getContext('2d');
     sizeCv();
@@ -644,10 +739,11 @@ var Seiza = (function () {
   /* カメラ: 地球(原点)から 星座を 見る → 星座の 中心を 軸に まわる */
   function camera(t) {
     var fr = MV.fr, b = fr.b, f = b.f, R = b.R, U = b.U;
-    var app = 1 - ease(seg(t, 0.6, 4.4));                                  // 近づく
-    var yaw = 0.55 * app, pitch = -0.28 * app, zoom = 0.32 + 0.68 * ease(seg(t, 0.6, 4.4));
+    var sy = MV.sty, ae = ease(seg(t, 0.6, sy.aEnd)), app = 1 - ae;           // 近づく(星座ごとに 来る向きが ちがう)
+    var yaw = sy.ay * app, pitch = sy.ap * app, roll = sy.ar * app * app, zoom = sy.z0 + (1 - sy.z0) * ae;
     var orb = ease(seg(t, 9.2, 11.8)) - ease(seg(t, 12.9, 14.9)), pull = 1 + 0.5 * orb;
-    var oy = 0.8 * orb, op = 0.24 * orb;
+    var oy = sy.oy * orb, op = sy.op * orb;
+    if (sy.orb === 3) oy = sy.oy * orb * Math.cos(Math.PI * ease(seg(t, 10.2, 13.6)));   // 左右に ゆれる
     if (MV.ended || t >= END) { oy = MV.yaw; op = MV.pitch; pull = 1 + Math.min(0.5, (Math.abs(oy) + Math.abs(op)) * 0.4); }
     // 近づく間は その場で 向きを かえる
     var F = rot(f, U, yaw), Rr = rot(R, U, yaw); F = rot(F, Rr, pitch); var Uu = rot(U, Rr, pitch);
@@ -658,13 +754,15 @@ var Seiza = (function () {
       var o2 = rot(o1, R1, op); F = rot(F1, R1, op); Uu = rot(U, R1, op); Rr = R1;
       C = add(P, o2, pull);
     }
+    if (roll && !MV.ended) { Rr = rot(Rr, F, roll); Uu = rot(Uu, F, roll); }
     return { app: app, C: C, F: F, R: Rr, U: Uu, zoom: zoom, orb: Math.max(orb, (MV.ended || t >= END) ? Math.min(1, (Math.abs(oy) + Math.abs(op)) * 1.5) : 0) };
   }
   function draw(t) {
     var x = MV.x, W = MV.W, Hh = MV.H, dpr = MV.dpr, o = MV.o, cam = camera(t);
     x.setTransform(dpr, 0, 0, dpr, 0, 0);
     x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
-    x.fillStyle = '#01020a'; x.fillRect(0, 0, W, Hh);
+    var sy = MV.sty, pal = PAL[sy.pal], lc = LINEC[sy.lc];
+    x.fillStyle = rgb(pal.bg); x.fillRect(0, 0, W, Hh);
     var fade = ease(seg(t, 0, 1.4));
     // 星座が いつも 画面の よい所に おさまるように(まわしても はみ出さない)。近づく 間は 正面の 枠で
     var endK = t >= END ? 1 : ease(seg(t, 14.6, 16.0)), areaH = Hh * (0.54 - 0.16 * endK), cyT = Hh * (0.44 + 0.05 * endK);
@@ -681,7 +779,14 @@ var Seiza = (function () {
     function projP(p) { var q = [p[0] - cam.C[0], p[1] - cam.C[1], p[2] - cam.C[2]], z = dot(q, cam.F); if (z < MV.rp * 0.08) return null; return [cx + dot(q, cam.R) / z * focal, cy - dot(q, cam.U) / z * focal, z]; }
     x.globalCompositeOperation = 'lighter';
     // 天の川
-    var hz = hazeSprite();
+    var hz = hazeSprite(pal.hz);
+    MV.neb.forEach(function (nb) {   // 星雲(うすい 色の 雲)
+      var p = projD(nb.v); if (!p) return;
+      var sz = Math.min(W * 1.8, nb.s * focal * 2); if (sz < 20) return;
+      x.globalAlpha = nb.a * fade * (0.85 + 0.15 * Math.sin(t * 0.4 + nb.s * 50)); x.drawImage(softSprite(nb.c), p[0] - sz / 2, p[1] - sz / 2, sz, sz);
+    });
+    if (sy.deco === 2) grid(projD, fade, lc);
+    if (sy.deco === 3) aurora(t, fade, pal);
     milky().forEach(function (m) {
       var p = projD(m.v); if (!p) return;
       var s = Math.min(W * 0.9, Math.tan(m.s) * focal * 2); if (s < 4) return;
@@ -697,7 +802,16 @@ var Seiza = (function () {
       x.fillStyle = rgb(s.c, a.toFixed(3));
       var r = s.r * (0.9 + cam.zoom * 0.25);
       if (r < 1) x.fillRect(p[0] - r, p[1] - r, r * 2, r * 2); else { x.beginPath(); x.arc(p[0], p[1], r, 0, 6.283); x.fill(); }
+      if (sy.deco === 4 && s.m < 4.6 && t < END) {   // 星の またたき(ときどき 十字に 光る)
+        var ph = (t * 0.23 + s.p * 0.161) % 1;
+        if (ph < 0.12) { var fa = Math.sin(ph / 0.12 * Math.PI) * fade * dimBg, Ls = (16 + (4.6 - s.m) * 7) * (0.9 + cam.zoom * 0.2);
+          x.globalAlpha = fa * 0.9; x.drawImage(spikeSprite(), p[0] - Ls / 2, p[1] - Ls * 0.04, Ls, Ls * 0.08);
+          x.save(); x.translate(p[0], p[1]); x.rotate(Math.PI / 2); x.drawImage(spikeSprite(), -Ls / 2, -Ls * 0.04, Ls, Ls * 0.08); x.restore();
+          x.drawImage(glowSprite(s.c), p[0] - 6, p[1] - 6, 12, 12); x.globalAlpha = 1; }
+      }
     });
+    if (sy.deco === 0) meteors(t, fade, lc);
+    if (sy.deco === 1) dust(t, fade, lc);
     // 星座の 星
     var P = MV.P3.map(function (p) { return projP(p); });
     // 地球からの 見通しの 線(まわしたとき、遠さの ちがいが わかる)
@@ -714,31 +828,42 @@ var Seiza = (function () {
       x.globalAlpha = 1;
       if (E) { var ga = glowSprite([120, 170, 255]); x.drawImage(ga, E[0] - 14, E[1] - 14, 28, 28); }
     }
-    // 線(金)
-    var lineU = seg(t, 6.0, 9.0), nS = MV.segs.length, upto = lineU * nS;
-    if (t >= END) upto = nS;
+    // 線(星座ごとに 色と 引き方が ちがう)
     x.lineCap = 'round';
-    for (var i = 0; i < nS && i < upto; i++) {
-      var a = P[MV.segs[i][0]], b = P[MV.segs[i][1]]; if (!a || !b) continue;
-      var u = Math.min(1, upto - i), ex = a[0] + (b[0] - a[0]) * u, ey = a[1] + (b[1] - a[1]) * u;
+    var gC = rgb(lc.g, 0.16), cC = rgb(lc.c, 0.9), flash = sy.lns === 2 && t < END ? Math.exp(-Math.max(0, t - 7.9) * 2.2) * (t > 7.7 ? 1 : 0) : 0;
+    for (var i = 0; i < MV.segs.length; i++) {
+      var TT = MV.segT[i], u = t >= END ? 1 : seg(t, TT[0], TT[1]); if (u <= 0) continue;
+      var a = P[MV.segs[i][TT[2] ? 1 : 0]], b = P[MV.segs[i][TT[2] ? 0 : 1]]; if (!a || !b) continue;
       var dx = b[0] - a[0], dy = b[1] - a[1], L = Math.sqrt(dx * dx + dy * dy) || 1, g0 = Math.min(L * 0.3, 7);
-      var sx = a[0] + dx / L * g0, sy = a[1] + dy / L * g0;
-      if (u >= 1) { ex = b[0] - dx / L * g0; ey = b[1] - dy / L * g0; }
-      x.strokeStyle = 'rgba(255,196,90,.16)'; x.lineWidth = 5; x.beginPath(); x.moveTo(sx, sy); x.lineTo(ex, ey); x.stroke();
-      x.strokeStyle = 'rgba(255,222,150,.9)'; x.lineWidth = 1.3; x.beginPath(); x.moveTo(sx, sy); x.lineTo(ex, ey); x.stroke();
-      if (u < 1) { var hs = glowSprite([255, 220, 150]); x.drawImage(hs, ex - 14, ey - 14, 28, 28); }
+      var sx = a[0] + dx / L * g0, sy2 = a[1] + dy / L * g0, tx = b[0] - dx / L * g0, ty = b[1] - dy / L * g0;
+      // 全部 いっしょに: どの線も うすく 全体が 浮かび、明るく なって 一度に 光る
+      var pieces = TT[3] ? [[sx, sy2, tx, ty]] : [[sx, sy2, sx + (tx - sx) * u, sy2 + (ty - sy2) * u]];
+      x.globalAlpha = TT[3] ? u * u : 1;
+      pieces.forEach(function (pc) {
+        x.strokeStyle = gC; x.lineWidth = 5 + flash * 6; x.beginPath(); x.moveTo(pc[0], pc[1]); x.lineTo(pc[2], pc[3]); x.stroke();
+        x.strokeStyle = cC; x.lineWidth = 1.3 + flash * 1.2; x.beginPath(); x.moveTo(pc[0], pc[1]); x.lineTo(pc[2], pc[3]); x.stroke();
+        if (u < 1 && !TT[3]) { var hs = glowSprite(lc.c); x.drawImage(hs, pc[2] - 14, pc[3] - 14, 28, 28); }
+      });
     }
+    x.globalAlpha = 1;
     // 星の 光(火が ともるように 明るい星から 順に)
     var ig = seg(t, 3.4, 6.2), base = Math.min(W, Hh) / 375, nO = MV.order.length, spk = spikeSprite();
     MV.order.forEach(function (k, r) {
       var p = P[k]; if (!p) return;
-      var st = o.c.stars[k], tOn = 3.4 + (r / Math.max(1, nO)) * 2.6, u = t >= END ? 9 : (t - tOn) / 0.7;
-      var pre = 0.35 * fade;   // ともる前も うっすら 見える
-      var lv = u <= 0 ? pre : u < 1 ? pre + (1 - pre) * u : 1, pop = u > 0 && u < 2 ? 1 + 0.9 * Math.exp(-u * 2.2) * Math.min(1, u * 4) : 1;
+      var st = o.c.stars[k], tOn = MV.tOn[k], u = t >= END ? 9 : (t - tOn) / 0.7;
+      var pre = (sy.ign === 5 ? 0.08 : 0.35) * fade;   // ともる前も うっすら 見える(流れ星の ときは ほとんど 見えない)
+      var lv = u <= 0 ? pre : u < 1 ? pre + (1 - pre) * u : 1, pop = u > 0 && u < 2 ? 1 + (sy.ign === 4 ? 1.7 : 0.9) * Math.exp(-u * 2.2) * Math.min(1, u * 4) : 1;
+      if (sy.ign === 5 && t < END && t > tOn - 0.6 && t < tOn + 0.1) {   // 流れ星が 飛んできて 星になる
+        var fu = Math.min(1, (t - tOn + 0.6) / 0.6), dd = 150 * base, th2 = 0.55 + Math.abs(sy.dir) * 0.35, ddx = Math.cos(th2) * dd * (sy.dir < 0 ? 1 : -1), ddy = -Math.sin(th2) * dd;
+        var hx = p[0] + ddx * (1 - fu), hy = p[1] + ddy * (1 - fu), tl = 0.35;
+        var gl = x.createLinearGradient(hx + ddx * tl, hy + ddy * tl, hx, hy); gl.addColorStop(0, rgb(lc.c, 0)); gl.addColorStop(1, rgb(lc.c, 0.85));
+        x.globalAlpha = 1; x.strokeStyle = gl; x.lineWidth = 1.6 * base; x.beginPath(); x.moveTo(hx + ddx * tl, hy + ddy * tl); x.lineTo(hx, hy); x.stroke();
+        x.drawImage(glowSprite(lc.c), hx - 9, hy - 9, 18, 18);
+      }
       var dsc = cam.orb > 0.01 ? Math.max(0.6, Math.min(1.8, MV.rp * (1 + 0.5 * cam.orb) / p[2])) : 1;
       var c = bvRGB(st[4]), sp = glowSprite(c), sz = Math.max(14, Math.min(66, 58 - st[3] * 9)) * base * pop * dsc * (0.85 + 0.15 * Math.sin(t * 2.3 + k));
       x.globalAlpha = lv; x.drawImage(sp, p[0] - sz / 2, p[1] - sz / 2, sz, sz);
-      if (st[3] < 2.6 && lv > 0.5) {   // 明るい星には 光の すじ
+      if ((st[3] < 2.6 || (sy.ign === 4 && pop > 1.3)) && lv > 0.5) {   // 明るい星には 光の すじ(きらめく 演出では ともる 瞬間に どの星も)
         var Ls = sz * (2.2 - st[3] * 0.35) * 1.6;
         x.globalAlpha = (lv - 0.5) * 2 * 0.7; x.drawImage(spk, p[0] - Ls / 2, p[1] - Ls * 0.04, Ls, Ls * 0.08);
         x.save(); x.translate(p[0], p[1]); x.rotate(Math.PI / 2); x.drawImage(spk, -Ls / 2, -Ls * 0.04, Ls, Ls * 0.08); x.restore();
@@ -762,8 +887,9 @@ var Seiza = (function () {
     if (a2 > 0) caption(a2, base);
     // 金の 粒が 舞う(題の ところ)
     var a4 = t >= END ? 0 : seg(t, 14.2, 15.2) * (1 - seg(t, 16.4, 17.2));
-    if (a4 > 0) {
-      x.globalCompositeOperation = 'lighter'; var gp = glowSprite([255, 210, 120]);
+    if (sy.ttl === 2 && t < END && t > 13.6) gather(t, base, lc);
+    else if (a4 > 0) {
+      x.globalCompositeOperation = 'lighter'; var gp = glowSprite(sy.lc === 0 ? [255, 210, 120] : lc.c);
       for (var q = 0; q < 46; q++) { var ph = q * 2.399, life = ((t - 14.2) * 0.35 + q * 0.137) % 1, px = W * (0.1 + 0.8 * ((q * 0.618) % 1)) + Math.sin(t * 0.8 + ph) * 14, py = Hh * (0.36 - life * 0.3), sz2 = (6 + (q % 5) * 3) * base * (0.6 + 0.4 * Math.sin(t * 5 + ph));
         x.globalAlpha = a4 * Math.sin(life * Math.PI) * 0.9; x.drawImage(gp, px - sz2 / 2, py - sz2 / 2, sz2, sz2); }
       x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
@@ -771,6 +897,64 @@ var Seiza = (function () {
     // 題(金の 文字)
     var a3 = t >= END ? 1 : seg(t, 14.6, 16.0);
     if (a3 > 0) title(a3, t, base);
+  }
+  /* ── 飾り ── */
+  function meteors(t, fade, lc) {   // 流れ星(同じ 向きに ときどき)
+    var x = MV.x, W = MV.W, Hh = MV.H, r = rnd(MV.sty.seed + 21), dir = MV.sty.dir, base = Math.min(W, Hh) / 375;
+    for (var k = 0; k < 8; k++) {
+      var t0 = 1.2 + k * 1.9 + r() * 0.8, sx = W * (0.1 + r() * 0.8), sy = Hh * (0.06 + r() * 0.45), L = (90 + r() * 90) * base;
+      var u = (t - t0) / 0.9; if (u <= 0 || u >= 1 || t >= 13.8) continue;
+      var th = 0.42 + Math.abs(dir) * 0.45, dx = Math.cos(th) * (dir < 0 ? -1 : 1), dy = Math.sin(th), hx = sx + dx * L * 1.6 * u, hy = sy + dy * L * 1.6 * u;
+      var g = x.createLinearGradient(hx - dx * L, hy - dy * L, hx, hy); g.addColorStop(0, rgb(lc.c, 0)); g.addColorStop(1, rgb(lc.c, 0.8));
+      x.globalAlpha = fade * Math.sin(u * Math.PI); x.strokeStyle = g; x.lineWidth = 1.4 * base; x.beginPath(); x.moveTo(hx - dx * L, hy - dy * L); x.lineTo(hx, hy); x.stroke();
+      x.drawImage(glowSprite(lc.c), hx - 7, hy - 7, 14, 14);
+    }
+    x.globalAlpha = 1;
+  }
+  function dust(t, fade, lc) {   // 光の ちり(ゆっくり ただよう)
+    var x = MV.x, W = MV.W, Hh = MV.H, r = rnd(MV.sty.seed + 5), sp = glowSprite(lc.c), base = Math.min(W, Hh) / 375;
+    for (var k = 0; k < 70; k++) {
+      var x0 = r() * W, y0 = r() * Hh, vx = (r() - 0.5) * 9, vy = -4 - r() * 10, ph = r() * 6.28, sz = (5 + r() * 8) * base;
+      var px = ((x0 + vx * t) % W + W) % W, py = ((y0 + vy * t) % Hh + Hh) % Hh;
+      x.globalAlpha = fade * (0.4 + 0.35 * Math.sin(t * 1.3 + ph)); if (x.globalAlpha <= 0) continue;
+      x.drawImage(sp, px - sz / 2, py - sz / 2, sz, sz);
+    }
+    x.globalAlpha = 1;
+  }
+  function grid(projD, fade, lc) {   // 天球の 線(赤経・赤緯の うすい あみ目)
+    var x = MV.x, W = MV.W, Hh = MV.H;
+    x.strokeStyle = rgb(lc.c, 0.2 * fade); x.lineWidth = 0.7;
+    function line(fn, n) {
+      x.beginPath(); var on = false;
+      for (var i = 0; i <= n; i++) { var p = projD(fn(i / n)); if (!p || p[0] < -W || p[0] > 2 * W || p[1] < -Hh || p[1] > 2 * Hh) { on = false; continue; } if (on) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); on = true; }
+      x.stroke();
+    }
+    for (var ra = 0; ra < 360; ra += 15) line(function (u) { return vec(ra, -80 + 160 * u); }, 40);
+    for (var de = -80; de <= 80; de += 10) line(function (u) { return vec(360 * u, de); }, 90);
+  }
+  function aurora(t, fade, pal) {   // 光の 帯(オーロラのように ゆれる)
+    var x = MV.x, W = MV.W, Hh = MV.H;
+    for (var k = 0; k < 3; k++) {
+      var c = pal.nb[k % 2], y0 = Hh * (0.16 + 0.07 * k), hh = Hh * (0.16 - 0.03 * k);
+      var g = x.createLinearGradient(0, y0 - hh, 0, y0 + hh * 0.15); g.addColorStop(0, rgb(c, 0)); g.addColorStop(0.75, rgb(c, 0.17)); g.addColorStop(1, rgb(c, 0));
+      x.fillStyle = g; x.globalAlpha = fade * (0.75 + 0.25 * Math.sin(t * 0.7 + k));
+      x.beginPath(); x.moveTo(0, y0 - hh * 1.2);
+      for (var xx = 0; xx <= W + 12; xx += 12) x.lineTo(xx, y0 - hh * (0.8 + 0.4 * Math.sin(xx * 0.02 + t * 0.8 + k * 2)) + Math.sin(xx * 0.011 + t * 0.5 + k) * Hh * 0.035);
+      for (var xx2 = W + 12; xx2 >= 0; xx2 -= 12) x.lineTo(xx2, y0 + Math.sin(xx2 * 0.011 + t * 0.5 + k) * Hh * 0.035);
+      x.closePath(); x.fill();
+    }
+    x.globalAlpha = 1;
+  }
+  function gather(t, base, lc) {   // ちりが 集まって 題に なる
+    var x = MV.x, W = MV.W, Hh = MV.H, r = rnd(MV.sty.seed + 9), gp = glowSprite(MV.sty.lc === 0 ? [255, 210, 120] : lc.c), y = Hh * 0.115 + 12;
+    var u = ease(seg(t, 13.6, 15.2)), out = 1 - seg(t, 15.6, 16.6);
+    x.globalCompositeOperation = 'lighter';
+    for (var q = 0; q < 54; q++) {
+      var sx = r() * W, sy = Hh * (0.2 + r() * 0.7), tx = W / 2 + (r() - 0.5) * W * 0.62, ty = y + (r() - 0.5) * 30 * base, sz = (5 + r() * 8) * base;
+      var px = sx + (tx - sx) * u + Math.sin(t * 3 + q) * 4 * (1 - u), py = sy + (ty - sy) * u;
+      x.globalAlpha = Math.min(1, seg(t, 13.6, 14.2)) * out * 0.9; x.drawImage(gp, px - sz / 2, py - sz / 2, sz, sz);
+    }
+    x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
   }
   function textC(s, x0, y0, size, col, sp) {
     var x = MV.x; x.font = '600 ' + Math.round(size) + 'px ' + MIN; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = col;
@@ -818,11 +1002,17 @@ var Seiza = (function () {
     var e = ease(a);
     x.globalAlpha = e;
     x.font = '600 ' + Math.round(size) + 'px ' + MIN; x.textAlign = 'center'; x.textBaseline = 'middle';
-    var tw = x.measureText(o.ja).width, sw = (t - 15.2) / 1.6, g = x.createLinearGradient(W / 2 - tw / 2, 0, W / 2 + tw / 2, 0);
+    var tw = x.measureText(o.ja).width, sw = (t - 15.2) / 1.6, g = x.createLinearGradient(W / 2 - tw / 2, 0, W / 2 + tw / 2, 0), ttl = MV.sty.ttl;
     var p = Math.max(0, Math.min(1, sw));
+    if (ttl !== 0) p = 1;   // 光が はしるのは 1つめの 出方だけ
     g.addColorStop(0, '#d9a94a'); g.addColorStop(Math.max(0, p - 0.18), '#e8bd5c'); g.addColorStop(p, '#fff7d6'); g.addColorStop(Math.min(1, p + 0.18), '#e8bd5c'); g.addColorStop(1, '#c08f33');
     x.shadowColor = 'rgba(255,200,90,.55)'; x.shadowBlur = 18 * base;
-    x.fillStyle = g; x.fillText(o.ja, W / 2, y + (1 - e) * 10);
+    x.fillStyle = g;
+    if (ttl === 1 && t < END) {   // 1字ずつ 下から 浮かぶ
+      x.globalAlpha = 1; x.textAlign = 'left'; var cs = o.ja.split(''), xx = W / 2 - tw / 2;
+      cs.forEach(function (ch, i) { var cu = ease(Math.max(0, Math.min(1, (t - 14.6 - i * 0.12) / 0.7))); x.globalAlpha = cu; x.fillText(ch, xx, y + (1 - cu) * 26 * base); xx += x.measureText(ch).width; });
+      x.textAlign = 'center'; x.globalAlpha = e;
+    } else x.fillText(o.ja, W / 2, y + (ttl === 2 ? 0 : (1 - e) * 10));
     x.shadowBlur = 0;
     textC(o.en.toUpperCase(), W / 2, y + size * 0.85, 12 * base, '#cdb57c', 0.4);
     var lw = Math.min(W * 0.6, tw + 40) * e;
@@ -981,7 +1171,7 @@ var Seiza = (function () {
 
   return {
     ready: ready, texts: texts, open: open, hide: hide, gain: gain, consAt: consAt, doneCount: doneCount, leftClears: leftClears,
-    openMovie: openMovie, closeMovie: closeMovie, openStory: openStory, hikariText: hikariText, eraOf: eraOf, _seek: _seek,
+    openMovie: openMovie, closeMovie: closeMovie, openStory: openStory, hikariText: hikariText, eraOf: eraOf, _seek: _seek, _style: function (i) { return styleOf(O[i]); },
     order: function () { return O; }, total: function () { return TOTAL; }, busy: function () { return busy; }, movieOn: function () { return !!MV; }
   };
 })();
