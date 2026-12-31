@@ -35,12 +35,24 @@ with sync_playwright() as p:
             if st['i'] < 0 or st['done']: break
             i = st['i']; right = int(st['sol'][i])
             pg.tap(f'.c[data-i="{i}"]')
+            if n == 1 and stage == 1:   # 数字の マスを 選ぶと、同じ数字に はっきり 色が つく(12-31)
+                j = pg.evaluate("() => cur.board.findIndex(function (x) { return x > 0 && cur.board.filter(function (y) { return y === x; }).length > 1; })")
+                pg.tap(f'.c[data-i="{j}"]'); pg.wait_for_timeout(150)
+                r = pg.evaluate("() => { var s = document.querySelectorAll('.c.same'), o = document.querySelector('.c:not(.same):not(.sel):not(.rel):not(.hintu)'); return { n: s.length, same: getComputedStyle(s[0]).backgroundColor, plain: getComputedStyle(o).backgroundColor, sel: getComputedStyle(document.querySelector('.c.sel')).backgroundColor }; }")
+                def _rgb(c): return [int(x) for x in c[c.index('(') + 1:c.index(')')].split(',')[:3]]
+                d = sum(abs(a - b) for a, b in zip(_rgb(r['same']), _rgb(r['plain'])))
+                check(r['n'] >= 1 and d >= 100, f"同じ数字に はっきり 色が つく(ふつうの マスとの 差 {d})")
+                check(r['same'] != r['sel'], '同じ数字と えらんだ マスは 色が ちがう')
+                pg.tap(f'.c[data-i="{i}"]')
             if n == 2:   # 1回だけ わざと まちがえる
                 wrong = right % 9 + 1
                 while wrong == right or pg.evaluate(f"() => cur.board.filter(function (x) {{ return x === {wrong}; }}).length") >= 9: wrong = wrong % 9 + 1   # 9こ 入った数字は 打てない(12-10)ので 外す
                 pg.tap(f'.num[data-d="{wrong}"]')
                 check(pg.evaluate(f"() => cur.board[{i}]") == 0, 'まちがいは 入らない')
                 check('bad' in pg.get_attribute(f'.c[data-i="{i}"]', 'class'), 'まちがいは 赤く出る')
+                col = pg.evaluate(f"() => getComputedStyle(document.querySelector('.c[data-i=\"{i}\"]')).color")
+                rgb = [int(x) for x in col[col.index('(') + 1:col.index(')')].split(',')[:3]]
+                check(rgb[0] > 180 and rgb[1] < 90 and rgb[2] < 90, f'まちがいの 数字の 色が 本当に 赤い({col})')   # 12-31: 新しい見た目の 決まりが 赤を 上書きして 青のままだった
                 pg.wait_for_timeout(1200)
                 check('bad' not in pg.get_attribute(f'.c[data-i="{i}"]', 'class'), 'まちがいは 少しで 消える')
             if n == 4 and stage == 1:   # とちゅうで 読みこみなおしても つづきから

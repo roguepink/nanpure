@@ -582,16 +582,17 @@
   .bar h2 small { display: table; margin: 2px auto 0; color: #fff; background: linear-gradient(90deg, var(--gp), var(--sk)); border-radius: 999px; padding: 1px 10px; font-size: 13px; }
 
   /* ── あそぶ 画面 ── */
-  .board { border: 0; border-radius: 18px; padding: 4px; background: linear-gradient(160deg, #5b62e6, var(--ind2));
+  /* 盤は 見やすさが 第一(12-31 直し): 線は こい紺・マスは 白・色が つくのは「えらんだ所」だけ */
+  .board { border: 0; border-radius: 18px; padding: 4px; background: #2b2f78;
     box-shadow: 0 8px 0 var(--ind3), 0 22px 34px -14px rgba(35,39,126,.6); gap: 1px; }
   .board .c { background: #fff; }
-  .board .c.rel { background: #edf0ff; }
-  .board .c.same { background: #fff0c2; }
-  .board .c.sel { background: #ffd84d; box-shadow: inset 0 0 0 3px #f2a900; }
-  .board .c.hintu { background: #d4f7e5; }
-  .board .c.bad { background: var(--bad-bg); }
-  .board .c.g { color: #262a5c; }
-  .board .c:not(.g) { color: #2b6ff0; }
+  .board .c.g { color: #1f2250; }
+  .board .c:not(.g) { color: #1f5fe0; }
+  .board .c.rel { background: #e8ecff; }
+  .board .c.same { background: #ffdf8f; box-shadow: inset 0 0 0 2px #f3b63a; }
+  .board .c.sel { background: #ffcf33; box-shadow: inset 0 0 0 3px #e88d00; }
+  .board .c.hintu { background: #cdf5e0; }
+  .board .c.bad, .board .c.bad:not(.g) { color: #d9241c; background: #ffd9d6; box-shadow: inset 0 0 0 3px #e0443e; }
   .talk .msg { border: 0; border-radius: 20px; box-shadow: 0 6px 0 rgba(74,80,214,.12), 0 12px 22px -14px rgba(74,80,214,.5); color: var(--ind3); }
   .talk .msg::before { border-right-color: #fff; }
   .talk .msg.bad { background: #ffe8ec; } .talk .msg.bad::before { border-right-color: #ffe8ec; }
@@ -616,7 +617,6 @@
     box-shadow: inset 0 0 0 2.5px rgba(226,58,108,.25), 0 5px 0 #f1c4d1, 0 12px 18px -12px rgba(226,58,108,.5); }
   .num.erase::before { display: none; }
 
-  .board .c.bt:not(.rel):not(.same):not(.sel):not(.hintu):not(.bad) { background: #fff6e4; }
   .talk .cat { width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 38px;
     background: linear-gradient(160deg, #ffe7f0, #ffc6da); box-shadow: inset 0 3px 0 rgba(255,255,255,.7), 0 4px 0 rgba(226,58,108,.3), 0 10px 18px -10px rgba(226,58,108,.6); }
   @media (max-height: 720px) { .talk .cat { width: 48px; height: 48px; font-size: 31px; } }
@@ -1103,7 +1103,7 @@ var cells = [];
   var b = $('board'), i;
   for (i = 0; i < 81; i++) {
     var d = document.createElement('div'), r = Sudoku.ROW[i], c = Sudoku.COL[i];
-    d.className = 'c' + (c === 2 || c === 5 ? ' bx' : '') + (r === 2 || r === 5 ? ' by' : '') + ((Math.floor(r / 3) + Math.floor(c / 3)) % 2 ? ' bt' : '');   // bt: 太い線の四角を 1つおきに うすく 色分け(12-31)
+    d.className = 'c' + (c === 2 || c === 5 ? ' bx' : '') + (r === 2 || r === 5 ? ' by' : '');
     d.setAttribute('role', 'gridcell'); d.setAttribute('data-i', i);
     b.appendChild(d); cells.push(d);
   }
