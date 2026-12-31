@@ -144,6 +144,13 @@ with sync_playwright() as p:
     check(wait(pg, "() => !!(window.Seiza && Seiza.movieOn())"), '[最後] 88番目の 演出が 出る')
     pg.click('#szMovie .sz-skip'); pg.wait_for_timeout(200); pg.click('#szMovie [data-a="close"]')
     check(wait(pg, "() => S.seiza.seen === 88 && S.seiza.card === 1"), '[最後] 見おわると スペシャルカードを 手に入れる')
+    # カードの 表と 裏(12-31): iPhone の しくみでは backface-visibility が きかない ことが あるので、見える/見えないでも 切りかえる
+    vis = "() => [getComputedStyle(document.querySelector('.sz-front')).visibility, getComputedStyle(document.querySelector('.sz-back')).visibility]"
+    check(wait(pg, "() => !!document.querySelector('#szCard .sz-back')") and pg.evaluate(vis) == ['visible', 'hidden'], '[カード] はじめは 表だけ 見える')
+    pg.evaluate("() => document.getElementById('szCard').click()"); pg.wait_for_timeout(600)
+    check(pg.evaluate(vis) == ['hidden', 'visible'], '[カード] タップで 裏だけ 見える')
+    pg.evaluate("() => document.getElementById('szCard').click()"); pg.wait_for_timeout(600)
+    check(pg.evaluate(vis) == ['visible', 'hidden'], '[カード] もう一度で 表に もどる')
     c.close()
 
     # ── 5. はじめての人: 1面目から 星 3つ

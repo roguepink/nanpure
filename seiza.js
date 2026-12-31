@@ -244,6 +244,9 @@ var Seiza = (function () {
       '.sz-front::after{content:"";position:absolute;top:0;bottom:0;width:45%;left:-60%;background:linear-gradient(105deg,rgba(255,255,255,0),rgba(255,250,220,.55),rgba(255,255,255,0));-webkit-animation:szShine 4.5s ease-in-out infinite;animation:szShine 4.5s ease-in-out infinite}',
       '@-webkit-keyframes szShine{0%,55%{left:-60%}85%,100%{left:120%}}@keyframes szShine{0%,55%{left:-60%}85%,100%{left:120%}}',
       '.sz-back{-webkit-transform:rotateY(180deg);transform:rotateY(180deg);background:' + gold + ';padding:12px}',
+      /* iPhone(Safari)は backface-visibility が きかず、表に 裏の 文が 鏡文字で 出た(12-31)。表と 裏を、回る 途中(ま横を 向く ころ)で 見える/見えないに 切りかえて、どの 機種でも 確実に する */
+      '.sz-front,.sz-back{-webkit-transition:visibility 0s linear .16s;transition:visibility 0s linear .16s}',
+      '.sz-back{visibility:hidden}.sz-card.flip .sz-back{visibility:visible}.sz-card.flip .sz-front{visibility:hidden}',
       '.sz-back-in{position:relative;height:100%;border-radius:10px;background:radial-gradient(ellipse at 50% 30%,#1a2453,#080b1f 80%);box-shadow:inset 0 0 0 1px #f0d07c,inset 0 0 0 4px #3b2a07,inset 0 0 0 5px #caa04a,inset 0 0 30px rgba(0,0,0,.9);padding:22px 18px 16px;text-align:center;overflow:hidden;display:flex;flex-direction:column}',
       '.sz-back-in .o{color:#d9b45a;font-size:18px;letter-spacing:.6em;margin-left:.6em}',
       '.sz-back-in h3{margin:8px 0 10px;font-size:22px;font-weight:600;letter-spacing:.12em;line-height:1.45;color:#f7df9b;text-shadow:0 0 12px rgba(255,205,110,.5)}',
