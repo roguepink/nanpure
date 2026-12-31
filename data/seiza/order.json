@@ -1,0 +1,710 @@
+{
+ "order": [
+  {
+   "id": "Cas",
+   "ja": "カシオペヤ座",
+   "en": "Cassiopeia",
+   "stars": 5,
+   "upto": 5,
+   "clears": 2
+  },
+  {
+   "id": "UMi",
+   "ja": "こぐま座",
+   "en": "Lesser Bear",
+   "stars": 7,
+   "upto": 12,
+   "clears": 4
+  },
+  {
+   "id": "Ori",
+   "ja": "オリオン座",
+   "en": "Orion",
+   "stars": 21,
+   "upto": 33,
+   "clears": 11
+  },
+  {
+   "id": "UMa",
+   "ja": "おおぐま座",
+   "en": "Great Bear",
+   "stars": 18,
+   "upto": 51,
+   "clears": 17
+  },
+  {
+   "id": "Sco",
+   "ja": "さそり座",
+   "en": "Scorpion",
+   "stars": 13,
+   "upto": 64,
+   "clears": 22
+  },
+  {
+   "id": "Cyg",
+   "ja": "はくちょう座",
+   "en": "Swan",
+   "stars": 10,
+   "upto": 74,
+   "clears": 25
+  },
+  {
+   "id": "Lyr",
+   "ja": "こと座",
+   "en": "Lyre",
+   "stars": 5,
+   "upto": 79,
+   "clears": 27
+  },
+  {
+   "id": "Aql",
+   "ja": "わし座",
+   "en": "Eagle",
+   "stars": 9,
+   "upto": 88,
+   "clears": 30
+  },
+  {
+   "id": "Tau",
+   "ja": "おうし座",
+   "en": "Bull",
+   "stars": 12,
+   "upto": 100,
+   "clears": 34
+  },
+  {
+   "id": "Gem",
+   "ja": "ふたご座",
+   "en": "Twins",
+   "stars": 17,
+   "upto": 117,
+   "clears": 39
+  },
+  {
+   "id": "Leo",
+   "ja": "しし座",
+   "en": "Lion",
+   "stars": 9,
+   "upto": 126,
+   "clears": 42
+  },
+  {
+   "id": "CMa",
+   "ja": "おおいぬ座",
+   "en": "Greater Dog",
+   "stars": 16,
+   "upto": 142,
+   "clears": 48
+  },
+  {
+   "id": "CMi",
+   "ja": "こいぬ座",
+   "en": "Lesser Dog",
+   "stars": 2,
+   "upto": 144,
+   "clears": 48
+  },
+  {
+   "id": "Vir",
+   "ja": "おとめ座",
+   "en": "Maiden",
+   "stars": 12,
+   "upto": 156,
+   "clears": 52
+  },
+  {
+   "id": "Sgr",
+   "ja": "いて座",
+   "en": "Archer",
+   "stars": 22,
+   "upto": 178,
+   "clears": 60
+  },
+  {
+   "id": "Aqr",
+   "ja": "みずがめ座",
+   "en": "Water Bearer",
+   "stars": 15,
+   "upto": 193,
+   "clears": 65
+  },
+  {
+   "id": "Psc",
+   "ja": "うお座",
+   "en": "Fishes",
+   "stars": 20,
+   "upto": 213,
+   "clears": 71
+  },
+  {
+   "id": "Ari",
+   "ja": "おひつじ座",
+   "en": "Ram",
+   "stars": 4,
+   "upto": 217,
+   "clears": 73
+  },
+  {
+   "id": "Cnc",
+   "ja": "かに座",
+   "en": "Crab",
+   "stars": 6,
+   "upto": 223,
+   "clears": 75
+  },
+  {
+   "id": "Lib",
+   "ja": "てんびん座",
+   "en": "Scales",
+   "stars": 5,
+   "upto": 228,
+   "clears": 76
+  },
+  {
+   "id": "Cap",
+   "ja": "やぎ座",
+   "en": "Capricornus",
+   "stars": 9,
+   "upto": 237,
+   "clears": 79
+  },
+  {
+   "id": "Peg",
+   "ja": "ペガスス座",
+   "en": "Pegasus",
+   "stars": 14,
+   "upto": 251,
+   "clears": 84
+  },
+  {
+   "id": "And",
+   "ja": "アンドロメダ座",
+   "en": "Andromeda",
+   "stars": 6,
+   "upto": 257,
+   "clears": 86
+  },
+  {
+   "id": "Per",
+   "ja": "ペルセウス座",
+   "en": "Perseus",
+   "stars": 11,
+   "upto": 268,
+   "clears": 90
+  },
+  {
+   "id": "Aur",
+   "ja": "ぎょしゃ座",
+   "en": "Charioteer",
+   "stars": 6,
+   "upto": 274,
+   "clears": 92
+  },
+  {
+   "id": "Cru",
+   "ja": "みなみじゅうじ座",
+   "en": "Southern Cross",
+   "stars": 4,
+   "upto": 278,
+   "clears": 93
+  },
+  {
+   "id": "Cen",
+   "ja": "ケンタウルス座",
+   "en": "Centaur",
+   "stars": 17,
+   "upto": 295,
+   "clears": 99
+  },
+  {
+   "id": "Her",
+   "ja": "ヘルクレス座",
+   "en": "Hercules",
+   "stars": 18,
+   "upto": 313,
+   "clears": 105
+  },
+  {
+   "id": "Boo",
+   "ja": "うしかい座",
+   "en": "Boötes",
+   "stars": 9,
+   "upto": 322,
+   "clears": 108
+  },
+  {
+   "id": "CrB",
+   "ja": "かんむり座",
+   "en": "Northern Crown",
+   "stars": 7,
+   "upto": 329,
+   "clears": 110
+  },
+  {
+   "id": "Dra",
+   "ja": "りゅう座",
+   "en": "Dragon",
+   "stars": 15,
+   "upto": 344,
+   "clears": 115
+  },
+  {
+   "id": "Cep",
+   "ja": "ケフェウス座",
+   "en": "Cepheus",
+   "stars": 5,
+   "upto": 349,
+   "clears": 117
+  },
+  {
+   "id": "Phe",
+   "ja": "ほうおう座",
+   "en": "Phoenix",
+   "stars": 8,
+   "upto": 357,
+   "clears": 119
+  },
+  {
+   "id": "Scl",
+   "ja": "ちょうこくしつ座",
+   "en": "Sculptor",
+   "stars": 3,
+   "upto": 360,
+   "clears": 120
+  },
+  {
+   "id": "Vul",
+   "ja": "こぎつね座",
+   "en": "Fox",
+   "stars": 2,
+   "upto": 362,
+   "clears": 121
+  },
+  {
+   "id": "Crv",
+   "ja": "からす座",
+   "en": "Crow",
+   "stars": 6,
+   "upto": 368,
+   "clears": 123
+  },
+  {
+   "id": "Oph",
+   "ja": "へびつかい座",
+   "en": "Serpent Bearer",
+   "stars": 7,
+   "upto": 375,
+   "clears": 125
+  },
+  {
+   "id": "Tel",
+   "ja": "ぼうえんきょう座",
+   "en": "Telescope",
+   "stars": 2,
+   "upto": 377,
+   "clears": 126
+  },
+  {
+   "id": "Ara",
+   "ja": "さいだん座",
+   "en": "Altar",
+   "stars": 7,
+   "upto": 384,
+   "clears": 128
+  },
+  {
+   "id": "Hor",
+   "ja": "とけい座",
+   "en": "Clock",
+   "stars": 3,
+   "upto": 387,
+   "clears": 129
+  },
+  {
+   "id": "Nor",
+   "ja": "じょうぎ座",
+   "en": "Carpenter's Square",
+   "stars": 4,
+   "upto": 391,
+   "clears": 131
+  },
+  {
+   "id": "Pic",
+   "ja": "がか座",
+   "en": "Painter's Easel",
+   "stars": 3,
+   "upto": 394,
+   "clears": 132
+  },
+  {
+   "id": "Lyn",
+   "ja": "やまねこ座",
+   "en": "Lynx",
+   "stars": 8,
+   "upto": 402,
+   "clears": 134
+  },
+  {
+   "id": "Ret",
+   "ja": "レチクル座",
+   "en": "Reticle",
+   "stars": 4,
+   "upto": 406,
+   "clears": 136
+  },
+  {
+   "id": "Sex",
+   "ja": "ろくぶんぎ座",
+   "en": "Sextant",
+   "stars": 2,
+   "upto": 408,
+   "clears": 136
+  },
+  {
+   "id": "Ind",
+   "ja": "インディアン座",
+   "en": "Indian",
+   "stars": 3,
+   "upto": 411,
+   "clears": 137
+  },
+  {
+   "id": "Mic",
+   "ja": "けんびきょう座",
+   "en": "Microscope",
+   "stars": 3,
+   "upto": 414,
+   "clears": 138
+  },
+  {
+   "id": "Hya",
+   "ja": "うみへび座",
+   "en": "Water Snake",
+   "stars": 25,
+   "upto": 439,
+   "clears": 147
+  },
+  {
+   "id": "Col",
+   "ja": "はと座",
+   "en": "Dove",
+   "stars": 7,
+   "upto": 446,
+   "clears": 149
+  },
+  {
+   "id": "Eri",
+   "ja": "エリダヌス座",
+   "en": "Eridanus",
+   "stars": 28,
+   "upto": 474,
+   "clears": 158
+  },
+  {
+   "id": "Com",
+   "ja": "かみのけ座",
+   "en": "Bernice's Hair",
+   "stars": 3,
+   "upto": 477,
+   "clears": 159
+  },
+  {
+   "id": "Car",
+   "ja": "りゅうこつ座",
+   "en": "Keel",
+   "stars": 15,
+   "upto": 492,
+   "clears": 164
+  },
+  {
+   "id": "Cam",
+   "ja": "きりん座",
+   "en": "Giraffe",
+   "stars": 5,
+   "upto": 497,
+   "clears": 166
+  },
+  {
+   "id": "Crt",
+   "ja": "コップ座",
+   "en": "Cup",
+   "stars": 8,
+   "upto": 505,
+   "clears": 169
+  },
+  {
+   "id": "PsA",
+   "ja": "みなみのうお座",
+   "en": "Southern Fish",
+   "stars": 7,
+   "upto": 512,
+   "clears": 171
+  },
+  {
+   "id": "Vel",
+   "ja": "ほ座",
+   "en": "Sails",
+   "stars": 10,
+   "upto": 522,
+   "clears": 174
+  },
+  {
+   "id": "Lep",
+   "ja": "うさぎ座",
+   "en": "Hare",
+   "stars": 13,
+   "upto": 535,
+   "clears": 179
+  },
+  {
+   "id": "Cae",
+   "ja": "ちょうこくぐ座",
+   "en": "Engraving Tool",
+   "stars": 3,
+   "upto": 538,
+   "clears": 180
+  },
+  {
+   "id": "Oct",
+   "ja": "はちぶんぎ座",
+   "en": "Octant",
+   "stars": 3,
+   "upto": 541,
+   "clears": 181
+  },
+  {
+   "id": "Men",
+   "ja": "テーブルさん座",
+   "en": "Table Mountain",
+   "stars": 2,
+   "upto": 543,
+   "clears": 181
+  },
+  {
+   "id": "Aps",
+   "ja": "ふうちょう座",
+   "en": "Bird of Paradise",
+   "stars": 3,
+   "upto": 546,
+   "clears": 182
+  },
+  {
+   "id": "Lac",
+   "ja": "とかげ座",
+   "en": "Lizard",
+   "stars": 6,
+   "upto": 552,
+   "clears": 184
+  },
+  {
+   "id": "LMi",
+   "ja": "こじし座",
+   "en": "Lesser Lion",
+   "stars": 4,
+   "upto": 556,
+   "clears": 186
+  },
+  {
+   "id": "Cir",
+   "ja": "コンパス座",
+   "en": "Drawing Compass",
+   "stars": 3,
+   "upto": 559,
+   "clears": 187
+  },
+  {
+   "id": "Pup",
+   "ja": "とも座",
+   "en": "Stern",
+   "stars": 7,
+   "upto": 566,
+   "clears": 189
+  },
+  {
+   "id": "Sct",
+   "ja": "たて座",
+   "en": "Shield",
+   "stars": 5,
+   "upto": 571,
+   "clears": 191
+  },
+  {
+   "id": "Gru",
+   "ja": "つる座",
+   "en": "Crane",
+   "stars": 9,
+   "upto": 580,
+   "clears": 194
+  },
+  {
+   "id": "Del",
+   "ja": "いるか座",
+   "en": "Dolphin",
+   "stars": 5,
+   "upto": 585,
+   "clears": 195
+  },
+  {
+   "id": "Mon",
+   "ja": "いっかくじゅう座",
+   "en": "Unicorn",
+   "stars": 11,
+   "upto": 596,
+   "clears": 199
+  },
+  {
+   "id": "Mus",
+   "ja": "はえ座",
+   "en": "Fly",
+   "stars": 4,
+   "upto": 600,
+   "clears": 200
+  },
+  {
+   "id": "Hyi",
+   "ja": "みずへび座",
+   "en": "Lesser Water Snake",
+   "stars": 5,
+   "upto": 605,
+   "clears": 202
+  },
+  {
+   "id": "Sge",
+   "ja": "や座",
+   "en": "Arrow",
+   "stars": 5,
+   "upto": 610,
+   "clears": 204
+  },
+  {
+   "id": "TrA",
+   "ja": "みなみのさんかく座",
+   "en": "Southern Triangle",
+   "stars": 3,
+   "upto": 613,
+   "clears": 205
+  },
+  {
+   "id": "Cet",
+   "ja": "くじら座",
+   "en": "Whale",
+   "stars": 19,
+   "upto": 632,
+   "clears": 211
+  },
+  {
+   "id": "Cha",
+   "ja": "カメレオン座",
+   "en": "Chameleon",
+   "stars": 3,
+   "upto": 635,
+   "clears": 212
+  },
+  {
+   "id": "CrA",
+   "ja": "みなみのかんむり座",
+   "en": "Southern Crown",
+   "stars": 10,
+   "upto": 645,
+   "clears": 215
+  },
+  {
+   "id": "For",
+   "ja": "ろ座",
+   "en": "Furnace",
+   "stars": 2,
+   "upto": 647,
+   "clears": 216
+  },
+  {
+   "id": "Pav",
+   "ja": "くじゃく座",
+   "en": "Peacock",
+   "stars": 11,
+   "upto": 658,
+   "clears": 220
+  },
+  {
+   "id": "CVn",
+   "ja": "りょうけん座",
+   "en": "Hunting Dogs",
+   "stars": 2,
+   "upto": 660,
+   "clears": 220
+  },
+  {
+   "id": "Tuc",
+   "ja": "きょしちょう座",
+   "en": "Toucan",
+   "stars": 4,
+   "upto": 664,
+   "clears": 222
+  },
+  {
+   "id": "Dor",
+   "ja": "かじき座",
+   "en": "Swordfish",
+   "stars": 5,
+   "upto": 669,
+   "clears": 223
+  },
+  {
+   "id": "Lup",
+   "ja": "おおかみ座",
+   "en": "Wolf",
+   "stars": 12,
+   "upto": 681,
+   "clears": 227
+  },
+  {
+   "id": "Ant",
+   "ja": "ポンプ座",
+   "en": "Air Pump",
+   "stars": 2,
+   "upto": 683,
+   "clears": 228
+  },
+  {
+   "id": "Pyx",
+   "ja": "らしんばん座",
+   "en": "Mariner Compass",
+   "stars": 3,
+   "upto": 686,
+   "clears": 229
+  },
+  {
+   "id": "Ser",
+   "ja": "へび座",
+   "en": "Serpent",
+   "stars": 16,
+   "upto": 702,
+   "clears": 234
+  },
+  {
+   "id": "Vol",
+   "ja": "とびうお座",
+   "en": "Flying Fish",
+   "stars": 6,
+   "upto": 708,
+   "clears": 236
+  },
+  {
+   "id": "Equ",
+   "ja": "こうま座",
+   "en": "Little Horse",
+   "stars": 4,
+   "upto": 712,
+   "clears": 238
+  },
+  {
+   "id": "Tri",
+   "ja": "さんかく座",
+   "en": "Triangle",
+   "stars": 3,
+   "upto": 715,
+   "clears": 239
+  }
+ ],
+ "total": 715,
+ "perClear": 3
+}
