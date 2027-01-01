@@ -649,7 +649,7 @@ var Seiza = (function () {
     ov.querySelector('.sz-end').onclick = function (e) {
       var b = e.target.closest('[data-a]'); if (!b || !MV) return; api.sound('tap');
       var a = b.getAttribute('data-a');
-      if (a === 'again') { MV.t0 = performance.now(); MV.yaw = MV.pitch = 0; MV.user = false; ov.querySelector('.sz-end').classList.remove('on'); ov.querySelector('.sz-skip').style.display = ''; kick(); }
+      if (a === 'again') { MV.t0 = performance.now(); MV.yaw = MV.pitch = 0; MV.user = false; MV.ended = false; MV.seek = null; ov.querySelector('.sz-end').classList.remove('on'); ov.querySelector('.sz-skip').style.display = ''; kick(); }
       else if (a === 'story') openStory(MV.oi);
       else closeMovie();
     };
@@ -659,7 +659,7 @@ var Seiza = (function () {
     cv.addEventListener('pointerup', function () { drag = null; });
     cv.addEventListener('pointercancel', function () { drag = null; });
     document.addEventListener('visibilitychange', function () { if (!MV) return; if (document.hidden) { MV.pausedAt = performance.now(); } else if (MV.pausedAt) { MV.t0 += performance.now() - MV.pausedAt; MV.pausedAt = 0; kick(); } });
-    addEventListener('resize', function () { if (MV) { sizeCv(); kick(); } });
+    addEventListener('resize', function () { if (MV) { sizeCv(); endTop(); kick(); } });
     return ov;
   }
   function sizeCv() {
@@ -668,6 +668,7 @@ var Seiza = (function () {
     cv.width = Math.round(MV.W * dpr); cv.height = Math.round(MV.H * dpr);
     var o = O[MV.oi], fr = frameOf(o), bx = fr.box, w = Math.max(0.02, bx[2] - bx[0]), h = Math.max(0.02, bx[3] - bx[1]);
     MV.focal = Math.min(MV.W * 0.80 / w, MV.H * 0.50 / h, MV.W / (2 * Math.tan(4 * RAD)));
+    MV.fin = null;
   }
   function openMovie(oi, opt) {
     css(); var ov = movieDom(); hanashi(function () {});   // 題の 下の 一言・星の 名前に 使う
@@ -725,7 +726,15 @@ var Seiza = (function () {
     sizeCv();
     ov.querySelector('.sz-end').classList.remove('on'); ov.querySelector('.sz-skip').style.display = '';
     ov.classList.add('on');
+    endTop();
     kick();
+  }
+  function endTop() {   // 終わりの ボタンの 上の はし(星の 名前が かぶらないように)
+    var en = document.querySelector('#szMovie .sz-end'); if (!en || !MV) return;
+    var on = en.classList.contains('on');
+    if (!on) { en.style.visibility = 'hidden'; en.style.display = 'flex'; en.style.animation = 'none'; en.style.webkitAnimation = 'none'; }
+    MV.endTop = en.offsetTop;
+    if (!on) { en.style.display = ''; en.style.visibility = ''; en.style.animation = ''; en.style.webkitAnimation = ''; }
   }
   function closeMovie(quiet) {
     var ov = document.getElementById('szMovie'); if (!ov) return;
@@ -882,10 +891,11 @@ var Seiza = (function () {
       x.globalAlpha = lv; x.fillStyle = '#fffdf6'; x.beginPath(); x.arc(p[0], p[1], Math.max(0.9, 2.3 - st[3] * 0.3) * base * dsc, 0, 6.283); x.fill();
     });
     x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
-    // 星の 名前と 遠さ(まわしている 間)
-    var la = Math.min(1, cam.orb * 2.2) * (t >= END && !MV.user ? 0 : 1);
-    if (MV.ended && MV.user) la = Math.min(1, cam.orb * 2.2);
-    if (la > 0.02) labels(P, la, base);
+    // 星の 名前(線が つながったら 出て、最後まで 消えない)。動いている 間は 名前だけ。止まる ころに 遠さも そえる
+    // (2027-01-01 ノブさん「説明は 速くて 読めない。名前だけなら いい。終わったら 全部 消えるのが 気になる」)
+    var la = t >= END ? 1 : ease(seg(t, 9.3, 10.3)), ld = t >= END ? 1 : ease(seg(t, 16.0, 17.0));   // 16秒で 星は 止まる
+    MV.lab = [];
+    if (la > 0.02) labels(P, la, base, ld);
     // 映画の 黒い 帯
     var bar = Hh * 0.075 * (1 - ease(seg(t, 14.8, 16.6)) * 0.6);
     x.fillStyle = '#000'; x.fillRect(0, 0, W, bar); x.fillRect(0, Hh - bar, W, bar);
@@ -893,9 +903,6 @@ var Seiza = (function () {
     // はじめの 文字
     var a1 = seg(t, 0.4, 1.4) * (1 - seg(t, 3.0, 4.0));
     if (a1 > 0) { x.globalAlpha = a1; textC('第 ' + (MV.oi + 1) + ' の 星座', cx, Hh * 0.2, 15 * base, '#c9b07a', 0.42); x.globalAlpha = 1; }
-    // まわしている 間の 説明
-    var a2 = seg(t, 10.2, 11.0) * (1 - seg(t, 13.6, 14.4));
-    if (a2 > 0) caption(a2, base);
     // 金の 粒が 舞う(題の ところ)
     var a4 = t >= END ? 0 : seg(t, 14.2, 15.2) * (1 - seg(t, 16.4, 17.2));
     if (sy.ttl === 2 && t < END && t > 13.6) gather(t, base, lc);
@@ -972,35 +979,71 @@ var Seiza = (function () {
     if (sp && x.letterSpacing !== undefined) { x.letterSpacing = Math.round(size * sp) + 'px'; x.fillText(s, x0 + size * sp / 2, y0); x.letterSpacing = '0px'; }
     else x.fillText(s, x0, y0);
   }
-  function labels(P, a, base) {
-    var x = MV.x, o = MV.o, used = [];
-    x.font = '600 ' + Math.round(13 * base) + 'px ' + MIN; x.textBaseline = 'middle'; x.textAlign = 'left';
+  function labFonts(base) { return ['600 ' + Math.round(14.5 * base) + 'px ' + MIN, '600 ' + Math.round(12.5 * base) + 'px ' + MIN]; }
+  function labBounds(base) {   // 止まった 画面で 札を 置いて よい 上と 下(題の 下 〜 ボタンの 上)
+    var size = Math.min(40 * base, MV.W * 0.8 / Math.max(3, MV.o.ja.length));
+    return [MV.H * 0.115 + 12 + size * 1.75 + 13 * base, (MV.endTop > 0 ? MV.endTop : MV.H - 150) - 8];
+  }
+  /* 止まった 画面での 札の 置き場所。星や 線を かくさない 所を さがして、星からの ずれを 覚える(1回だけ 計算) */
+  function finPlace(P, base) {
+    var x = MV.x, o = MV.o, W = MV.W, used = [], out = {}, g = 11 * base, h = 42 * base, f = labFonts(base), yb = labBounds(base);
+    var pts = [];
+    P.forEach(function (p, k) { if (p) pts.push([p[0], p[1], 10, k]); });
+    MV.segs.forEach(function (sg) { var a = P[sg[0]], b = P[sg[1]]; if (!a || !b) return; [0.2, 0.35, 0.5, 0.65, 0.8].forEach(function (u) { pts.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, 3, -1]); }); });
+    MV.named.forEach(function (k) {
+      var p = P[k], t1 = starName(o, k); if (!p || !t1) return;
+      x.font = f[0]; var w = x.measureText(t1).width; x.font = f[1]; w = Math.max(w, x.measureText(lyText(o.c.stars[k][2])).width) + 12;
+      var c = [[p[0] + g, p[1] - h / 2], [p[0] - g - w, p[1] - h / 2], [p[0] - w / 2, p[1] + g], [p[0] - w / 2, p[1] - g - h],
+        [p[0] + g * 0.7, p[1] + g * 0.7], [p[0] + g * 0.7, p[1] - g * 0.7 - h], [p[0] - g * 0.7 - w, p[1] + g * 0.7], [p[0] - g * 0.7 - w, p[1] - g * 0.7 - h],
+        [p[0] + g, p[1] + g * 2.2], [p[0] + g, p[1] - g * 2.2 - h], [p[0] - g - w, p[1] + g * 2.2], [p[0] - g - w, p[1] - g * 2.2 - h]];
+      var best = null, bs = 1e9;
+      c.forEach(function (q, ci) {
+        var lx = Math.max(6, Math.min(W - 6 - w, q[0])), ly = q[1];
+        if (ly < yb[0] || ly + h > yb[1]) return;
+        for (var i = 0; i < used.length; i++) { var u = used[i]; if (lx < u[0] + u[2] + 3 && lx + w + 3 > u[0] && ly < u[1] + u[3] + 3 && ly + h + 3 > u[1]) return; }
+        var sc = ci * 0.6 + Math.abs(lx - q[0]) * 0.5;
+        pts.forEach(function (pt) { if (pt[3] === k) { if (pt[0] > lx - 2 && pt[0] < lx + w + 2 && pt[1] > ly - 2 && pt[1] < ly + h + 2) sc += 40; return; } if (pt[0] > lx - 4 && pt[0] < lx + w + 4 && pt[1] > ly - 4 && pt[1] < ly + h + 4) sc += pt[2]; });
+        if (sc < bs) { bs = sc; best = [lx, ly]; }
+      });
+      if (!best) {   // どこも だめなら: 右に 置いて、上下に よける
+        var lx2 = Math.max(6, Math.min(W - 6 - w, p[0] + g)), ly2 = Math.max(yb[0], Math.min(yb[1] - h, p[1] - h / 2)), n = 0;
+        var hit = function () { for (var i = 0; i < used.length; i++) { var u = used[i]; if (lx2 < u[0] + u[2] && lx2 + w > u[0] && ly2 < u[1] + u[3] && ly2 + h > u[1]) return u; } return null; }, u2;
+        while ((u2 = hit()) && n++ < 30) ly2 = u2[1] + u2[3] + 2;
+        if (ly2 + h > yb[1]) { ly2 = yb[1] - h; n = 0; while ((u2 = hit()) && n++ < 30) ly2 = u2[1] - h - 2; }
+        best = [lx2, ly2];
+      }
+      used.push([best[0], best[1], w, h]);
+      out[k] = [best[0] - p[0], best[1] - p[1]];
+    });
+    return out;
+  }
+  function labels(P, a, base, det) {   // det: 0 = 名前だけ(動いている 間) / 1 = 名前 + 遠さ(止まった 画面)
+    var x = MV.x, o = MV.o, used = MV.lab || [], f = labFonts(base);
+    var h1 = 25 * base, h = h1 + 17 * base * det, yb = labBounds(base);
+    var fin = det > 0 ? (MV.fin || (MV.fin = finPlace(P, base))) : null, free = !fin || MV.user;   // free: 札どうしが 重なったら よける
+    x.textBaseline = 'middle'; x.textAlign = 'left';
     MV.named.forEach(function (k) {
       var p = P[k]; if (!p) return;
-      var st = o.c.stars[k], nm = starName(o, k), t1 = nm, t2 = lyText(st[2]);
-      var w = Math.max(x.measureText(t1).width, x.measureText(t2).width) + 10, h = 34 * base;
+      var st = o.c.stars[k], t1 = starName(o, k), t2 = lyText(st[2]); if (!t1) return;
+      x.font = f[0]; var w1 = x.measureText(t1).width; x.font = f[1]; var w2 = x.measureText(t2).width;
+      var w = w1 + Math.max(0, w2 - w1) * det + 12;
       var lx = p[0] + 14 * base, ly2 = p[1] - h / 2;
       if (lx + w > MV.W - 6) lx = p[0] - 14 * base - w;
-      for (var i = 0; i < used.length; i++) { var u = used[i]; if (lx < u[0] + u[2] && lx + w > u[0] && ly2 < u[1] + u[3] && ly2 + h > u[1]) { ly2 = u[1] + u[3] + 2; i = -1; } }
+      if (fin && fin[k]) { lx += (p[0] + fin[k][0] - lx) * det; ly2 += (p[1] + fin[k][1] - ly2) * det; }
+      lx = Math.max(6, Math.min(MV.W - 6 - w, lx));
+      if (free) {
+        var hit = function () { for (var i = 0; i < used.length; i++) { var u = used[i]; if (lx < u[0] + u[2] && lx + w > u[0] && ly2 < u[1] + u[3] && ly2 + h > u[1]) return u; } return null; }, u, g = 0;
+        while ((u = hit()) && g++ < 30) ly2 = u[1] + u[3] + 2;
+        if (fin && ly2 + h > yb[1]) { ly2 = yb[1] - h; g = 0; while ((u = hit()) && g++ < 30) ly2 = u[1] - h - 2; }   // 下の ボタンに かぶらないように 上へ よける
+      }
       used.push([lx, ly2, w, h]);
       x.globalAlpha = a;
-      x.strokeStyle = 'rgba(216,180,90,.7)'; x.lineWidth = 0.8; x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(lx + (lx > p[0] ? 0 : w), ly2 + h / 2); x.stroke();
-      x.fillStyle = 'rgba(3,5,16,.6)'; x.fillRect(lx, ly2, w, h);
-      x.fillStyle = k === MV.near ? '#a9d4ff' : k === MV.far ? '#ffb79a' : '#f6dc92';
-      x.fillText(t1, lx + 5, ly2 + h * 0.3);
-      x.fillStyle = '#e8dcbc'; x.fillText(t2, lx + 5, ly2 + h * 0.73);
+      var nx = Math.max(lx, Math.min(lx + w, p[0])), ny = Math.max(ly2, Math.min(ly2 + h, p[1]));
+      x.strokeStyle = 'rgba(216,180,90,.7)'; x.lineWidth = 0.8; x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(nx, ny); x.stroke();
+      x.fillStyle = 'rgba(3,5,16,.66)'; x.fillRect(lx, ly2, w, h);
+      x.font = f[0]; x.fillStyle = '#f6dc92'; x.fillText(t1, lx + 6, ly2 + h1 * 0.52);
+      if (det > 0.02) { x.globalAlpha = a * det; x.font = f[1]; x.fillStyle = '#e8dcbc'; x.fillText(t2, lx + 6, ly2 + h1 + 6.5 * base * det); }
     });
-    x.globalAlpha = 1;
-  }
-  function caption(a, base) {
-    var x = MV.x, W = MV.W, Hh = MV.H, o = MV.o, n = o.c.stars[MV.near], f = o.c.stars[MV.far];
-    var l1 = '同じ 星座の 星でも、地球からの 遠さは ばらばら';
-    var l2 = MV.near >= 0 && MV.far >= 0 && MV.near !== MV.far ? '近い ' + (starName(o, MV.near) || '星') + ' ' + ly(n[2]).toLocaleString('ja-JP') + '光年  ・  遠い ' + (starName(o, MV.far) || '星') + ' ' + ly(f[2]).toLocaleString('ja-JP') + '光年' : '';
-    var y = Hh * 0.79, h = (l2 ? 62 : 40) * base, w = Math.min(W - 20, 360 * base);
-    x.globalAlpha = a; x.fillStyle = 'rgba(2,3,12,.72)'; x.fillRect(W / 2 - w / 2, y - h / 2, w, h);
-    x.strokeStyle = 'rgba(216,180,90,.6)'; x.lineWidth = 0.8; x.strokeRect(W / 2 - w / 2 + 0.5, y - h / 2 + 0.5, w - 1, h - 1);
-    fitText(l1, W / 2, l2 ? y - h * 0.2 : y, 14.5 * base, '#f3dc9a', w - 16);
-    if (l2) fitText(l2, W / 2, y + h * 0.22, 12.5 * base, '#e2d3ad', w - 16);
     x.globalAlpha = 1;
   }
   function fitText(s, x0, y0, size, col, maxW) {
@@ -1191,7 +1234,7 @@ var Seiza = (function () {
 
   return {
     ready: ready, texts: texts, open: open, hide: hide, gain: gain, consAt: consAt, doneCount: doneCount, leftClears: leftClears,
-    openMovie: openMovie, closeMovie: closeMovie, openStory: openStory, hikariText: hikariText, eraOf: eraOf, _seek: _seek, _style: function (i) { return styleOf(O[i]); },
+    openMovie: openMovie, closeMovie: closeMovie, openStory: openStory, hikariText: hikariText, eraOf: eraOf, _seek: _seek, _lab: function () { return MV && MV.lab ? MV.lab : []; }, _style: function (i) { return styleOf(O[i]); },
     order: function () { return O; }, total: function () { return TOTAL; }, busy: function () { return busy; }, movieOn: function () { return !!MV; }
   };
 })();

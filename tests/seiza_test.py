@@ -185,6 +185,25 @@ with sync_playwright() as p:
     try: pg.evaluate("""() => { for (var i = 0; i < 88; i++) { Seiza.closeMovie(true); Seiza.openMovie(i, {}); [1, 3, 4.6, 6.5, 7.9, 10.5, 12, 13.4, 14.4, 15.3, 16.2, 17.2].forEach(function (t) { Seiza._seek(t); }); } Seiza.closeMovie(true); }""")
     except Exception as e: errors.append('88の 演出: ' + str(e)[:300])
     check(len(errors) == n0, '[演出の ちがい] 88の 演出を 全部 流しても エラーなし')
+    # 演出の 文字(2027-01-01): 説明の 箱は 出さない・星の 名前は 線が つながってから 出て 最後まで 消えない・止まった 画面では ボタンや 題に かぶらない
+    moji = pg.evaluate("""() => { var bad = [], W = innerWidth, H = innerHeight;
+      for (var i = 0; i < 88; i++) { Seiza.closeMovie(true); Seiza.openMovie(i, {}); var id = Seiza.order()[i].id;
+        Seiza._seek(8.5); if (Seiza._lab().length) bad.push(id + ' 早すぎる');
+        [11.5, 13.4, 15, 17.2].forEach(function (t) { Seiza._seek(t); var L = Seiza._lab(); if (!L.length) bad.push(id + ' ' + t + '秒 名前なし');
+          L.forEach(function (r, m) { if (r[0] < 0 || r[0] + r[2] > W + 0.5) bad.push(id + ' ' + t + '秒 横に はみ出し');
+            for (var n = m + 1; n < L.length; n++) { var q = L[n]; if (r[0] < q[0] + q[2] - 1 && r[0] + r[2] - 1 > q[0] && r[1] < q[1] + q[3] - 1 && r[1] + r[3] - 1 > q[1]) bad.push(id + ' ' + t + '秒 札が 重なる'); } });
+          if (t === 17.2) { var top = document.querySelector('#szMovie .sz-end').offsetTop; L.forEach(function (r) { if (r[1] + r[3] > top - 2) bad.push(id + ' ボタンに かぶる'); if (r[1] < H * 0.115 + 60) bad.push(id + ' 題に かぶる'); }); } }); }
+      Seiza.closeMovie(true); return bad; }""")
+    check(not moji, '[演出の 文字] 88の 星座: 星の 名前が 最後まで 残る・はみ出さない・重ならない ' + str(moji[:5]))
+    check('ばらばら' not in (D / 'seiza.js').read_text(encoding='utf-8').split('function hikariHtml')[0].split('function labels')[1], '[演出の 文字] 読みきれない 説明の 箱は もう 出さない')
+    pg.evaluate("() => { Seiza.openMovie(2, {}); }"); pg.wait_for_timeout(400)
+    pg.evaluate("() => document.querySelector('#szMovie .sz-skip').click()"); pg.wait_for_timeout(500)
+    a1 = pg.evaluate("() => document.querySelector('#szMovie .sz-end').classList.contains('on')")
+    pg.evaluate("() => document.querySelector('#szMovie [data-a=again]').click()"); pg.wait_for_timeout(700)
+    pg.evaluate("() => document.querySelector('#szMovie .sz-skip').click()"); pg.wait_for_timeout(500)
+    a2 = pg.evaluate("() => document.querySelector('#szMovie .sz-end').classList.contains('on')")
+    check(a1 and a2, '[演出] 「もう一度」の あとも、終わりの ボタンが ちゃんと 出る')
+    pg.evaluate("() => Seiza.closeMovie(true)")
     # BGM(音は 消して ある): 星座の 曲が まだ 無い ときは 今までどおり はじめの 曲。曲を 入れると 星座の 曲
     bg = [pg.evaluate("() => Array.isArray(Bgm.LIST.seiza) && Bgm.LIST.seiza.length === 0")]
     pg.evaluate("() => { Bgm.set(true); show('home'); show('seiza'); }"); pg.wait_for_timeout(1200)
