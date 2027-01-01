@@ -111,6 +111,14 @@ with sync_playwright() as p:
     pg.evaluate("() => document.querySelector('#szStory .sbody').scrollTop = 99999"); pg.wait_for_timeout(200); pg.screenshot(path=str(OUT / '12-story-orion-end.png'))
     st = pg.evaluate("() => document.getElementById('szStB').textContent")
     check('光の 旅' in st and '年前' in st, '[お話] 「光の 旅」(およそ ○年前・時代)が 出る')
+    # 一番上の「かんたんに いうと」: 88 ぜんぶに あって、その 下に くわしい お話が そのまま 続く
+    kan = pg.evaluate("""async () => { var bad = [], n = 0; for (var i = 0; i < 88; i++) { Seiza.openStory(i); await new Promise(function (r) { setTimeout(r, 60); }); var b = document.getElementById('szStB'), k = b.querySelector('.sz-kan');
+      var ok = k && k.querySelectorAll('.kr').length === 3 && !/[{}|]/.test(k.textContent) && k.scrollWidth <= k.clientWidth + 1;
+      var hs = [].map.call(b.querySelectorAll('h3'), function (h) { return h.textContent; });
+      var after = k && (k.compareDocumentPosition(b.querySelector('h3')) & 4);   // まとめの あとに くわしい お話
+      if (ok && after && hs.indexOf('ギリシャ神話') >= 0 && hs.indexOf('見つけ方') >= 0) n++; else bad.push(i); } return { n: n, bad: bad }; }""")
+    check(kan['n'] == 88, '[お話] 「かんたんに いうと」が 88 ぜんぶに あり、下に くわしい お話が 続く ' + str(kan['bad'][:8]))
+    pg.evaluate("() => Seiza.openStory(2)"); pg.wait_for_timeout(300)
     c.close()
 
     # ── 3. お話・カードの文が 無いとき(読めないとき)も こわれない
