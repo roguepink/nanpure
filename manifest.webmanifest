@@ -16,9 +16,10 @@
     { "src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "screenshots": [
-    { "src": "shots/1.jpg", "sizes": "320x480", "type": "image/jpeg", "form_factor": "narrow", "label": "ステージ1は とても やさしい" },
-    { "src": "shots/2.jpg", "sizes": "320x480", "type": "image/jpeg", "form_factor": "narrow", "label": "ヒントが 理由つきで1マス教えてくれる" },
-    { "src": "shots/3.jpg", "sizes": "320x480", "type": "image/jpeg", "form_factor": "narrow", "label": "クリアすると 星がもらえる" },
-    { "src": "shots/4.jpg", "sizes": "320x480", "type": "image/jpeg", "form_factor": "narrow", "label": "ねこと いっしょの はじめの画面" }
+    { "src": "shots/1.jpg", "sizes": "360x640", "type": "image/jpeg", "form_factor": "narrow", "label": "ねこと いっしょの はじめの画面" },
+    { "src": "shots/2.jpg", "sizes": "360x640", "type": "image/jpeg", "form_factor": "narrow", "label": "星座めぐり。1回クリアで 星が3つ" },
+    { "src": "shots/3.jpg", "sizes": "360x640", "type": "image/jpeg", "form_factor": "narrow", "label": "88の星座が 夜空に 完成する" },
+    { "src": "shots/4.jpg", "sizes": "360x640", "type": "image/jpeg", "form_factor": "narrow", "label": "大きなボタンで 数字を入れるだけ" },
+    { "src": "shots/5.jpg", "sizes": "360x640", "type": "image/jpeg", "form_factor": "narrow", "label": "花と生きものが ふえる なかまの庭" }
   ]
 }
