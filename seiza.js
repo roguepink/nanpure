@@ -263,6 +263,14 @@ var Seiza = (function () {
       '.sz-read h3:first-child{margin-top:4px}',
       '.sz-read p{margin:0 0 1.1em;font-size:17.5px;line-height:2.05;color:#ece0bf;text-align:left;-webkit-user-select:text;user-select:text}',
       '.sz-read p.first::first-letter{float:left;font-size:3.1em;line-height:1;margin:.06em .12em 0 0;color:#f7d77e;text-shadow:0 0 12px rgba(255,200,90,.5)}',
+      '.sz-kan{margin:14px -4px 6px;padding:16px 15px 6px;border-radius:14px;background:linear-gradient(180deg,#fbf3dc,#f1e2b8);border:2px solid #d6b25a;box-shadow:0 6px 18px rgba(0,0,0,.45)}',
+      '.sz-kan .kt{display:block;text-align:center;font-size:20px;font-weight:700;letter-spacing:.14em;color:#3a2a08;margin:0 0 12px}',
+      '.sz-kan .kr{margin:0 0 12px}',
+      '.sz-kan .kr span{display:inline-block;font-size:14.5px;font-weight:700;letter-spacing:.06em;color:#fff6d8;background:#1c2657;border-radius:999px;padding:3px 12px;margin:0 0 5px}',
+      '.sz-read .sz-kan .kr p{margin:0;font-size:18.5px;line-height:2;color:#241a06;font-weight:500;word-break:keep-all;overflow-wrap:anywhere;line-break:strict}',
+      '.sz-kan rt{font-size:.5em;color:#5a4410;font-weight:500;letter-spacing:0}',
+      '.sz-more{display:flex;align-items:center;gap:10px;margin:26px 0 2px}.sz-more i{flex:1;height:1px;background:rgba(216,180,90,.55)}.sz-more b{font-size:16px;font-weight:600;letter-spacing:.12em;color:#f3d68b}',
+      '.sz-more2{text-align:center;font-size:14px;color:#bfae80;margin:0 0 4px}',
       '.sz-read .catch{font-size:21px;line-height:1.7;text-align:center;color:#ffe3a0;letter-spacing:.06em;margin:4px 0 8px}',
       '.sz-read ul{margin:0 0 1em;padding:0;list-style:none}',
       '.sz-read li{position:relative;padding-left:1.5em;margin:0 0 .9em;font-size:17px;line-height:1.95;color:#ece0bf;-webkit-user-select:text;user-select:text}',
@@ -1049,6 +1057,8 @@ var Seiza = (function () {
       var h = H[o.id] || null, s = '<div class="sz-read">';
       s += '<div style="text-align:center;margin:-4px 0 14px">' + miniSvg(o, 180, 130).replace('<svg ', '<svg style="width:62%;max-width:240px" ') + '<div style="font-size:13px;letter-spacing:.3em;color:#bfae80">' + esc(o.en) + '</div></div>';
       if (h && h.catch) s += '<div class="catch">' + esc(h.catch) + '</div>';
+      var kan = h && h.kantan ? kantanHtml(h.kantan) : '';
+      s += kan;
       if (!h || !(h.shinwa || h.mame || h.mitsukekata)) s += '<div class="yet">この 星座の お話は じゅんびちゅうです。<br>もうすこし まってね。</div>';
       if (h && h.shinwa) s += '<h3>ギリシャ神話</h3>' + paras(h.shinwa, true);
       if (h && h.mame && h.mame.length) s += '<h3>知らなかった 話</h3><ul>' + h.mame.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>';
@@ -1060,6 +1070,13 @@ var Seiza = (function () {
       s += '<div class="src">星の 位置・遠さ・色: HYG Database v4.1(CC BY-SA 4.0)。遠さは 測りかたで かわるので「およそ」です。</div></div>';
       d.querySelector('#szStB').innerHTML = s;
     });
+  }
+  /* かんたんに いうと(ここだけ 読めば 分かる まとめ) */
+  function kantanHtml(k) {
+    function furi(v) { return esc(v).replace(/\{([^|{}]+)\|([^|{}]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>').replace(/\n/g, '<br>'); }   // {漢字|よみ} は ふりがな
+    function row(t, v) { return v ? '<div class="kr"><span>' + t + '</span><p>' + furi(v) + '</p></div>' : ''; }
+    return '<div class="sz-kan"><b class="kt">かんたんに いうと</b>' + row('どんな 星座?', k.nani) + row('どんな お話?', k.hanashi) + row('いつ 見える?', k.itsu) + '</div>' +
+      '<div class="sz-more"><i></i><b>ここから くわしい お話</b><i></i></div><div class="sz-more2">もっと 知りたい 人は、このまま 下へ どうぞ</div>';
   }
   function srcText(x) {
     var t = typeof x === 'string' ? x : (x && (x.title || x.name || x.url)) || '';
